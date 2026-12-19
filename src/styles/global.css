@@ -25,9 +25,15 @@ body {
 a { color: var(--accent); }
 
 .site-header {
+  display: flex;
+  align-items: center;
+  justify-content: space-between;
+  gap: 1rem;
   border-bottom: 1px solid var(--border);
   padding: 0.9rem 1.25rem;
 }
+.nav-link { color: var(--accent); font-weight: 600; text-decoration: none; }
+.nav-link:hover { text-decoration: underline; }
 .brand { color: var(--text); font-weight: 700; text-decoration: none; }
 
 .container { max-width: 880px; margin: 0 auto; padding: 1.5rem 1.25rem 4rem; }
@@ -142,3 +148,32 @@ h2 { margin-top: 2.25rem; font-size: 1.25rem; }
   .glance li { flex-direction: column; gap: 0.1rem; }
   .videos { grid-template-columns: 1fr; }
 }
+
+/* Tactics tool */
+.tactics { display: grid; grid-template-columns: 300px minmax(0, 1fr); gap: 1rem; width: min(100vw - 2rem, 1800px); position: relative; left: 50%; transform: translateX(-50%); margin-bottom: -2rem; }
+.t-panel { min-width: 0; grid-template-columns: minmax(0, 1fr); }
+.t-panel section { min-width: 0; }
+.t-panel section > * { min-width: 0; }
+.t-panel section input[type=file] { max-width: 100%; }
+.t-panel { display: grid; gap: 1rem; align-content: start; max-height: calc(100vh - 6rem); overflow: auto; font-size: 0.9rem; }
+.t-panel h1 { font-size: 1.4rem; margin: 0; }
+.t-panel h2 { margin: 0 0 0.4rem; font-size: 0.8rem; text-transform: uppercase; letter-spacing: 0.05em; color: var(--muted); }
+.t-panel section { background: var(--panel); border: 1px solid var(--border); border-radius: 10px; padding: 0.75rem; display: grid; gap: 0.5rem; }
+.t-panel label { display: flex; align-items: center; justify-content: space-between; gap: 0.5rem; }
+.t-panel input[type=number] { width: 4rem; }
+.t-panel button, .t-panel select, .t-panel input { font: inherit; color: var(--text); background: var(--bg); border: 1px solid var(--border); border-radius: 6px; padding: 0.3rem 0.6rem; }
+.t-panel button { cursor: pointer; }
+.t-panel button:hover, .t-panel button.active { border-color: var(--accent); }
+.t-panel input[type=color] { padding: 0; width: 2.5rem; height: 1.8rem; }
+.t-hint { color: var(--muted); font-size: 0.8rem; }
+.t-hint.over { color: var(--dps); }
+.t-grid, .t-tools { display: flex; flex-wrap: wrap; gap: 0.4rem; }
+.t-grid button { border-width: 2px; }
+.t-grid .icon-btn { padding: 2px; line-height: 0; }
+.t-stage { min-width: 0; }
+#t-svg { width: 100%; height: calc(100vh - 6rem); min-height: 420px; background: #0d0f14; border: 1px solid var(--border); border-radius: 10px; touch-action: none; user-select: none; outline: none; }
+#t-svg[data-tool=select] { cursor: grab; }
+#t-svg:not([data-tool=select]) { cursor: crosshair; }
+#t-svg .item { cursor: move; }
+#t-svg .item.selected { filter: drop-shadow(0 0 4px #fff); }
+@media (max-width: 800px) { .tactics { grid-template-columns: 1fr; } .t-panel { max-height: none; } }

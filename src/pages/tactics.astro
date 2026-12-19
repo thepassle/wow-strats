@@ -1,0 +1,376 @@
+---
+import { getCollection } from 'astro:content';
+import { getImage } from 'astro:assets';
+import Base from '../layouts/Base.astro';
+
+const bosses = (await getCollection('bosses')).sort((a, b) => a.data.order - b.data.order);
+const maps = await Promise.all(
+  bosses.map(async (b) => ({ name: b.data.name, src: (await getImage({ src: b.data.image, width: 1000 })).src })),
+);
+const raidIcons = ['star', 'circle', 'diamond', 'triangle', 'moon', 'square', 'cross', 'skull'];
+---
+
+<Base title="Tactics tool - WoW Forever Strats" description="Interactieve raid tactics">
+  <div class="tactics" data-maps={JSON.stringify(maps)} data-icons={JSON.stringify(raidIcons)}>
+    <aside class="t-panel">
+      <h1>Tactics</h1>
+
+      <section>
+        <h2>Raid</h2>
+        <label>Grootte
+          <select id="t-size">
+            <option>5</option><option selected>10</option><option>20</option><option>40</option>
+          </select>
+        </label>
+        <div class="t-counts">
+          <label>🛡 Tanks <input type="number" min="0" id="t-tank" /></label>
+          <label>✚ Healers <input type="number" min="0" id="t-healer" /></label>
+          <label>⚔ Melee <input type="number" min="0" id="t-melee" /></label>
+          <label>🏹 Ranged <input type="number" min="0" id="t-ranged" /></label>
+        </div>
+        <div id="t-total" class="t-hint"></div>
+        <button type="button" id="t-place">Plaats raid</button>
+      </section>
+
+      <section>
+        <h2>Mobs</h2>
+        <div id="t-mobs" class="t-grid"></div>
+        <label class="t-file">Eigen plaatje als mob
+          <input type="file" accept="image/*" id="t-upload" />
+        </label>
+      </section>
+
+      <section>
+        <h2>Raid icons</h2>
+        <div id="t-icons" class="t-grid"></div>
+      </section>
+
+      <section>
+        <h2>Tools</h2>
+        <div class="t-tools" id="t-tools">
+          <button type="button" data-tool="select" class="active">☝ Selecteer</button>
+          <button type="button" data-tool="circle">◯ Cirkel</button>
+          <button type="button" data-tool="rect">▢ Vierkant</button>
+          <button type="button" data-tool="pencil">✏ Potlood</button>
+          <button type="button" data-tool="eraser">⌫ Gum</button>
+        </div>
+        <label>Kleur <input type="color" id="t-color" value="#f0b43c" /></label>
+        <div class="t-tools">
+          <button type="button" id="t-delete">Verwijder selectie</button>
+          <button type="button" id="t-clear">Alles wissen</button>
+        </div>
+      </section>
+
+      <section>
+        <h2>Achtergrond</h2>
+        <select id="t-map"><option value="">Geen</option></select>
+        <div class="t-hint">Scroll = zoom, sleep op leeg vlak = pannen, Delete = selectie verwijderen.</div>
+        <button type="button" id="t-reset">Reset zoom</button>
+      </section>
+    </aside>
+
+    <div class="t-stage">
+      <svg id="t-svg" viewBox="0 0 1000 700" tabindex="0" aria-label="Tactics canvas">
+        <defs>
+          <pattern id="t-grid" width="50" height="50" patternUnits="userSpaceOnUse">
+            <path d="M50 0H0V50" fill="none" stroke="#2c3342" stroke-width="1" />
+          </pattern>
+          <filter id="t-glow-star" x="-50%" y="-50%" width="200%" height="200%"><feDropShadow dx="0" dy="0" stdDeviation="5" flood-color="#ffd23c" flood-opacity="1" /></filter>
+          <filter id="t-glow-circle" x="-50%" y="-50%" width="200%" height="200%"><feDropShadow dx="0" dy="0" stdDeviation="5" flood-color="#ff8a1f" flood-opacity="1" /></filter>
+          <filter id="t-glow-diamond" x="-50%" y="-50%" width="200%" height="200%"><feDropShadow dx="0" dy="0" stdDeviation="5" flood-color="#b05cff" flood-opacity="1" /></filter>
+          <filter id="t-glow-triangle" x="-50%" y="-50%" width="200%" height="200%"><feDropShadow dx="0" dy="0" stdDeviation="5" flood-color="#3ecf6e" flood-opacity="1" /></filter>
+          <filter id="t-glow-moon" x="-50%" y="-50%" width="200%" height="200%"><feDropShadow dx="0" dy="0" stdDeviation="5" flood-color="#9ec8ff" flood-opacity="1" /></filter>
+          <filter id="t-glow-square" x="-50%" y="-50%" width="200%" height="200%"><feDropShadow dx="0" dy="0" stdDeviation="5" flood-color="#2f8cff" flood-opacity="1" /></filter>
+          <filter id="t-glow-cross" x="-50%" y="-50%" width="200%" height="200%"><feDropShadow dx="0" dy="0" stdDeviation="5" flood-color="#ff3b30" flood-opacity="1" /></filter>
+          <filter id="t-glow-skull" x="-50%" y="-50%" width="200%" height="200%"><feDropShadow dx="0" dy="0" stdDeviation="5" flood-color="#ffffff" flood-opacity="0.9" /></filter>
+        </defs>
+        <rect id="t-bg-grid" x="-5000" y="-5000" width="10000" height="10000" fill="url(#t-grid)" />
+        <image id="t-bg-map" x="0" y="0" width="1000" height="700" preserveAspectRatio="xMidYMid meet" opacity="0.85" />
+        <g id="t-layer"></g>
+      </svg>
+    </div>
+  </div>
+</Base>
+
+<script>
+  const NS = 'http://www.w3.org/2000/svg';
+  const root = document.querySelector<HTMLElement>('.tactics')!;
+  const maps: { name: string; src: string }[] = JSON.parse(root.dataset.maps!);
+  const iconNames: string[] = JSON.parse(root.dataset.icons!);
+  const svg = document.getElementById('t-svg') as unknown as SVGSVGElement;
+  const layer = document.getElementById('t-layer')!;
+  const $ = <T extends HTMLElement>(id: string) => document.getElementById(id) as T;
+
+  const ROLES: Record<string, { color: string; glyph: string }> = {
+    tank: { color: '#4a8dff', glyph: '🛡' },
+    healer: { color: '#3ecf6e', glyph: '✚' },
+    melee: { color: '#ef5350', glyph: '⚔' },
+    ranged: { color: '#a66bff', glyph: '🏹' },
+  };
+  const DEFAULTS: Record<string, number[]> = {
+    5: [1, 1, 1, 2],
+    10: [2, 2, 3, 3],
+    20: [2, 4, 7, 7],
+    40: [4, 8, 14, 14],
+  };
+
+  const view = { x: 0, y: 0, w: 1000, h: 700 };
+  const applyView = () => svg.setAttribute('viewBox', `${view.x} ${view.y} ${view.w} ${view.h}`);
+  const toWorld = (e: { clientX: number; clientY: number }) => {
+    const p = new DOMPoint(e.clientX, e.clientY).matrixTransform(svg.getScreenCTM()!.inverse());
+    return { x: p.x, y: p.y };
+  };
+
+  let tool = 'select';
+  let selected: SVGGElement | null = null;
+  let uid = 0;
+
+  const select = (g: SVGGElement | null) => {
+    selected?.classList.remove('selected');
+    selected = g;
+    selected?.classList.add('selected');
+  };
+  const pos = (g: SVGGElement) => {
+    const t = g.transform.baseVal.consolidate();
+    return { x: t ? t.matrix.e : 0, y: t ? t.matrix.f : 0 };
+  };
+  const place = (g: SVGGElement, x: number, y: number) => g.setAttribute('transform', `translate(${x} ${y})`);
+  const el = <K extends keyof SVGElementTagNameMap>(tag: K, attrs: Record<string, string | number> = {}) => {
+    const n = document.createElementNS(NS, tag);
+    for (const [k, v] of Object.entries(attrs)) n.setAttribute(k, String(v));
+    return n;
+  };
+  const newItem = (x: number, y: number) => {
+    const g = el('g', { class: 'item', 'data-id': ++uid });
+    place(g, x, y);
+    layer.append(g);
+    return g;
+  };
+
+  const spawnPoint = () => ({ x: view.x + view.w / 2 + (Math.random() - 0.5) * 120, y: view.y + view.h / 2 + (Math.random() - 0.5) * 120 });
+
+  function addToken(label: string, color: string, r: number, glyph?: string, image?: string) {
+    const { x, y } = spawnPoint();
+    return addTokenAt(x, y, label, color, r, glyph, image);
+  }
+  function addTokenAt(x: number, y: number, label: string, color: string, r: number, glyph?: string, image?: string) {
+    const g = newItem(x, y);
+    g.append(el('circle', { r, fill: color, stroke: '#fff', 'stroke-width': 2, 'fill-opacity': image ? 0.2 : 1 }));
+    if (image) {
+      const clip = `clip-${uid}`;
+      const cp = el('clipPath', { id: clip });
+      cp.append(el('circle', { r: r - 1 }));
+      g.append(cp, el('image', { href: image, x: -r, y: -r, width: r * 2, height: r * 2, 'clip-path': `url(#${clip})`, preserveAspectRatio: 'xMidYMid slice' }));
+    }
+    if (glyph) {
+      const t = el('text', { 'text-anchor': 'middle', 'dominant-baseline': 'central', 'font-size': r * 1.1, 'pointer-events': 'none' });
+      t.textContent = glyph;
+      g.append(t);
+    }
+    if (!glyph && !image) {
+      const t = el('text', { 'text-anchor': 'middle', 'dominant-baseline': 'central', 'font-size': Math.max(10, r * 0.38), fill: '#12141a', 'font-weight': 700, 'pointer-events': 'none' });
+      t.textContent = label;
+      g.append(t);
+    }
+    const title = el('title');
+    title.textContent = label;
+    g.append(title);
+    return g;
+  }
+
+  // Raid setup
+  const inputs = { tank: $<HTMLInputElement>('t-tank'), healer: $<HTMLInputElement>('t-healer'), melee: $<HTMLInputElement>('t-melee'), ranged: $<HTMLInputElement>('t-ranged') };
+  const sizeEl = $<HTMLSelectElement>('t-size');
+  const updateTotal = () => {
+    const total = Object.values(inputs).reduce((n, i) => n + (parseInt(i.value) || 0), 0);
+    const size = parseInt(sizeEl.value);
+    $('t-total').textContent = `${total} / ${size} spelers`;
+    $('t-total').classList.toggle('over', total > size);
+  };
+  const applyDefaults = () => {
+    const d = DEFAULTS[sizeEl.value];
+    Object.keys(inputs).forEach((k, i) => ((inputs as any)[k].value = d[i]));
+    updateTotal();
+  };
+  sizeEl.addEventListener('change', applyDefaults);
+  Object.values(inputs).forEach((i) => i.addEventListener('input', updateTotal));
+  applyDefaults();
+
+  $('t-place').addEventListener('click', () => {
+    const cx = view.x + view.w / 2;
+    const cy = view.y + view.h / 2;
+    let n = 0;
+    for (const [role, input] of Object.entries(inputs)) {
+      const count = parseInt(input.value) || 0;
+      for (let i = 0; i < count; i++, n++) {
+        const col = n % 10;
+        const row = Math.floor(n / 10);
+        addTokenAt(cx - 225 + col * 50, cy + 140 + row * 50, role, ROLES[role].color, 20, ROLES[role].glyph);
+      }
+    }
+  });
+
+  // Mobs
+  fetch('/tactics/tokens.json')
+    .then((r) => r.json())
+    .then((cfg) => {
+      for (const m of cfg.mobs) {
+        const b = document.createElement('button');
+        b.type = 'button';
+        b.textContent = m.label;
+        b.style.borderColor = m.color;
+        b.addEventListener('click', () => select(addToken(m.label, m.color, m.size / 2 + 8, undefined, m.image)));
+        $('t-mobs').append(b);
+      }
+    });
+  $<HTMLInputElement>('t-upload').addEventListener('change', (e) => {
+    const f = (e.target as HTMLInputElement).files?.[0];
+    if (!f) return;
+    const reader = new FileReader();
+    reader.onload = () => select(addToken(f.name, '#8b93a7', 30, undefined, reader.result as string));
+    reader.readAsDataURL(f);
+  });
+
+  // Raid icons
+  for (const name of iconNames) {
+    const b = document.createElement('button');
+    b.type = 'button';
+    b.title = name;
+    b.className = 'icon-btn';
+    b.innerHTML = `<img src="/raid-icons/${name}.png" alt="${name}" width="32" height="32" />`;
+    b.addEventListener('click', () => {
+      const { x, y } = spawnPoint();
+      const g = newItem(x, y);
+      g.append(el('image', { href: `/raid-icons/${name}.png`, x: -20, y: -20, width: 40, height: 40, filter: `url(#t-glow-${name})` }));
+      select(g);
+    });
+    $('t-icons').append(b);
+  }
+
+  // Tools
+  const colorEl = $<HTMLInputElement>('t-color');
+  $('t-tools').addEventListener('click', (e) => {
+    const b = (e.target as HTMLElement).closest<HTMLButtonElement>('button[data-tool]');
+    if (!b) return;
+    tool = b.dataset.tool!;
+    $('t-tools').querySelectorAll('button').forEach((x) => x.classList.toggle('active', x === b));
+    svg.dataset.tool = tool;
+    if (tool !== 'select') select(null);
+  });
+  const remove = (g: Element | null) => {
+    g?.remove();
+    if (g === selected) selected = null;
+  };
+  $('t-delete').addEventListener('click', () => remove(selected));
+  $('t-clear').addEventListener('click', () => {
+    layer.replaceChildren();
+    selected = null;
+  });
+  svg.addEventListener('keydown', (e) => {
+    if ((e.key === 'Delete' || e.key === 'Backspace') && selected) {
+      e.preventDefault();
+      remove(selected);
+    }
+  });
+
+  // Background
+  const bgMap = document.getElementById('t-bg-map')!;
+  const mapSel = $<HTMLSelectElement>('t-map');
+  maps.forEach((m) => mapSel.append(new Option(m.name, m.src)));
+  mapSel.addEventListener('change', () => (mapSel.value ? bgMap.setAttribute('href', mapSel.value) : bgMap.removeAttribute('href')));
+  $('t-reset').addEventListener('click', () => {
+    Object.assign(view, { x: 0, y: 0, w: 1000, h: 700 });
+    applyView();
+  });
+
+  // Zoom
+  svg.addEventListener('wheel', (e) => {
+    e.preventDefault();
+    const p = toWorld(e);
+    const f = e.deltaY < 0 ? 0.88 : 1 / 0.88;
+    const w = Math.min(8000, Math.max(100, view.w * f));
+    const k = w / view.w;
+    view.x = p.x - (p.x - view.x) * k;
+    view.y = p.y - (p.y - view.y) * k;
+    view.w = w;
+    view.h *= k;
+    applyView();
+  }, { passive: false });
+
+  // Pointer interaction
+  let drag: null | { kind: 'move' | 'pan' | 'draw'; g?: SVGGElement; start: { x: number; y: number }; origin: { x: number; y: number }; shape?: SVGElement; d?: string; sx?: number; sy?: number } = null;
+
+  svg.addEventListener('pointerdown', (e) => {
+    if (e.button !== 0 && e.button !== 1) return;
+    svg.focus();
+    const p = toWorld(e);
+    const target = (e.target as Element).closest<SVGGElement>('.item');
+    svg.setPointerCapture(e.pointerId);
+
+    if (e.button === 1 || (tool === 'select' && !target)) {
+      if (tool === 'select') select(null);
+      drag = { kind: 'pan', start: { x: e.clientX, y: e.clientY }, origin: { x: view.x, y: view.y } };
+      return;
+    }
+    if (tool === 'eraser') {
+      remove(target);
+      drag = { kind: 'draw', start: p, origin: p };
+      return;
+    }
+    if (tool === 'select' && target) {
+      select(target);
+      drag = { kind: 'move', g: target, start: p, origin: pos(target) };
+      return;
+    }
+    const g = newItem(0, 0);
+    const common = { stroke: colorEl.value, 'stroke-width': 4, fill: colorEl.value, 'fill-opacity': 0.15 };
+    let shape: SVGElement;
+    if (tool === 'pencil') {
+      shape = el('path', { ...common, fill: 'none', d: `M${p.x} ${p.y}`, 'stroke-linecap': 'round', 'stroke-linejoin': 'round' });
+      drag = { kind: 'draw', g, shape, start: p, origin: p, d: `M${p.x} ${p.y}` };
+    } else {
+      shape = tool === 'circle' ? el('circle', { ...common, cx: p.x, cy: p.y, r: 0 }) : el('rect', { ...common, x: p.x, y: p.y, width: 0, height: 0 });
+      drag = { kind: 'draw', g, shape, start: p, origin: p };
+    }
+    g.append(shape);
+  });
+
+  svg.addEventListener('pointermove', (e) => {
+    if (!drag) return;
+    if (drag.kind === 'pan') {
+      const s = svg.getBoundingClientRect();
+      view.x = drag.origin.x - ((e.clientX - drag.start.x) * view.w) / s.width;
+      view.y = drag.origin.y - ((e.clientY - drag.start.y) * view.h) / s.height;
+      applyView();
+      return;
+    }
+    const p = toWorld(e);
+    if (drag.kind === 'move' && drag.g) {
+      place(drag.g, drag.origin.x + p.x - drag.start.x, drag.origin.y + p.y - drag.start.y);
+    } else if (tool === 'eraser') {
+      remove((document.elementFromPoint(e.clientX, e.clientY) as Element | null)?.closest('.item') ?? null);
+    } else if (drag.shape) {
+      if (tool === 'pencil') {
+        drag.d += ` L${p.x} ${p.y}`;
+        drag.shape.setAttribute('d', drag.d!);
+      } else if (tool === 'circle') {
+        drag.shape.setAttribute('r', String(Math.hypot(p.x - drag.start.x, p.y - drag.start.y)));
+      } else {
+        drag.shape.setAttribute('x', String(Math.min(p.x, drag.start.x)));
+        drag.shape.setAttribute('y', String(Math.min(p.y, drag.start.y)));
+        drag.shape.setAttribute('width', String(Math.abs(p.x - drag.start.x)));
+        drag.shape.setAttribute('height', String(Math.abs(p.y - drag.start.y)));
+      }
+    }
+  });
+  const end = () => {
+    if (drag?.kind === 'draw' && drag.g && drag.shape) {
+      const b = (drag.g as unknown as SVGGraphicsElement).getBBox();
+      if (b.width + b.height < 4) drag.g.remove();
+    }
+    drag = null;
+  };
+  svg.addEventListener('pointerup', end);
+  svg.addEventListener('pointercancel', end);
+  svg.dataset.tool = tool;
+</script>
