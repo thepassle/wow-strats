@@ -211,6 +211,7 @@ const raidIcons = ['star', 'circle', 'diamond', 'triangle', 'moon', 'square', 'c
   applyDefaults();
 
   $('t-place').addEventListener('click', () => {
+    layer.querySelectorAll('.item[data-raid]').forEach((g) => remove(g));
     const cx = view.x + view.w / 2;
     const cy = view.y + view.h / 2;
     let n = 0;
@@ -219,7 +220,7 @@ const raidIcons = ['star', 'circle', 'diamond', 'triangle', 'moon', 'square', 'c
       for (let i = 0; i < count; i++, n++) {
         const col = n % 10;
         const row = Math.floor(n / 10);
-        addTokenAt(cx - 225 + col * 50, cy + 140 + row * 50, role, ROLES[role].color, 20, ROLES[role].glyph);
+        addTokenAt(cx - 225 + col * 50, cy + 140 + row * 50, role, ROLES[role].color, 20, ROLES[role].glyph).dataset.raid = '1';
       }
     }
   });
