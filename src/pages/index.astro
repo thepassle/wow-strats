@@ -1,0 +1,23 @@
+---
+import { getCollection } from 'astro:content';
+import Base from '../layouts/Base.astro';
+
+const dungeons = (await getCollection('dungeons')).sort((a, b) => a.data.name.localeCompare(b.data.name));
+---
+
+<Base title="WoW Forever Strats">
+  <h1>Boss strats</h1>
+  <p class="lead">Kies een dungeon.</p>
+  <ul class="card-list">
+    {dungeons.map((d) => (
+      <li>
+        <a class="card" href={`/dungeons/${d.id}/`}>
+          <div>
+            <strong>{d.data.name}</strong>
+            {d.data.description && <div class="meta">{d.data.description}</div>}
+          </div>
+        </a>
+      </li>
+    ))}
+  </ul>
+</Base>

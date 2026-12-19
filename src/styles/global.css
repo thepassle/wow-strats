@@ -1,0 +1,113 @@
+:root {
+  --bg: #12141a;
+  --panel: #1b1f29;
+  --border: #2c3342;
+  --text: #e6e8ee;
+  --muted: #9aa3b5;
+  --accent: #f0b43c;
+  --all: #8b93a7;
+  --tank: #4a8dff;
+  --healer: #3ecf6e;
+  --dps: #ef5350;
+  --ranged: #a66bff;
+  --raidlead: #f0b43c;
+}
+
+* { box-sizing: border-box; }
+
+body {
+  margin: 0;
+  background: var(--bg);
+  color: var(--text);
+  font: 17px/1.6 system-ui, -apple-system, 'Segoe UI', Roboto, sans-serif;
+}
+
+a { color: var(--accent); }
+
+.site-header {
+  border-bottom: 1px solid var(--border);
+  padding: 0.9rem 1.25rem;
+}
+.brand { color: var(--text); font-weight: 700; text-decoration: none; }
+
+.container { max-width: 880px; margin: 0 auto; padding: 1.5rem 1.25rem 4rem; }
+
+h1 { font-size: 2rem; margin: 0.5rem 0; line-height: 1.2; }
+.crumbs { color: var(--muted); font-size: 0.9rem; }
+.crumbs a { color: var(--muted); }
+.lead { color: var(--muted); margin-top: 0; }
+
+.card-list { display: grid; gap: 0.75rem; padding: 0; list-style: none; }
+.card {
+  display: flex;
+  align-items: center;
+  gap: 1rem;
+  padding: 0.75rem 1rem;
+  background: var(--panel);
+  border: 1px solid var(--border);
+  border-radius: 10px;
+  color: var(--text);
+  text-decoration: none;
+}
+.card:hover { border-color: var(--accent); }
+.card img { width: 72px; height: 72px; object-fit: cover; border-radius: 8px; flex: none; }
+.card .num { color: var(--accent); font-weight: 700; min-width: 1.5rem; }
+.card .meta { color: var(--muted); font-size: 0.85rem; }
+
+.boss-map { width: 100%; height: auto; border-radius: 10px; border: 1px solid var(--border); }
+
+.glance {
+  display: grid;
+  gap: 0.5rem;
+  list-style: none;
+  padding: 0;
+  margin: 1.5rem 0;
+}
+.glance li {
+  display: flex;
+  gap: 0.75rem;
+  align-items: baseline;
+  padding: 0.6rem 0.9rem;
+  background: var(--panel);
+  border: 1px solid var(--border);
+  border-left: 4px solid var(--c, var(--all));
+  border-radius: 8px;
+}
+.role {
+  flex: none;
+  min-width: 5.5rem;
+  font-size: 0.72rem;
+  font-weight: 700;
+  letter-spacing: 0.05em;
+  text-transform: uppercase;
+  color: var(--c, var(--all));
+}
+.role-all { --c: var(--all); }
+.role-tank { --c: var(--tank); }
+.role-healer { --c: var(--healer); }
+.role-dps { --c: var(--dps); }
+.role-ranged { --c: var(--ranged); }
+.role-raidlead { --c: var(--raidlead); }
+
+h2 { margin-top: 2.25rem; font-size: 1.25rem; }
+
+.prose ul { padding-left: 1.25rem; }
+.prose li { margin: 0.35rem 0; }
+.prose strong { color: #fff; }
+
+.videos { display: flex; flex-wrap: wrap; gap: 0.6rem; padding: 0; list-style: none; }
+.videos a {
+  display: inline-block;
+  padding: 0.45rem 0.9rem;
+  background: var(--panel);
+  border: 1px solid var(--border);
+  border-radius: 8px;
+  text-decoration: none;
+}
+.video-note { color: var(--muted); font-size: 0.9rem; }
+
+.boss-nav { display: flex; justify-content: space-between; gap: 1rem; margin-top: 3rem; }
+
+@media (max-width: 520px) {
+  .glance li { flex-direction: column; gap: 0.1rem; }
+}

@@ -1,0 +1,67 @@
+---
+import { getCollection, getEntry, render } from 'astro:content';
+import { Image } from 'astro:assets';
+import Base from '../../../layouts/Base.astro';
+import { getDungeonBosses, bossSlug } from '../../../utils/bosses';
+
+export async function getStaticPaths() {
+  const bosses = await getCollection('bosses');
+  return Promise.all(
+    bosses.map(async (boss) => {
+      const siblings = await getDungeonBosses(boss.data.dungeon.id);
+      const i = siblings.findIndex((b) => b.id === boss.id);
+      return {
+        params: { dungeon: boss.data.dungeon.id, boss: bossSlug(boss.id) },
+        props: { boss, prev: siblings[i - 1], next: siblings[i + 1] },
+      };
+    }),
+  );
+}
+
+const { boss, prev, next } = Astro.props;
+const dungeon = (await getEntry(boss.data.dungeon))!;
+const { Content } = await render(boss);
+const href = (b: typeof boss) => `/dungeons/${dungeon.id}/${bossSlug(b.id)}/`;
+const roleLabels = { all: 'Iedereen', tank: 'Tanks', healer: 'Healers', dps: 'DPS', ranged: 'Ranged', raidlead: 'Raid lead' };
+---
+
+<Base title={`${boss.data.name} - ${dungeon.data.name}`}>
+  <div class="crumbs">
+    <a href="/">Dungeons</a> / <a href={`/dungeons/${dungeon.id}/`}>{dungeon.data.name}</a>
+  </div>
+  <h1>#{boss.data.order}: {boss.data.name}</h1>
+
+  <Image class="boss-map" src={boss.data.image} alt={boss.data.imageAlt} widths={[480, 880]} sizes="(max-width: 880px) 100vw, 880px" />
+
+  <h2>In het kort</h2>
+  <ul class="glance">
+    {boss.data.summary.map((s) => (
+      <li class={`role-${s.role}`}>
+        <span class="role">{roleLabels[s.role]}</span>
+        <span>{s.text}</span>
+      </li>
+    ))}
+  </ul>
+
+  <h2>Volledige strat</h2>
+  <div class="prose"><Content /></div>
+
+  {boss.data.videos.length > 0 && (
+    <>
+      <h2>Video's</h2>
+      <ul class="videos">
+        {boss.data.videos.map((v) => (
+          <li>
+            <a href={v.url} target="_blank" rel="noopener">▶ {v.label}</a>
+            {v.note && <div class="video-note">{v.note}</div>}
+          </li>
+        ))}
+      </ul>
+    </>
+  )}
+
+  <nav class="boss-nav">
+    {prev ? <a href={href(prev)}>← {prev.data.name}</a> : <span />}
+    {next ? <a href={href(next)}>{next.data.name} →</a> : <span />}
+  </nav>
+</Base>
