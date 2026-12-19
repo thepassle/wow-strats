@@ -54,7 +54,8 @@ const raidIcons = ['star', 'circle', 'diamond', 'triangle', 'moon', 'square', 'c
           <button type="button" data-tool="pencil">✏ Potlood</button>
           <button type="button" data-tool="eraser">⌫ Gum</button>
         </div>
-        <label>Kleur <input type="color" id="t-color" value="#f0b43c" /></label>
+        <label>Kleur <input type="color" id="t-color" value="#ffffff" /></label>
+        <label>Grootte selectie <input type="range" id="t-scale" min="0.4" max="4" step="0.1" value="1" disabled /></label>
         <div class="t-tools">
           <button type="button" id="t-delete">Verwijder selectie</button>
           <button type="button" id="t-clear">Alles wissen</button>
@@ -75,14 +76,14 @@ const raidIcons = ['star', 'circle', 'diamond', 'triangle', 'moon', 'square', 'c
           <pattern id="t-grid" width="50" height="50" patternUnits="userSpaceOnUse">
             <path d="M50 0H0V50" fill="none" stroke="#2c3342" stroke-width="1" />
           </pattern>
-          <filter id="t-glow-star" x="-50%" y="-50%" width="200%" height="200%"><feDropShadow dx="0" dy="0" stdDeviation="5" flood-color="#ffd23c" flood-opacity="1" /></filter>
-          <filter id="t-glow-circle" x="-50%" y="-50%" width="200%" height="200%"><feDropShadow dx="0" dy="0" stdDeviation="5" flood-color="#ff8a1f" flood-opacity="1" /></filter>
-          <filter id="t-glow-diamond" x="-50%" y="-50%" width="200%" height="200%"><feDropShadow dx="0" dy="0" stdDeviation="5" flood-color="#b05cff" flood-opacity="1" /></filter>
-          <filter id="t-glow-triangle" x="-50%" y="-50%" width="200%" height="200%"><feDropShadow dx="0" dy="0" stdDeviation="5" flood-color="#3ecf6e" flood-opacity="1" /></filter>
-          <filter id="t-glow-moon" x="-50%" y="-50%" width="200%" height="200%"><feDropShadow dx="0" dy="0" stdDeviation="5" flood-color="#9ec8ff" flood-opacity="1" /></filter>
-          <filter id="t-glow-square" x="-50%" y="-50%" width="200%" height="200%"><feDropShadow dx="0" dy="0" stdDeviation="5" flood-color="#2f8cff" flood-opacity="1" /></filter>
-          <filter id="t-glow-cross" x="-50%" y="-50%" width="200%" height="200%"><feDropShadow dx="0" dy="0" stdDeviation="5" flood-color="#ff3b30" flood-opacity="1" /></filter>
-          <filter id="t-glow-skull" x="-50%" y="-50%" width="200%" height="200%"><feDropShadow dx="0" dy="0" stdDeviation="5" flood-color="#ffffff" flood-opacity="0.9" /></filter>
+          <filter id="t-glow-star" x="-100%" y="-100%" width="300%" height="300%"><feDropShadow dx="0" dy="0" stdDeviation="9" flood-color="#ffd23c" flood-opacity="1" /></filter>
+          <filter id="t-glow-circle" x="-100%" y="-100%" width="300%" height="300%"><feDropShadow dx="0" dy="0" stdDeviation="9" flood-color="#ff8a1f" flood-opacity="1" /></filter>
+          <filter id="t-glow-diamond" x="-100%" y="-100%" width="300%" height="300%"><feDropShadow dx="0" dy="0" stdDeviation="9" flood-color="#b05cff" flood-opacity="1" /></filter>
+          <filter id="t-glow-triangle" x="-100%" y="-100%" width="300%" height="300%"><feDropShadow dx="0" dy="0" stdDeviation="9" flood-color="#3ecf6e" flood-opacity="1" /></filter>
+          <filter id="t-glow-moon" x="-100%" y="-100%" width="300%" height="300%"><feDropShadow dx="0" dy="0" stdDeviation="9" flood-color="#9ec8ff" flood-opacity="1" /></filter>
+          <filter id="t-glow-square" x="-100%" y="-100%" width="300%" height="300%"><feDropShadow dx="0" dy="0" stdDeviation="9" flood-color="#2f8cff" flood-opacity="1" /></filter>
+          <filter id="t-glow-cross" x="-100%" y="-100%" width="300%" height="300%"><feDropShadow dx="0" dy="0" stdDeviation="9" flood-color="#ff3b30" flood-opacity="1" /></filter>
+          <filter id="t-glow-skull" x="-100%" y="-100%" width="300%" height="300%"><feDropShadow dx="0" dy="0" stdDeviation="9" flood-color="#ffffff" flood-opacity="0.9" /></filter>
         </defs>
         <rect id="t-bg-grid" x="-5000" y="-5000" width="10000" height="10000" fill="url(#t-grid)" />
         <image id="t-bg-map" x="0" y="0" width="1000" height="700" preserveAspectRatio="xMidYMid meet" opacity="0.85" />
@@ -121,6 +122,14 @@ const raidIcons = ['star', 'circle', 'diamond', 'triangle', 'moon', 'square', 'c
     return { x: p.x, y: p.y };
   };
 
+  const scaleEl = $<HTMLInputElement>('t-scale');
+  scaleEl.addEventListener('input', () => {
+    if (!selected) return;
+    const { x, y } = pos(selected);
+    selected.dataset.scale = scaleEl.value;
+    place(selected, x, y);
+  });
+
   let tool = 'select';
   let selected: SVGGElement | null = null;
   let uid = 0;
@@ -129,12 +138,17 @@ const raidIcons = ['star', 'circle', 'diamond', 'triangle', 'moon', 'square', 'c
     selected?.classList.remove('selected');
     selected = g;
     selected?.classList.add('selected');
+    scaleEl.disabled = !selected;
+    scaleEl.value = selected?.dataset.scale ?? '1';
   };
   const pos = (g: SVGGElement) => {
     const t = g.transform.baseVal.consolidate();
     return { x: t ? t.matrix.e : 0, y: t ? t.matrix.f : 0 };
   };
-  const place = (g: SVGGElement, x: number, y: number) => g.setAttribute('transform', `translate(${x} ${y})`);
+  const place = (g: SVGGElement, x: number, y: number) => {
+    const k = g.dataset.scale && g.dataset.scale !== '1' ? ` scale(${g.dataset.scale})` : '';
+    g.setAttribute('transform', `translate(${x} ${y})${k}`);
+  };
   const el = <K extends keyof SVGElementTagNameMap>(tag: K, attrs: Record<string, string | number> = {}) => {
     const n = document.createElementNS(NS, tag);
     for (const [k, v] of Object.entries(attrs)) n.setAttribute(k, String(v));
