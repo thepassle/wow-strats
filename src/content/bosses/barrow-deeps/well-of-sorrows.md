@@ -12,6 +12,13 @@ summary:
   - { role: dps, text: "Kill de Tears niet tegelijk: 1 puddle per Tear" }
   - { role: healer, text: "Infinite mana met de debuff: blast heals" }
   - { role: all, text: "Op 30%: stop met cleansen, alle CDs en full burn" }
+abilities:
+  - names: [Power Overwhelming, debuff, debuffs]
+    description: "Stapelend effect met meer haste, schade en onbeperkte mana, maar ook steeds meer schade aan spelers in de buurt."
+  - names: [Merciless Flood]
+    description: "Een cast van twee seconden die frost-schade doet aan de hele raid."
+  - names: [Hydraulic Press]
+    description: "Een zware frost-aanval op de tank."
 videos:
   - { label: Strats, url: "https://youtu.be/rjgiGq1GTy8?si=WjWbtsCMw68wouHs&t=672" }
   - { label: Voorbeeld, url: "https://youtu.be/ewwdGWM1tT8?si=FgvFBnqZGeeBXNM8&t=6681" }

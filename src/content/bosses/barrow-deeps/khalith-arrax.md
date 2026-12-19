@@ -12,6 +12,15 @@ summary:
   - { role: dps, text: "Slow Khalith (poisons, hamstring, frost)" }
   - { role: healer, text: "Ruinous Blight: topped up houden en poison cleansen" }
   - { role: tank, text: "Dreadful Pierce: defensives/CDs" }
+abilities:
+  - names: [Fixate, Gefixate]
+    description: "Khalith kiest een speler en achtervolgt die; kite haar rond Arrax en voorkom dat ze je raakt."
+  - names: [Ruinous Blight]
+    description: "Doet AoE-schade en brengt poison aan op de raid; heal en verwijder de poison."
+  - names: [Dreadful Pierce]
+    description: "Een zeer zware aanval op de tank; gebruik defensieve cooldowns."
+  - names: [hamstring, hamstrings]
+    description: "Een vertraging die kan helpen Khalith op afstand te houden."
 videos:
   - { label: Strats, url: "https://youtu.be/rjgiGq1GTy8?si=Sl3hWJY4gXLGr2PV&t=547" }
   - { label: Voorbeeld, url: "https://youtu.be/ewwdGWM1tT8?si=d4JpWvgz6CUNmHgc&t=2454" }

@@ -59,6 +59,96 @@ const youtubeEmbedUrl = (videoUrl: string) => {
   <h2>Strategie</h2>
   <div class="prose"><Content /></div>
 
+  <script define:vars={{ abilities: boss.data.abilities }}>
+    if (abilities.length) {
+      const descriptions = new Map(
+        abilities.flatMap((ability) => ability.names.map((name) => [name.toLowerCase(), ability.description])),
+      );
+      const names = [...descriptions.keys()].sort((a, b) => b.length - a.length);
+      const pattern = new RegExp(
+        `(?<![\\p{L}\\p{N}_])(?:${names.map((name) => name.replace(/[.*+?^${}()|[\]\\]/g, '\\$&')).join('|')})(?![\\p{L}\\p{N}_])`,
+        'giu',
+      );
+      let nextId = 0;
+      let activeButton;
+
+      const positionTooltip = (button) => {
+        const tooltip = button.querySelector('.ability-tooltip');
+        const rect = button.getBoundingClientRect();
+        const left = Math.max(8, Math.min(rect.left + rect.width / 2 - tooltip.offsetWidth / 2, window.innerWidth - tooltip.offsetWidth - 8));
+        const below = rect.bottom;
+        const top = below + tooltip.offsetHeight <= window.innerHeight - 8
+          ? below
+          : Math.max(8, rect.top - tooltip.offsetHeight);
+        tooltip.style.left = `${left}px`;
+        tooltip.style.top = `${top}px`;
+      };
+
+      for (const root of document.querySelectorAll('.glance li > span:last-child, .prose')) {
+        const walker = document.createTreeWalker(root, NodeFilter.SHOW_TEXT);
+        const nodes = [];
+        while (walker.nextNode()) nodes.push(walker.currentNode);
+        for (const node of nodes) {
+          if (node.parentElement.closest('a, button, script, style')) continue;
+          const text = node.textContent;
+          const matches = [...text.matchAll(pattern)];
+          if (!matches.length) continue;
+          const fragment = document.createDocumentFragment();
+          let offset = 0;
+          for (const match of matches) {
+            fragment.append(text.slice(offset, match.index));
+            const button = document.createElement('button');
+            const tooltip = document.createElement('span');
+            const id = `ability-tooltip-${nextId++}`;
+            button.type = 'button';
+            button.className = 'ability';
+            button.setAttribute('aria-label', match[0]);
+            button.setAttribute('aria-describedby', id);
+            button.setAttribute('aria-expanded', 'false');
+            button.append(match[0]);
+            tooltip.id = id;
+            tooltip.className = 'ability-tooltip';
+            tooltip.setAttribute('role', 'tooltip');
+            tooltip.textContent = descriptions.get(match[0].toLowerCase());
+            button.append(tooltip);
+            const show = () => {
+              if (activeButton && activeButton !== button) {
+                activeButton.setAttribute('aria-expanded', 'false');
+                activeButton.classList.add('dismissed');
+              }
+              button.classList.remove('dismissed');
+              activeButton = button;
+              positionTooltip(button);
+            };
+            button.addEventListener('mouseenter', show);
+            button.addEventListener('focus', show);
+            button.addEventListener('click', () => {
+              const open = button.getAttribute('aria-expanded') !== 'true';
+              button.setAttribute('aria-expanded', String(open));
+              if (open) show();
+              else button.classList.add('dismissed');
+            });
+            button.addEventListener('blur', () => button.setAttribute('aria-expanded', 'false'));
+            button.addEventListener('mouseleave', () => button.classList.remove('dismissed'));
+            fragment.append(button);
+            offset = match.index + match[0].length;
+          }
+          fragment.append(text.slice(offset));
+          node.replaceWith(fragment);
+        }
+      }
+
+      document.addEventListener('keydown', (event) => {
+        if (event.key === 'Escape' && activeButton) {
+          activeButton.setAttribute('aria-expanded', 'false');
+          activeButton.classList.add('dismissed');
+        }
+      });
+      window.addEventListener('resize', () => activeButton && positionTooltip(activeButton));
+      window.addEventListener('scroll', () => activeButton && positionTooltip(activeButton), true);
+    }
+  </script>
+
   {boss.data.videos.length > 0 && (
     <>
       <h2>Video's</h2>

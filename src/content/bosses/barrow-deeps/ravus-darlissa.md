@@ -9,6 +9,13 @@ summary:
   - { role: all, text: "Passion Nova: ren naar de spot van de raid lead" }
   - { role: all, text: "Charm: DPS de gecharmde speler tot minimaal 50% hp" }
   - { role: all, text: "Gecharmde speler te dicht bij de andere boss = wipe" }
+abilities:
+  - names: [Passion Nova]
+    description: "Een speler krijgt een orb en laat een grote schadelijke roze cirkel op de grond achter."
+  - names: [Charm, gecharmde]
+    description: "Twee spelers lopen naar de andere boss; breng ze tot minstens 50% HP en houd ze tegen."
+  - names: [frost nova]
+    description: "Een frost-spell die vijanden kan vastzetten; gebruik deze om gecharmde spelers tegen te houden."
 videos: []
 ---
 

@@ -26,6 +26,7 @@ const bosses = defineCollection({
       imageAlt: z.string(),
       // Quick-glance cards shown above the full write-up
       summary: z.array(z.object({ role: z.enum(roles), text: z.string() })),
+      abilities: z.array(z.object({ names: z.array(z.string().min(1)).min(1), description: z.string() })).default([]),
       videos: z.array(z.object({ label: z.string(), url: z.string().url(), note: z.string().optional() })).default([]),
     }),
 });

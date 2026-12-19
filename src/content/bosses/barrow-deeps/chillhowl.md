@@ -9,6 +9,19 @@ summary:
   - { role: all, text: "Frigid Squall: minimaal 20yd van de boss (Furious Smash)" }
   - { role: tank, text: "Sleep de boss weg van het ijs na Frigid Squall" }
   - { role: tank, text: "Tankswap + defensives bij 10-15 stacks Bitter Cold" }
+abilities:
+  - names: [Stalagmite]
+    description: "Een aanval op een speler die AoE-schade veroorzaakt."
+  - names: [snowball]
+    description: "Een gegooide sneeuwbal die AoE-schade veroorzaakt; ren weg van de plek waar hij landt."
+  - names: [Frigid Squall]
+    description: "Trekt iedereen naar de boss en doet AoE-schade; eindigt met Furious Smash en laat ijs achter."
+  - names: [Furious Smash]
+    description: "Een zware aanval aan het einde van Frigid Squall; blijf minstens 20 yards weg."
+  - names: [Rimeslam]
+    description: "Een aanval op de tank die stacks Bitter Cold aanbrengt."
+  - names: [Bitter Cold]
+    description: "Blijvende stapelende debuff die ontvangen schade per stack met 2% verhoogt."
 videos:
   - { label: Strats video, url: "https://youtu.be/rjgiGq1GTy8?si=VU0u88VurHecpP4k&t=76" }
   - { label: Voorbeeld, url: "https://youtu.be/ewwdGWM1tT8?si=T_5P6AAE0uR9L0Mc" }

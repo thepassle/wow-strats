@@ -12,6 +12,11 @@ summary:
   - { role: all, text: "Runic Tempest: 12s even buiten je groepje stappen" }
   - { role: tank, text: "Na 2e orb: tank Del’lynar in het midden van de kamer" }
   - { role: all, text: "Op 10% teleporteert hij weg: einde fight" }
+abilities:
+  - names: [Arcane Orb, Arcane Orbs, orb, orbs]
+    description: "Een orb met vier stacks die AoE-schade doet; elke speler op zijn pad verwijdert een stack. Laat een debuff voor extra arcane-schade achter."
+  - names: [Runic Tempest]
+    description: "Een debuff van 12 seconden die AoE-schade doet aan spelers om je heen; stap buiten je groep."
 videos:
   - { label: Strats, url: "https://youtu.be/7lNLsFroJCU?si=JvCkakakneVV_41-&t=181" }
   - { label: Voorbeeld, url: "https://www.youtube.com/watch?v=v6IJrTGxgys", note: "Kijk deze echt even, is 1m 55s, en maakt het echt heel duidelijk" }

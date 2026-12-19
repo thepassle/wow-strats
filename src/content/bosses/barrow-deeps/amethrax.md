@@ -9,6 +9,13 @@ summary:
   - { role: tank, text: "Na elke Crystal Breaker taunt de andere tank (threat wipe)" }
   - { role: tank, text: "Tank de boss weg van de groeiende crystal" }
   - { role: healer, text: "Geode Pulse: top iedereen off" }
+abilities:
+  - names: [Crystal Breaker]
+    description: "Een harde knockback die veel schade doet en threat wist. De andere tank moet daarna taunten."
+  - names: [Geode Pulse]
+    description: "AoE-schade door de kamer; healers moeten de raid weer omhoog healen."
+  - names: [Amethyst Expulsion]
+    description: "Kristallen vliegen naar de boss; een groeiend kristal blijft achter en doet schade in de buurt."
 videos:
   - { label: Strats video, url: "https://youtu.be/rjgiGq1GTy8?si=SZzZTM8wlxrndhPx&t=222" }
   - { label: Voorbeeld, url: "https://youtu.be/ewwdGWM1tT8?si=y8DuKWt5BieN5gc6&t=3568" }

@@ -13,6 +13,17 @@ summary:
   - { role: raidlead, text: "Zet markers buiten de paarse plekken van Shadow Barrage" }
   - { role: all, text: "Owl statue laser: ren weg, niet door de raid heen" }
   - { role: all, text: "25%: swap naar Avatar of Vengeance, CC/stun hem" }
+abilities:
+  - names: [Kick]
+    description: "Een aanval met knockback; de tank houdt de rug tegen de muur."
+  - names: [Shadow Strike]
+    description: "Een debuff van 15 seconden die armor met 95% verlaagt; wissel onmiddellijk van tank."
+  - names: [Fan of Knives]
+    description: "Sonya springt naar een willekeurige ranged speler en doet een aanval; blijf verspreid."
+  - names: [Enveloping Shadows, shadow phase]
+    description: "De schaduwfase met traps en drie Shadow Barrage-aanvallen; stack en beweeg samen tussen de markers."
+  - names: [Shadow Barrage]
+    description: "Een AoE-cast op een speler die een schadelijke paarse plek achterlaat; beweeg samen naar de volgende marker."
 videos:
   - { label: Strats, url: "https://youtu.be/7lNLsFroJCU?si=9b6HFQKr9FCR0k8M&t=882" }
   - { label: Voorbeeld, url: "https://youtu.be/TVnoBjIPPv8?si=xuZG9Zi8ee0IzyAs&t=1489" }

@@ -10,6 +10,19 @@ summary:
   - { role: dps, text: "Water bubble: eerst de bubbel neer, dan de totem" }
   - { role: tank, text: "Earth totem spawnt rumblers: OT oppakken" }
   - { role: all, text: "Op 30% vallen alle totems: zelfde volgorde" }
+abilities:
+  - names: [chain lightning]
+    description: "Een bliksemaanval waarvoor de raid verspreid moet staan."
+  - names: [Fire totem, Fire]
+    description: "De vuurtotem doet AoE-schade; schakel deze als eerste uit."
+  - names: [Water totem, Water]
+    description: "De watertotem sluit een speler op in een bubbel; vernietig eerst de bubbel en daarna de totem."
+  - names: [water bubble, bubble, bubbel]
+    description: "Sluit een speler op; vernietig de bubbel snel voordat die speler sterft."
+  - names: [Wind totem, Wind]
+    description: "De windtotem verhoogt de aanvalssnelheid van de boss."
+  - names: [Earth totem, Earth]
+    description: "De aardetotem roept rumblers op; de off-tank moet ze oppakken."
 videos:
   - { label: Strats, url: "https://youtu.be/rjgiGq1GTy8?si=4sSPSRKsu9cL7abA" }
   - { label: Voorbeeld, url: "https://youtu.be/ewwdGWM1tT8?si=ZPxrvg2stb1LrR6L&t=5148" }
