@@ -95,7 +95,8 @@ h2 { margin-top: 2.25rem; font-size: 1.25rem; }
 .prose li { margin: 0.35rem 0; }
 .prose strong { color: #fff; }
 
-.videos { display: flex; flex-wrap: wrap; gap: 0.6rem; padding: 0; list-style: none; }
+.videos { display: grid; grid-template-columns: repeat(2, minmax(0, 1fr)); gap: 1rem; padding: 0; list-style: none; }
+.videos li { min-width: 0; }
 .videos a {
   display: inline-block;
   padding: 0.45rem 0.9rem;
@@ -104,10 +105,12 @@ h2 { margin-top: 2.25rem; font-size: 1.25rem; }
   border-radius: 8px;
   text-decoration: none;
 }
+.videos iframe { display: block; width: 100%; aspect-ratio: 16 / 9; margin-top: 0.35rem; border: 0; border-radius: 8px; }
 .video-note { color: var(--muted); font-size: 0.9rem; }
 
 .boss-nav { display: flex; justify-content: space-between; gap: 1rem; margin-top: 3rem; }
 
 @media (max-width: 520px) {
   .glance li { flex-direction: column; gap: 0.1rem; }
+  .videos { grid-template-columns: 1fr; }
 }

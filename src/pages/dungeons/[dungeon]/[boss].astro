@@ -23,6 +23,19 @@ const dungeon = (await getEntry(boss.data.dungeon))!;
 const { Content } = await render(boss);
 const href = (b: typeof boss) => `/dungeons/${dungeon.id}/${bossSlug(b.id)}/`;
 const roleLabels = { all: 'Iedereen', tank: 'Tanks', healer: 'Healers', dps: 'DPS', ranged: 'Ranged', raidlead: 'Raid lead' };
+const youtubeEmbedUrl = (videoUrl: string) => {
+  const url = new URL(videoUrl);
+  const videoId = url.hostname === 'youtu.be'
+    ? url.pathname.slice(1)
+    : ['youtube.com', 'www.youtube.com', 'm.youtube.com'].includes(url.hostname)
+      ? url.searchParams.get('v') ?? url.pathname.match(/^\/(?:embed|shorts|live)\/([^/]+)/)?.[1]
+      : undefined;
+  if (!videoId || !/^[\w-]{11}$/.test(videoId)) return undefined;
+  const embedUrl = new URL(`https://www.youtube-nocookie.com/embed/${videoId}`);
+  const start = url.searchParams.get('start') ?? url.searchParams.get('t');
+  if (start && /^\d+$/.test(start)) embedUrl.searchParams.set('start', start);
+  return embedUrl.toString();
+};
 ---
 
 <Base title={`${boss.data.name} - ${dungeon.data.name}`}>
@@ -43,7 +56,7 @@ const roleLabels = { all: 'Iedereen', tank: 'Tanks', healer: 'Healers', dps: 'DP
     ))}
   </ul>
 
-  <h2>Volledige strat</h2>
+  <h2>Strategie</h2>
   <div class="prose"><Content /></div>
 
   {boss.data.videos.length > 0 && (
@@ -52,7 +65,21 @@ const roleLabels = { all: 'Iedereen', tank: 'Tanks', healer: 'Healers', dps: 'DP
       <ul class="videos">
         {boss.data.videos.map((v) => (
           <li>
-            <a href={v.url} target="_blank" rel="noopener">▶ {v.label}</a>
+            {youtubeEmbedUrl(v.url) ? (
+              <>
+                <strong>{v.label}</strong>
+                <iframe
+                  src={youtubeEmbedUrl(v.url)}
+                  title={`${v.label} - ${boss.data.name}`}
+                  loading="lazy"
+                  allow="accelerometer; autoplay; clipboard-write; encrypted-media; gyroscope; picture-in-picture; web-share"
+                  referrerpolicy="strict-origin-when-cross-origin"
+                  allowfullscreen
+                />
+              </>
+            ) : (
+              <a href={v.url} target="_blank" rel="noopener">▶ {v.label}</a>
+            )}
             {v.note && <div class="video-note">{v.note}</div>}
           </li>
         ))}
