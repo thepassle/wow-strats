@@ -48,7 +48,7 @@ const raidIcons = ['star', 'circle', 'diamond', 'triangle', 'moon', 'square', 'c
       <section>
         <h2>Tools</h2>
         <div class="t-tools" id="t-tools">
-          <button type="button" data-tool="select" class="active">☝ Selecteer</button>
+          <button type="button" data-tool="select" class="active">☝ Selecteer (V)</button>
           <button type="button" data-tool="circle">◯ Cirkel</button>
           <button type="button" data-tool="rect">▢ Vierkant</button>
           <button type="button" data-tool="arrow">➜ Pijl</button>
@@ -402,4 +402,10 @@ const raidIcons = ['star', 'circle', 'diamond', 'triangle', 'moon', 'square', 'c
   svg.addEventListener('pointerup', end);
   svg.addEventListener('pointercancel', end);
   svg.dataset.tool = tool;
+  document.addEventListener('keydown', (e) => {
+    if (e.key.toLowerCase() !== 'v' || e.metaKey || e.ctrlKey || e.altKey) return;
+    const t = e.target as HTMLElement;
+    if (t.closest('input:not([type=range]):not([type=color]), textarea, select, dialog')) return;
+    document.querySelector<HTMLButtonElement>('#t-tools button[data-tool=select]')!.click();
+  });
 </script>

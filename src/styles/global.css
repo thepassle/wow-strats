@@ -174,7 +174,7 @@ h2 { margin-top: 2.25rem; font-size: 1.25rem; }
 #t-svg { width: 100%; height: calc(100vh - 6rem); min-height: 420px; background: #0d0f14; border: 1px solid var(--border); border-radius: 10px; touch-action: none; user-select: none; outline: none; }
 #t-svg[data-tool=select] { cursor: grab; }
 #t-svg:not([data-tool=select]) { cursor: crosshair; }
-#t-svg .item { cursor: move; }
+#t-svg[data-tool=select] .item { cursor: move; }
 #t-svg .item.selected { filter: drop-shadow(0 0 4px #fff); }
 @media (max-width: 800px) { .tactics { grid-template-columns: 1fr; } .t-panel { max-height: none; } }
 .nav { display: flex; gap: 1rem; align-items: center; }
@@ -188,3 +188,8 @@ button.nav-link { font: inherit; font-weight: 600; color: var(--accent); backgro
 #cmdk li a.active, #cmdk li a:hover { background: var(--bg); outline: 1px solid var(--accent); }
 #cmdk li small, #cmdk .empty { color: var(--muted); }
 #cmdk .empty { padding: 0.6rem 0.7rem; }
+.search-btn { display: flex; align-items: center; gap: 0.6rem; width: min(392px, 45vw); height: 2.4rem; padding: 0 0.7rem; font: inherit; font-size: 0.9rem; color: var(--muted); background: var(--bg); border: 1px solid var(--border); border-radius: 10px; cursor: text; text-align: left; }
+.search-btn:hover { border-color: var(--accent); }
+.search-btn .search-text { flex: 1; overflow: hidden; text-overflow: ellipsis; white-space: nowrap; }
+.search-btn kbd { font: inherit; font-size: 0.75rem; border: 1px solid var(--border); border-radius: 4px; padding: 0.05rem 0.35rem; }
+@media (max-width: 600px) { .search-btn .search-text, .search-btn kbd { display: none; } .search-btn { width: auto; } }
