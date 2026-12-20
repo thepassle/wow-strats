@@ -1,0 +1,35 @@
+---
+import { getCollection } from 'astro:content';
+import { Image } from 'astro:assets';
+import Base from '../../../layouts/Base.astro';
+import { getDungeonBosses, bossSlug } from '../../../utils/bosses';
+
+export async function getStaticPaths() {
+  const dungeons = await getCollection('dungeons');
+  return Promise.all(
+    dungeons.map(async (dungeon) => ({
+      params: { dungeon: dungeon.id },
+      props: { dungeon, bosses: await getDungeonBosses(dungeon.id) },
+    })),
+  );
+}
+
+const { dungeon, bosses } = Astro.props;
+---
+
+<Base title={`${dungeon.data.name} - WoW Forever Strats`}>
+  <div class="crumbs"><a href="/">Dungeons</a></div>
+  <h1>{dungeon.data.name}</h1>
+  {dungeon.data.description && <p class="lead">{dungeon.data.description}</p>}
+  <ul class="card-list">
+    {bosses.map((boss) => (
+      <li>
+        <a class="card" href={`/dungeons/${dungeon.id}/${bossSlug(boss.id)}/`}>
+          <span class="num">#{boss.data.order}</span>
+          <Image src={boss.data.image} alt="" width={144} height={144} />
+          <strong>{boss.data.name}</strong>
+        </a>
+      </li>
+    ))}
+  </ul>
+</Base>

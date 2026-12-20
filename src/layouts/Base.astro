@@ -1,0 +1,123 @@
+---
+import '../styles/global.css';
+
+interface Props {
+  title: string;
+  description?: string;
+}
+const { title, description = 'WoW Forever boss strats' } = Astro.props;
+import { getCollection } from 'astro:content';
+import { bossSlug } from '../utils/bosses';
+
+const dungeons = await getCollection('dungeons');
+const bosses = await getCollection('bosses');
+const searchItems = [
+  ...dungeons.map((d) => ({ type: 'Dungeon', name: d.data.name, url: `/dungeons/${d.id}/` })),
+  ...bosses.map((b) => ({
+    type: 'Boss',
+    name: b.data.name,
+    sub: dungeons.find((d) => d.id === b.data.dungeon.id)?.data.name ?? '',
+    url: `/dungeons/${b.data.dungeon.id}/${bossSlug(b.id)}/`,
+  })),
+  { type: 'Tool', name: 'Tactics tool', url: '/tactics/' },
+];
+---
+
+<!doctype html>
+<html lang="nl">
+  <head>
+    <meta charset="utf-8" />
+    <meta name="viewport" content="width=device-width, initial-scale=1" />
+    <meta name="description" content={description} />
+    <meta name="robots" content="noindex" />
+    <title>{title}</title>
+  </head>
+  <body>
+    <header class="site-header">
+      <a class="brand" href="/">⚔️ WoW Forever Strats</a>
+      <nav class="nav">
+        <button type="button" class="search-btn" id="cmdk-open" aria-label="Zoeken">
+          <span class="search-icon" aria-hidden="true">🔍</span>
+          <span class="search-text">Zoek een boss of dungeon…</span>
+          <kbd>⌘K</kbd>
+        </button>
+        <a class="nav-link" href="/tactics/">🗺️ Tactics tool</a>
+      </nav>
+    </header>
+    <dialog id="cmdk" aria-label="Zoeken">
+      <input id="cmdk-input" type="search" placeholder="Zoek een boss of dungeon…" autocomplete="off" />
+      <ul id="cmdk-results"></ul>
+    </dialog>
+    <script id="cmdk-data" type="application/json" set:html={JSON.stringify(searchItems)} />
+    <main class="container">
+      <slot />
+    </main>
+  </body>
+<script>
+  const items: { type: string; name: string; sub?: string; url: string }[] = JSON.parse(document.getElementById('cmdk-data')!.textContent!);
+  const dlg = document.getElementById('cmdk') as HTMLDialogElement;
+  const input = document.getElementById('cmdk-input') as HTMLInputElement;
+  const list = document.getElementById('cmdk-results')!;
+  let active = 0;
+  let shown: typeof items = [];
+  const norm = (t: string) => t.toLowerCase().normalize('NFD').replace(/[\u0300-\u036f]/g, '').replace(/[’']/g, '');
+  const render = () => {
+    const q = norm(input.value.trim());
+    shown = items.filter((i) => !q || norm(`${i.name} ${i.sub ?? ''}`).includes(q)).slice(0, 12);
+    active = Math.min(active, Math.max(shown.length - 1, 0));
+    list.replaceChildren(
+      ...shown.map((i, n) => {
+        const li = document.createElement('li');
+        const a = document.createElement('a');
+        a.href = i.url;
+        a.className = n === active ? 'active' : '';
+        const name = document.createElement('span');
+        name.textContent = i.name;
+        const meta = document.createElement('small');
+        meta.textContent = i.sub ? `${i.type} · ${i.sub}` : i.type;
+        a.append(name, meta);
+        li.append(a);
+        return li;
+      }),
+    );
+    if (!shown.length) {
+      const li = document.createElement('li');
+      li.className = 'empty';
+      li.textContent = 'Geen resultaten';
+      list.append(li);
+    }
+  };
+  const open = () => {
+    if (!dlg.open) dlg.showModal();
+    input.value = '';
+    active = 0;
+    render();
+    input.focus();
+  };
+  document.getElementById('cmdk-open')!.addEventListener('click', open);
+  document.addEventListener('keydown', (e) => {
+    if ((e.metaKey || e.ctrlKey) && e.key.toLowerCase() === 'k') {
+      e.preventDefault();
+      dlg.open ? dlg.close() : open();
+    }
+  });
+  input.addEventListener('input', () => {
+    active = 0;
+    render();
+  });
+  input.addEventListener('keydown', (e) => {
+    if (e.key === 'ArrowDown' || e.key === 'ArrowUp') {
+      e.preventDefault();
+      if (!shown.length) return;
+      active = (active + (e.key === 'ArrowDown' ? 1 : -1) + shown.length) % shown.length;
+      render();
+      list.querySelector('.active')?.scrollIntoView({ block: 'nearest' });
+    } else if (e.key === 'Enter' && shown[active]) {
+      location.href = shown[active].url;
+    }
+  });
+  dlg.addEventListener('click', (e) => {
+    if (e.target === dlg) dlg.close();
+  });
+</script>
+</html>

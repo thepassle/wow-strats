@@ -1,0 +1,184 @@
+---
+import { getCollection, getEntry, render } from 'astro:content';
+import { Image } from 'astro:assets';
+import Base from '../../../layouts/Base.astro';
+import { getDungeonBosses, bossSlug } from '../../../utils/bosses';
+
+export async function getStaticPaths() {
+  const bosses = await getCollection('bosses');
+  return Promise.all(
+    bosses.map(async (boss) => {
+      const siblings = await getDungeonBosses(boss.data.dungeon.id);
+      const i = siblings.findIndex((b) => b.id === boss.id);
+      return {
+        params: { dungeon: boss.data.dungeon.id, boss: bossSlug(boss.id) },
+        props: { boss, prev: siblings[i - 1], next: siblings[i + 1] },
+      };
+    }),
+  );
+}
+
+const { boss, prev, next } = Astro.props;
+const dungeon = (await getEntry(boss.data.dungeon))!;
+const { Content } = await render(boss);
+const href = (b: typeof boss) => `/dungeons/${dungeon.id}/${bossSlug(b.id)}/`;
+const roleLabels = { all: 'Iedereen', tank: 'Tanks', healer: 'Healers', dps: 'DPS', ranged: 'Ranged', raidlead: 'Raid lead' };
+const youtubeEmbedUrl = (videoUrl: string) => {
+  const url = new URL(videoUrl);
+  const videoId = url.hostname === 'youtu.be'
+    ? url.pathname.slice(1)
+    : ['youtube.com', 'www.youtube.com', 'm.youtube.com'].includes(url.hostname)
+      ? url.searchParams.get('v') ?? url.pathname.match(/^\/(?:embed|shorts|live)\/([^/]+)/)?.[1]
+      : undefined;
+  if (!videoId || !/^[\w-]{11}$/.test(videoId)) return undefined;
+  const embedUrl = new URL(`https://www.youtube-nocookie.com/embed/${videoId}`);
+  const start = url.searchParams.get('start') ?? url.searchParams.get('t');
+  if (start && /^\d+$/.test(start)) embedUrl.searchParams.set('start', start);
+  return embedUrl.toString();
+};
+---
+
+<Base title={`${boss.data.name} - ${dungeon.data.name}`}>
+  <div class="crumbs">
+    <a href="/">Dungeons</a> / <a href={`/dungeons/${dungeon.id}/`}>{dungeon.data.name}</a>
+  </div>
+  <h1>#{boss.data.order}: {boss.data.name}</h1>
+
+  <Image class="boss-map" src={boss.data.image} alt={boss.data.imageAlt} widths={[480, 880]} sizes="(max-width: 880px) 100vw, 880px" />
+
+  <h2>In het kort</h2>
+  <ul class="glance">
+    {boss.data.summary.map((s) => (
+      <li class={`role-${s.role}`}>
+        <span class="role">{roleLabels[s.role]}</span>
+        <span>{s.text}</span>
+      </li>
+    ))}
+  </ul>
+
+  <h2>Strategie</h2>
+  <div class="prose"><Content /></div>
+
+  <script define:vars={{ abilities: boss.data.abilities }}>
+    if (abilities.length) {
+      const descriptions = new Map(
+        abilities.flatMap((ability) => ability.names.map((name) => [name.toLowerCase(), ability.description])),
+      );
+      const names = [...descriptions.keys()].sort((a, b) => b.length - a.length);
+      const pattern = new RegExp(
+        `(?<![\\p{L}\\p{N}_])(?:${names.map((name) => name.replace(/[.*+?^${}()|[\]\\]/g, '\\$&')).join('|')})(?![\\p{L}\\p{N}_])`,
+        'giu',
+      );
+      let nextId = 0;
+      let activeButton;
+
+      const positionTooltip = (button) => {
+        const tooltip = button.querySelector('.ability-tooltip');
+        const rect = button.getBoundingClientRect();
+        const left = Math.max(8, Math.min(rect.left + rect.width / 2 - tooltip.offsetWidth / 2, window.innerWidth - tooltip.offsetWidth - 8));
+        const below = rect.bottom;
+        const top = below + tooltip.offsetHeight <= window.innerHeight - 8
+          ? below
+          : Math.max(8, rect.top - tooltip.offsetHeight);
+        tooltip.style.left = `${left}px`;
+        tooltip.style.top = `${top}px`;
+      };
+
+      for (const root of document.querySelectorAll('.glance li > span:last-child, .prose')) {
+        const walker = document.createTreeWalker(root, NodeFilter.SHOW_TEXT);
+        const nodes = [];
+        while (walker.nextNode()) nodes.push(walker.currentNode);
+        for (const node of nodes) {
+          if (node.parentElement.closest('a, button, script, style')) continue;
+          const text = node.textContent;
+          const matches = [...text.matchAll(pattern)];
+          if (!matches.length) continue;
+          const fragment = document.createDocumentFragment();
+          let offset = 0;
+          for (const match of matches) {
+            fragment.append(text.slice(offset, match.index));
+            const button = document.createElement('button');
+            const tooltip = document.createElement('span');
+            const id = `ability-tooltip-${nextId++}`;
+            button.type = 'button';
+            button.className = 'ability';
+            button.setAttribute('aria-label', match[0]);
+            button.setAttribute('aria-describedby', id);
+            button.setAttribute('aria-expanded', 'false');
+            button.append(match[0]);
+            tooltip.id = id;
+            tooltip.className = 'ability-tooltip';
+            tooltip.setAttribute('role', 'tooltip');
+            tooltip.textContent = descriptions.get(match[0].toLowerCase());
+            button.append(tooltip);
+            const show = () => {
+              if (activeButton && activeButton !== button) {
+                activeButton.setAttribute('aria-expanded', 'false');
+                activeButton.classList.add('dismissed');
+              }
+              button.classList.remove('dismissed');
+              activeButton = button;
+              positionTooltip(button);
+            };
+            button.addEventListener('mouseenter', show);
+            button.addEventListener('focus', show);
+            button.addEventListener('click', () => {
+              const open = button.getAttribute('aria-expanded') !== 'true';
+              button.setAttribute('aria-expanded', String(open));
+              if (open) show();
+              else button.classList.add('dismissed');
+            });
+            button.addEventListener('blur', () => button.setAttribute('aria-expanded', 'false'));
+            button.addEventListener('mouseleave', () => button.classList.remove('dismissed'));
+            fragment.append(button);
+            offset = match.index + match[0].length;
+          }
+          fragment.append(text.slice(offset));
+          node.replaceWith(fragment);
+        }
+      }
+
+      document.addEventListener('keydown', (event) => {
+        if (event.key === 'Escape' && activeButton) {
+          activeButton.setAttribute('aria-expanded', 'false');
+          activeButton.classList.add('dismissed');
+        }
+      });
+      window.addEventListener('resize', () => activeButton && positionTooltip(activeButton));
+      window.addEventListener('scroll', () => activeButton && positionTooltip(activeButton), true);
+    }
+  </script>
+
+  {boss.data.videos.length > 0 && (
+    <>
+      <h2>Video's</h2>
+      <ul class="videos">
+        {boss.data.videos.map((v) => (
+          <li>
+            {youtubeEmbedUrl(v.url) ? (
+              <>
+                <strong>{v.label}</strong>
+                <iframe
+                  src={youtubeEmbedUrl(v.url)}
+                  title={`${v.label} - ${boss.data.name}`}
+                  loading="lazy"
+                  allow="accelerometer; autoplay; clipboard-write; encrypted-media; gyroscope; picture-in-picture; web-share"
+                  referrerpolicy="strict-origin-when-cross-origin"
+                  allowfullscreen
+                />
+              </>
+            ) : (
+              <a href={v.url} target="_blank" rel="noopener">▶ {v.label}</a>
+            )}
+            {v.note && <div class="video-note">{v.note}</div>}
+          </li>
+        ))}
+      </ul>
+    </>
+  )}
+
+  <nav class="boss-nav">
+    {prev ? <a href={href(prev)}>← {prev.data.name}</a> : <span />}
+    {next ? <a href={href(next)}>{next.data.name} →</a> : <span />}
+  </nav>
+</Base>
