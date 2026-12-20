@@ -25,9 +25,9 @@ body {
 a { color: var(--accent); }
 
 .site-header {
-  display: flex;
+  display: grid;
+  grid-template-columns: 1fr auto 1fr;
   align-items: center;
-  justify-content: space-between;
   gap: 1rem;
   border-bottom: 1px solid var(--border);
   padding: 0.9rem 1.25rem;
@@ -177,7 +177,9 @@ h2 { margin-top: 2.25rem; font-size: 1.25rem; }
 #t-svg[data-tool=select] .item { cursor: move; }
 #t-svg .item.selected { filter: drop-shadow(0 0 4px #fff); }
 @media (max-width: 800px) { .tactics { grid-template-columns: 1fr; } .t-panel { max-height: none; } }
-.nav { display: flex; gap: 1rem; align-items: center; }
+.nav { display: contents; }
+.nav > a.nav-link { justify-self: end; }
+.brand { justify-self: start; }
 button.nav-link { font: inherit; font-weight: 600; color: var(--accent); background: none; border: 0; cursor: pointer; padding: 0; }
 .nav-link kbd { font: inherit; font-size: 0.75rem; color: var(--muted); border: 1px solid var(--border); border-radius: 4px; padding: 0 0.3rem; margin-left: 0.25rem; }
 #cmdk { margin: 12vh auto 0; width: min(560px, calc(100vw - 2rem)); padding: 0; background: var(--panel); color: var(--text); border: 1px solid var(--border); border-radius: 12px; }
@@ -193,3 +195,4 @@ button.nav-link { font: inherit; font-weight: 600; color: var(--accent); backgro
 .search-btn .search-text { flex: 1; overflow: hidden; text-overflow: ellipsis; white-space: nowrap; }
 .search-btn kbd { font: inherit; font-size: 0.75rem; border: 1px solid var(--border); border-radius: 4px; padding: 0.05rem 0.35rem; }
 @media (max-width: 600px) { .search-btn .search-text, .search-btn kbd { display: none; } .search-btn { width: auto; } }
+@media (max-width: 600px) { .site-header { grid-template-columns: auto 1fr auto; } .site-header .search-btn { justify-self: center; } }
