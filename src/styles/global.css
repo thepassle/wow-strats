@@ -177,3 +177,14 @@ h2 { margin-top: 2.25rem; font-size: 1.25rem; }
 #t-svg .item { cursor: move; }
 #t-svg .item.selected { filter: drop-shadow(0 0 4px #fff); }
 @media (max-width: 800px) { .tactics { grid-template-columns: 1fr; } .t-panel { max-height: none; } }
+.nav { display: flex; gap: 1rem; align-items: center; }
+button.nav-link { font: inherit; font-weight: 600; color: var(--accent); background: none; border: 0; cursor: pointer; padding: 0; }
+.nav-link kbd { font: inherit; font-size: 0.75rem; color: var(--muted); border: 1px solid var(--border); border-radius: 4px; padding: 0 0.3rem; margin-left: 0.25rem; }
+#cmdk { margin: 12vh auto 0; width: min(560px, calc(100vw - 2rem)); padding: 0; background: var(--panel); color: var(--text); border: 1px solid var(--border); border-radius: 12px; }
+#cmdk::backdrop { background: rgba(0, 0, 0, 0.6); }
+#cmdk input { width: 100%; box-sizing: border-box; font: inherit; font-size: 1.05rem; padding: 0.9rem 1rem; color: var(--text); background: transparent; border: 0; border-bottom: 1px solid var(--border); outline: none; }
+#cmdk ul { list-style: none; margin: 0; padding: 0.4rem; max-height: 50vh; overflow: auto; }
+#cmdk li a { display: flex; justify-content: space-between; gap: 1rem; padding: 0.55rem 0.7rem; border-radius: 8px; color: var(--text); text-decoration: none; }
+#cmdk li a.active, #cmdk li a:hover { background: var(--bg); outline: 1px solid var(--accent); }
+#cmdk li small, #cmdk .empty { color: var(--muted); }
+#cmdk .empty { padding: 0.6rem 0.7rem; }

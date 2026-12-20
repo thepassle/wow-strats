@@ -51,6 +51,7 @@ const raidIcons = ['star', 'circle', 'diamond', 'triangle', 'moon', 'square', 'c
           <button type="button" data-tool="select" class="active">☝ Selecteer</button>
           <button type="button" data-tool="circle">◯ Cirkel</button>
           <button type="button" data-tool="rect">▢ Vierkant</button>
+          <button type="button" data-tool="arrow">➜ Pijl</button>
           <button type="button" data-tool="pencil">✏ Potlood</button>
           <button type="button" data-tool="eraser">⌫ Gum</button>
         </div>
@@ -87,6 +88,7 @@ const raidIcons = ['star', 'circle', 'diamond', 'triangle', 'moon', 'square', 'c
         </defs>
         <rect id="t-bg-grid" x="-5000" y="-5000" width="10000" height="10000" fill="url(#t-grid)" />
         <image id="t-bg-map" x="0" y="0" width="1000" height="700" preserveAspectRatio="xMidYMid meet" opacity="0.85" />
+        <g id="t-shapes"></g>
         <g id="t-layer"></g>
       </svg>
     </div>
@@ -100,6 +102,7 @@ const raidIcons = ['star', 'circle', 'diamond', 'triangle', 'moon', 'square', 'c
   const iconNames: string[] = JSON.parse(root.dataset.icons!);
   const svg = document.getElementById('t-svg') as unknown as SVGSVGElement;
   const layer = document.getElementById('t-layer')!;
+  const shapes = document.getElementById('t-shapes')!;
   const $ = <T extends HTMLElement>(id: string) => document.getElementById(id) as T;
 
   const ROLES: Record<string, { color: string; glyph: string }> = {
@@ -154,10 +157,10 @@ const raidIcons = ['star', 'circle', 'diamond', 'triangle', 'moon', 'square', 'c
     for (const [k, v] of Object.entries(attrs)) n.setAttribute(k, String(v));
     return n;
   };
-  const newItem = (x: number, y: number) => {
+  const newItem = (x: number, y: number, parent: Element = layer) => {
     const g = el('g', { class: 'item', 'data-id': ++uid });
     place(g, x, y);
-    layer.append(g);
+    parent.append(g);
     return g;
   };
 
@@ -279,6 +282,7 @@ const raidIcons = ['star', 'circle', 'diamond', 'triangle', 'moon', 'square', 'c
   $('t-delete').addEventListener('click', () => remove(selected));
   $('t-clear').addEventListener('click', () => {
     layer.replaceChildren();
+    shapes.replaceChildren();
     selected = null;
   });
   svg.addEventListener('keydown', (e) => {
@@ -337,12 +341,15 @@ const raidIcons = ['star', 'circle', 'diamond', 'triangle', 'moon', 'square', 'c
       drag = { kind: 'move', g: target, start: p, origin: pos(target) };
       return;
     }
-    const g = newItem(0, 0);
+    const g = newItem(0, 0, shapes);
     const common = { stroke: colorEl.value, 'stroke-width': 4, fill: colorEl.value, 'fill-opacity': 0.15 };
     let shape: SVGElement;
     if (tool === 'pencil') {
       shape = el('path', { ...common, fill: 'none', d: `M${p.x} ${p.y}`, 'stroke-linecap': 'round', 'stroke-linejoin': 'round' });
       drag = { kind: 'draw', g, shape, start: p, origin: p, d: `M${p.x} ${p.y}` };
+    } else if (tool === 'arrow') {
+      shape = el('path', { ...common, fill: 'none', 'stroke-linecap': 'round', 'stroke-linejoin': 'round', d: '' });
+      drag = { kind: 'draw', g, shape, start: p, origin: p };
     } else {
       shape = tool === 'circle' ? el('circle', { ...common, cx: p.x, cy: p.y, r: 0 }) : el('rect', { ...common, x: p.x, y: p.y, width: 0, height: 0 });
       drag = { kind: 'draw', g, shape, start: p, origin: p };
@@ -368,6 +375,13 @@ const raidIcons = ['star', 'circle', 'diamond', 'triangle', 'moon', 'square', 'c
       if (tool === 'pencil') {
         drag.d += ` L${p.x} ${p.y}`;
         drag.shape.setAttribute('d', drag.d!);
+      } else if (tool === 'arrow') {
+        const { x: x1, y: y1 } = drag.start;
+        const a = Math.atan2(p.y - y1, p.x - x1);
+        const h = 18;
+        const hx = (d: number) => p.x - h * Math.cos(a + d);
+        const hy = (d: number) => p.y - h * Math.sin(a + d);
+        drag.shape.setAttribute('d', `M${x1} ${y1} L${p.x} ${p.y} M${hx(0.45)} ${hy(0.45)} L${p.x} ${p.y} L${hx(-0.45)} ${hy(-0.45)}`);
       } else if (tool === 'circle') {
         drag.shape.setAttribute('r', String(Math.hypot(p.x - drag.start.x, p.y - drag.start.y)));
       } else {
