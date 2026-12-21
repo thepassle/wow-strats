@@ -4,9 +4,9 @@
 // Usage (needs a free client at https://develop.battle.net/access/clients):
 //   BLIZZARD_CLIENT_ID=... BLIZZARD_CLIENT_SECRET=... npm run assets -- [--region us] [--force]
 //
-// Name matching is exact (case-insensitive). Anything not found is listed at
-// the end; fix it via scripts/asset-overrides.json:
-//   { "encounters": { "mt-hyjal/kathris": 1234 }, "spells": { "soul rip": 5678 } }
+// Name matching is exact (case-insensitive). scripts/asset-overrides.json can
+// supply journal encounter names/IDs and encounter-specific spell IDs.
+// Forever spell IDs: https://github.com/Gulliby-development/gulli-toolkit/blob/fdaab4c264cb1e35de488800648dc73d63b41d04/Gulli-DungeonPrep/Tactics.lua
 
 import { readdir, readFile, writeFile, mkdir, access } from "node:fs/promises";
 import { join } from "node:path";
@@ -177,9 +177,11 @@ for (const dungeon of await readdir(bossesDir)) {
     let encounter = null;
     let encounterFailed = false;
     try {
-      const encounterId =
-        overrides.encounters[key] ??
-        (await searchExact("journal-encounter", boss.name));
+      let encounterId = overrides.encounters[key];
+      for (const name of [boss.name, ...(overrides.encounterNames?.[key] ?? [])]) {
+        if (encounterId) break;
+        encounterId = await searchExact("journal-encounter", name);
+      }
       encounter = encounterId
         ? await get(`/data/wow/journal-encounter/${encounterId}`)
         : null;
@@ -224,6 +226,7 @@ for (const dungeon of await readdir(bossesDir)) {
       let abilityFailed = false;
       try {
         const spellId =
+          overrides.bossSpells?.[key]?.[n] ??
           overrides.spells[n] ??
           journalSpells.get(n) ??
           (await searchExact("spell", ability));

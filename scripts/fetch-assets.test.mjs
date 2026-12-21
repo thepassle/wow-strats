@@ -14,7 +14,14 @@ globalThis.fetch = async (input) => {
   const json = (body, status = 200) => new Response(JSON.stringify(body), { status });
   if (url.hostname === 'oauth.battle.net') return json({ access_token: 'mock' });
   if (url.pathname.endsWith('/journal-encounter')) {
+    if (process.env.SCENARIO === 'override' && url.searchParams.get('name.en_US') === 'Full Boss Name') {
+      return json({ results: [{ data: { id: 123, name: { en_US: 'Full Boss Name' } } }] });
+    }
     return process.env.SCENARIO === 'encounter' ? json({}, 500) : json({ results: [] });
+  }
+  if (url.pathname === '/data/wow/journal-encounter/123') return json({ creatures: [{ creature_display: { id: 456 } }] });
+  if (url.pathname === '/data/wow/media/creature-display/456') {
+    return json({ assets: [{ key: 'zoom', value: 'https://example.test/portrait.jpg' }] });
   }
   if (url.pathname.endsWith('/spell')) {
     const name = url.searchParams.get('name.en_US');
@@ -43,6 +50,14 @@ async function run(scenario) {
     await mkdir(join(dir, 'src/content/bosses/test'), { recursive: true });
     await mkdir(join(dir, 'src/data'), { recursive: true });
     await writeFile(join(dir, 'src/content/bosses/test/boss.md'), '---\nname: Boss\nnames: [Broken, Working]\n---\n');
+    if (scenario === 'override') {
+      await mkdir(join(dir, 'scripts'));
+      await writeFile(join(dir, 'scripts/asset-overrides.json'), JSON.stringify({
+        encounterNames: { 'test/boss': ['Full Boss Name'] },
+        bossSpells: { 'test/boss': { broken: 1302623 } },
+        spells: { broken: 42 },
+      }));
+    }
     const old = { bosses: { 'test/boss': '/bosses/old.jpg' }, abilities: { 'test/boss': { broken: '/icons/old.jpg' } } };
     await writeFile(join(dir, 'src/data/wow-assets.json'), JSON.stringify(old));
     const result = spawnSync(process.execPath, ['--import', `data:text/javascript,${encodeURIComponent(mock)}`, script], {
@@ -98,6 +113,16 @@ test('preserves an icon when its media lookup fails', async () => {
   assert.equal(result.status, 1);
   assert.deepEqual(result.assets.abilities['test/boss'], {
     broken: '/icons/old.jpg',
+    working: '/icons/spells/2.jpg',
+  });
+});
+
+test('uses full encounter names and boss-specific spell IDs before global names', async () => {
+  const result = await run('override');
+  assert.equal(result.status, 0, result.stderr);
+  assert.equal(result.assets.bosses['test/boss'], '/bosses/test/boss.jpg');
+  assert.deepEqual(result.assets.abilities['test/boss'], {
+    broken: '/icons/spells/1302623.jpg',
     working: '/icons/spells/2.jpg',
   });
 });

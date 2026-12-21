@@ -1,0 +1,133 @@
+{
+  "encounterNames": {
+    "barrow-deeps/tangleclaw": ["Elder Tangleclaw"],
+    "barrow-deeps/khalith-arrax": ["Khalith the Dreadspinner"],
+    "barrow-deeps/well-of-sorrows": ["Well of Sorrow"],
+    "barrow-deeps/dellynar-songwood": ["Del'lynar Songwood"],
+    "barrow-deeps/ravus-darlissa": ["Ravus and Darlissa"],
+    "mt-hyjal/sylvestris": ["Sylvestris Dusksong"],
+    "mt-hyjal/gharalis": ["Gharalis the Abyssal"],
+    "mt-hyjal/kathris": ["Kathris the Haunted"],
+    "mt-hyjal/anara": ["Anara Chillwind", "Priestess of the Eclipse"],
+    "mt-hyjal/elder-minderel": ["The Restoration of Ala'ro"]
+  },
+  "bossSpells": {
+    "barrow-deeps/chillhowl": {
+      "stalagmite": 1302987,
+      "snowball": 1302770,
+      "frigid squall": 1302882,
+      "furious smash": 1304936,
+      "rimeslam": 1302623,
+      "rime slam": 1302623,
+      "bitter cold": 1302609
+    },
+    "barrow-deeps/tangleclaw": {
+      "chain lightning": 1302131
+    },
+    "barrow-deeps/khalith-arrax": {
+      "fixate": 1308207,
+      "ruinous blight": 1292328,
+      "dreadful pierce": 1292327
+    },
+    "barrow-deeps/well-of-sorrows": {
+      "power overwhelming": 1293537,
+      "merciless flood": 1293569,
+      "hydraulic press": 1293599
+    },
+    "barrow-deeps/amethrax": {
+      "crystal breaker": 1322304,
+      "geode pulse": 1305867
+    },
+    "barrow-deeps/dellynar-songwood": {
+      "arcane orb": 1295752,
+      "runic tempest": 1295651
+    },
+    "barrow-deeps/ravus-darlissa": {
+      "passion nova": 1293180
+    },
+    "barrow-deeps/sonya-darkhallow": {
+      "kick": 1292753,
+      "shadow strike": 1292387,
+      "fan of knives": 1292396,
+      "enveloping shadows": 1292989,
+      "shadow barrage": 1305053
+    },
+    "mt-hyjal/bandalar": {
+      "heaven's wrath": 1250387,
+      "entangling roots": 1250381,
+      "wild slash": 1250494,
+      "thorns aura": 1330887
+    },
+    "mt-hyjal/old-gloomlurker": {
+      "writhing agony": 1271868,
+      "mournful blow": 1306438,
+      "gruesome wail": 1271848
+    },
+    "mt-hyjal/time-lost-battalion": {
+      "fel fires": 1313148,
+      "boulder toss": 1291084,
+      "curse of the mountain": 1313152,
+      "avalanche wave": 1291107,
+      "arcane bloom": 1291383,
+      "prismatic aegis": 1291148,
+      "phasic rend": 1291146
+    },
+    "mt-hyjal/sylvestris": {
+      "ruination": 1272973,
+      "ricochet": 1272758,
+      "elune's grace": 1272804,
+      "lightning aura": 1307007,
+      "rain of arrows": 1272606,
+      "charged shot": 1272771
+    },
+    "mt-hyjal/ancient-of-decay": {
+      "rotting breath": 1258572,
+      "mycosis": 1258971,
+      "putrification": 1258974
+    },
+    "mt-hyjal/gharalis": {
+      "boiling scream": 1263086,
+      "reeking miasma": 1298627,
+      "vicious bite": 1263129,
+      "rotting spit": 1263738
+    },
+    "mt-hyjal/kathris": {
+      "haunt": 1269872,
+      "shrouding bolt": 1269404,
+      "soul tether": 1270498,
+      "shriek": 1269546,
+      "tortured mind": 1289435,
+      "soul rip": 1269555,
+      "aura of fear": 1294620
+    },
+    "mt-hyjal/anara": {
+      "starfall": 1286114,
+      "lunar mark": 1271351,
+      "lunar cascade": 1288388,
+      "umbral mark": 1271352,
+      "singularity": 1293989
+    },
+    "mt-hyjal/elder-minderel": {
+      "lunar rage": 1306794,
+      "cyclone": 1289916,
+      "moonfire": 1331079,
+      "lucent beam": 1300821,
+      "bloom": 1288559
+    },
+    "mt-hyjal/tracker-stillwind": {
+      "piercing armor": 1288908,
+      "multishot": 1293958,
+      "serrated barb": 1287976,
+      "burning blade": 1294269,
+      "freezing arrow": 1288850,
+      "howling wind": 1285990
+    },
+    "mt-hyjal/council-of-thorns": {
+      "mave's tranquility": 1280634,
+      "hurricane": 1289129,
+      "barkskin": 1289128,
+      "force of nature": 1281765,
+      "mass insect swarm": 1289133
+    }
+  }
+}
