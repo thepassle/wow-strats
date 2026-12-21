@@ -26,7 +26,7 @@ const { dungeon, bosses } = Astro.props;
       <li>
         <a class="card" href={`/dungeons/${dungeon.id}/${bossSlug(boss.id)}/`}>
           <span class="num">#{boss.data.order}</span>
-          <Image src={boss.data.image} alt="" width={144} height={144} />
+          {boss.data.image && <Image src={boss.data.image} alt="" width={144} height={144} />}
           <strong>{boss.data.name}</strong>
         </a>
       </li>
