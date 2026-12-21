@@ -2,6 +2,7 @@
 import { getCollection, getEntry, render } from 'astro:content';
 import { Image } from 'astro:assets';
 import Base from '../../../layouts/Base.astro';
+import assets from '../../../data/wow-assets.json';
 import { getDungeonBosses, bossSlug } from '../../../utils/bosses';
 
 export async function getStaticPaths() {
@@ -21,6 +22,7 @@ export async function getStaticPaths() {
 const { boss, prev, next } = Astro.props;
 const dungeon = (await getEntry(boss.data.dungeon))!;
 const { Content } = await render(boss);
+const icons = (assets.abilities as Record<string, Record<string, string>>)[boss.id] ?? {};
 const href = (b: typeof boss) => `/dungeons/${dungeon.id}/${bossSlug(b.id)}/`;
 const roleLabels = { all: 'Iedereen', tank: 'Tanks', healer: 'Healers', dps: 'DPS', ranged: 'Ranged', raidlead: 'Raid lead' };
 const youtubeEmbedUrl = (videoUrl: string) => {
@@ -62,11 +64,17 @@ const youtubeEmbedUrl = (videoUrl: string) => {
   <h2>Strategie</h2>
   <div class="prose"><Content /></div>
 
-  <script define:vars={{ abilities: boss.data.abilities }}>
+  <script define:vars={{ abilities: boss.data.abilities, icons }}>
     if (abilities.length) {
+      const normalizeName = (name) => name.toLowerCase().replace(/[‘’]/g, "'");
       const descriptions = new Map(
-        abilities.flatMap((ability) => ability.names.map((name) => [name.toLowerCase(), ability.description])),
+        abilities.flatMap((ability) => ability.names.map((name) => [normalizeName(name), ability.description])),
       );
+      const abilityIcons = new Map();
+      for (const ability of abilities) {
+        const icon = ability.names.map((name) => icons[normalizeName(name)]).find(Boolean);
+        if (icon) ability.names.forEach((name) => abilityIcons.set(normalizeName(name), icon));
+      }
       const names = [...descriptions.keys()].sort((a, b) => b.length - a.length);
       const pattern = new RegExp(
         `(?<![\\p{L}\\p{N}_])(?:${names.map((name) => name.replace(/[.*+?^${}()|[\]\\]/g, '\\$&')).join('|')})(?![\\p{L}\\p{N}_])`,
@@ -108,6 +116,15 @@ const youtubeEmbedUrl = (videoUrl: string) => {
             button.setAttribute('aria-label', match[0]);
             button.setAttribute('aria-describedby', id);
             button.setAttribute('aria-expanded', 'false');
+            const icon = abilityIcons.get(normalizeName(match[0]));
+            if (icon) {
+              const img = document.createElement('img');
+              img.className = 'ability-icon';
+              img.src = icon;
+              img.alt = '';
+              img.width = img.height = 18;
+              button.append(img);
+            }
             button.append(match[0]);
             tooltip.id = id;
             tooltip.className = 'ability-tooltip';

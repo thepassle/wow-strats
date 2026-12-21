@@ -2,6 +2,7 @@
 import { getCollection } from 'astro:content';
 import { Image } from 'astro:assets';
 import Base from '../../../layouts/Base.astro';
+import assets from '../../../data/wow-assets.json';
 import { getDungeonBosses, bossSlug } from '../../../utils/bosses';
 
 export async function getStaticPaths() {
@@ -26,7 +27,9 @@ const { dungeon, bosses } = Astro.props;
       <li>
         <a class="card" href={`/dungeons/${dungeon.id}/${bossSlug(boss.id)}/`}>
           <span class="num">#{boss.data.order}</span>
-          {boss.data.image && <Image src={boss.data.image} alt="" width={144} height={144} />}
+          {(assets.bosses as Record<string, string>)[boss.id]
+            ? <img class="boss-portrait" src={(assets.bosses as Record<string, string>)[boss.id]} alt="" width="72" height="72" loading="lazy" />
+            : boss.data.image && <Image src={boss.data.image} alt="" width={144} height={144} />}
           <strong>{boss.data.name}</strong>
         </a>
       </li>

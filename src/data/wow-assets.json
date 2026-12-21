@@ -1,0 +1,171 @@
+{
+  "bosses": {
+    "barrow-deeps/amethrax": "/bosses/barrow-deeps/amethrax.webp",
+    "barrow-deeps/chillhowl": "/bosses/barrow-deeps/chillhowl.webp",
+    "barrow-deeps/dellynar-songwood": "/bosses/barrow-deeps/dellynar-songwood.webp",
+    "barrow-deeps/khalith-arrax": "/bosses/barrow-deeps/khalith-arrax.webp",
+    "barrow-deeps/ravus-darlissa": "/bosses/barrow-deeps/ravus-darlissa.webp",
+    "barrow-deeps/sonya-darkhallow": "/bosses/barrow-deeps/sonya-darkhallow.webp",
+    "barrow-deeps/tangleclaw": "/bosses/barrow-deeps/tangleclaw.webp",
+    "barrow-deeps/well-of-sorrows": "/bosses/barrow-deeps/well-of-sorrows.webp",
+    "mt-hyjal/anara": "/bosses/mt-hyjal/anara.webp",
+    "mt-hyjal/ancient-of-decay": "/bosses/mt-hyjal/ancient-of-decay.webp",
+    "mt-hyjal/bandalar": "/bosses/mt-hyjal/bandalar.webp",
+    "mt-hyjal/council-of-thorns": "/bosses/mt-hyjal/council-of-thorns.webp",
+    "mt-hyjal/elder-minderel": "/bosses/mt-hyjal/elder-minderel.webp",
+    "mt-hyjal/gharalis": "/bosses/mt-hyjal/gharalis.webp",
+    "mt-hyjal/kathris": "/bosses/mt-hyjal/kathris.webp",
+    "mt-hyjal/old-gloomlurker": "/bosses/mt-hyjal/old-gloomlurker.webp",
+    "mt-hyjal/sylvestris": "/bosses/mt-hyjal/sylvestris.webp",
+    "mt-hyjal/time-lost-battalion": "/bosses/mt-hyjal/time-lost-battalion.webp",
+    "mt-hyjal/tracker-stillwind": "/bosses/mt-hyjal/tracker-stillwind.webp"
+  },
+  "abilities": {
+    "barrow-deeps/amethrax": {
+      "crystal breaker": "/icons/spells/inv_weapon_hand_08.jpg",
+      "geode pulse": "/icons/spells/inv_datacrystal07.jpg",
+      "amethyst expulsion": "/icons/spells/inv_ore_eternium.jpg"
+    },
+    "barrow-deeps/chillhowl": {
+      "stalagmite": "/icons/spells/spell_frost_iceshard.jpg",
+      "snowball": "/icons/spells/inv_ammo_snowball.jpg",
+      "frigid squall": "/icons/spells/spell_shadow_soulleech_2.jpg",
+      "furious smash": "/icons/spells/ability_deathknight_pillaroffrost.jpg",
+      "rimeslam": "/icons/spells/spell_frost_iceclaw.jpg",
+      "bitter cold": "/icons/spells/ability_mage_freeze.jpg"
+    },
+    "barrow-deeps/dellynar-songwood": {
+      "arcane orb": "/icons/spells/spell_mage_arcaneorb.jpg",
+      "arcane orbs": "/icons/spells/spell_mage_arcaneorb.jpg",
+      "orb": "/icons/spells/spell_mage_arcaneorb.jpg",
+      "orbs": "/icons/spells/spell_mage_arcaneorb.jpg",
+      "runic tempest": "/icons/spells/spell_mage_nethertempest.jpg"
+    },
+    "barrow-deeps/khalith-arrax": {
+      "fixate": "/icons/spells/ability_fixated_state_red.jpg",
+      "gefixate": "/icons/spells/ability_fixated_state_red.jpg",
+      "ruinous blight": "/icons/spells/inv_ability_poison_orb.jpg",
+      "dreadful pierce": "/icons/spells/inv_minespider2_blood.jpg",
+      "hamstring": "/icons/spells/132316.jpg",
+      "hamstrings": "/icons/spells/132316.jpg"
+    },
+    "barrow-deeps/ravus-darlissa": {
+      "passion nova": "/icons/spells/inv_misc_greateressence.jpg",
+      "frost nova": "/icons/spells/135848.jpg"
+    },
+    "barrow-deeps/sonya-darkhallow": {
+      "kick": "/icons/spells/ability_monk_roundhousekick.jpg",
+      "shadow strike": "/icons/spells/ability_rogue_shadowstrike.jpg",
+      "fan of knives": "/icons/spells/ability_rogue_fanofknives.jpg",
+      "enveloping shadows": "/icons/spells/ability_rogue_envelopingshadows.jpg",
+      "shadow phase": "/icons/spells/ability_rogue_envelopingshadows.jpg",
+      "shadow barrage": "/icons/spells/spell_holy_circleofrenewal_shadow.jpg"
+    },
+    "barrow-deeps/tangleclaw": {
+      "chain lightning": "/icons/spells/spell_nature_chainlightning.jpg",
+      "fire totem": "/icons/spells/spell_fire_searingtotem.jpg",
+      "fire": "/icons/spells/spell_fire_searingtotem.jpg",
+      "water totem": "/icons/spells/spell_frost_summonwaterelemental.jpg",
+      "water": "/icons/spells/spell_frost_summonwaterelemental.jpg",
+      "water bubble": "/icons/spells/inv_elemental_primal_water.jpg",
+      "bubble": "/icons/spells/inv_elemental_primal_water.jpg",
+      "bubbel": "/icons/spells/inv_elemental_primal_water.jpg",
+      "wind totem": "/icons/spells/spell_nature_windfury.jpg",
+      "wind": "/icons/spells/spell_nature_windfury.jpg",
+      "earth totem": "/icons/spells/spell_nature_earthelemental_totem.jpg",
+      "earth": "/icons/spells/spell_nature_earthelemental_totem.jpg"
+    },
+    "barrow-deeps/well-of-sorrows": {
+      "power overwhelming": "/icons/spells/inv_artifact_powerofthedarkside.jpg",
+      "debuff": "/icons/spells/inv_artifact_powerofthedarkside.jpg",
+      "debuffs": "/icons/spells/inv_artifact_powerofthedarkside.jpg",
+      "merciless flood": "/icons/spells/shaman_pvp_ripplingwaters.jpg",
+      "hydraulic press": "/icons/spells/shaman_pvp_ripplingwaters.jpg"
+    },
+    "mt-hyjal/anara": {
+      "starfall": "/icons/spells/ability_druid_starfall.jpg",
+      "lunar mark": "/icons/spells/spell_nature_moonglow.jpg",
+      "lunar cascade": "/icons/spells/spell_arcane_starfire.jpg",
+      "umbral mark": "/icons/spells/artifactability_balancedruid_newmoon.jpg",
+      "singularity": "/icons/spells/ability_priest_cascade_shadow.jpg"
+    },
+    "mt-hyjal/ancient-of-decay": {
+      "rotting breath": "/icons/spells/spell_deathknight_necroticplague.jpg",
+      "mycosis": "/icons/spells/inv_mushroom_09.jpg",
+      "putrification": "/icons/spells/ability_creature_poison_06.jpg"
+    },
+    "mt-hyjal/bandalar": {
+      "heaven's wrath": "/icons/spells/ability_vehicle_electrocharge.jpg",
+      "heaven’s wrath": "/icons/spells/ability_vehicle_electrocharge.jpg",
+      "entangling roots": "/icons/spells/spell_nature_stranglevines.jpg",
+      "wild slash": "/icons/spells/inv_sword_1h_nature_d_01.jpg",
+      "thorns aura": "/icons/spells/spell_nature_thorns.jpg"
+    },
+    "mt-hyjal/council-of-thorns": {
+      "mave's tranquility": "/icons/spells/spell_nature_tranquility.jpg",
+      "mave’s tranquility": "/icons/spells/spell_nature_tranquility.jpg",
+      "hurricane": "/icons/spells/spell_nature_cyclone.jpg",
+      "barkskin": "/icons/spells/spell_nature_stoneclawtotem.jpg",
+      "force of nature": "/icons/spells/ability_druid_forceofnature.jpg",
+      "mass insect swarm": "/icons/spells/spell_nature_insectswarm.jpg"
+    },
+    "mt-hyjal/elder-minderel": {
+      "lunar beam": "/icons/spells/ability_druid_cresentburn.jpg",
+      "lunar rage": "/icons/spells/inv_ability_eluneschosendruid_boundlessmoonlight.jpg",
+      "cyclone": "/icons/spells/ability_druid_cyclone.jpg",
+      "moonfire": "/icons/spells/spell_nature_starfall.jpg",
+      "lucent beam": "/icons/spells/ability_druid_cresentburn.jpg",
+      "bloom": "/icons/spells/spell_nature_nullifypoison.jpg"
+    },
+    "mt-hyjal/gharalis": {
+      "boiling scream": "/icons/spells/ability_ironmaidens_corruptedblood.jpg",
+      "boiling water": "/icons/spells/ability_ironmaidens_corruptedblood.jpg",
+      "reeking miasma": "/icons/spells/ability_creature_poison_01.jpg",
+      "vicious bite": "/icons/spells/ability_racial_cannibalize.jpg",
+      "rotting spit": "/icons/spells/spell_shadow_demonicempathy.jpg"
+    },
+    "mt-hyjal/kathris": {
+      "haunt": "/icons/spells/ability_warlock_haunt.jpg",
+      "shrouding bolt": "/icons/spells/spell_shadow_shadowbolt.jpg",
+      "soul tether": "/icons/spells/inv_shadowflame_orb.jpg",
+      "shriek": "/icons/spells/spell_shadow_deathsembrace.jpg",
+      "tortured mind": "/icons/spells/spell_shadow_possession.jpg",
+      "soul rip": "/icons/spells/spell_shadow_haunting.jpg",
+      "aura of fear": "/icons/spells/spell_shadow_possession.jpg"
+    },
+    "mt-hyjal/old-gloomlurker": {
+      "mist-forgotten horror": "/icons/spells/ability_vanish.jpg",
+      "horror": "/icons/spells/ability_vanish.jpg",
+      "writhing agony": "/icons/spells/spell_warlock_soulburn.jpg",
+      "foglurker": "/icons/spells/ability_vanish.jpg",
+      "mournful blow": "/icons/spells/ability_kick.jpg",
+      "gruesome wail": "/icons/spells/spell_shadow_deathscream.jpg"
+    },
+    "mt-hyjal/sylvestris": {
+      "ruination": "/icons/spells/ability_creature_cursed_03.jpg",
+      "ricochet": "/icons/spells/inv_ability_darkrangerhunter_blackarrow.jpg",
+      "elune's grace": "/icons/spells/spell_holy_elunesgrace.jpg",
+      "elune’s grace": "/icons/spells/spell_holy_elunesgrace.jpg",
+      "lightning aura": "/icons/spells/spell_nature_lightning.jpg",
+      "rain of arrows": "/icons/spells/inv_ammo_arrow_01.jpg",
+      "charged shot": "/icons/spells/ability_hunter_zenarchery.jpg"
+    },
+    "mt-hyjal/time-lost-battalion": {
+      "fel fires": "/icons/spells/spell_fire_felimmolation.jpg",
+      "boulder toss": "/icons/spells/inv_stone_14.jpg",
+      "curse of the mountain": "/icons/spells/spell_nature_stranglevines.jpg",
+      "avalanche wave": "/icons/spells/spell_shaman_earthquake.jpg",
+      "arcane bloom": "/icons/spells/spell_mage_arcaneorb.jpg",
+      "prismatic aegis": "/icons/spells/spell_arcane_arcaneresilience.jpg",
+      "phasic rend": "/icons/spells/inv_jewelcrafting_90_reagent_purple.jpg"
+    },
+    "mt-hyjal/tracker-stillwind": {
+      "piercing armor": "/icons/spells/ability_warrior_riposte.jpg",
+      "multishot": "/icons/spells/inv_111_hunter_ability_doubleknock.jpg",
+      "serrated barb": "/icons/spells/ability_hunter_barbedshot.jpg",
+      "burning blade": "/icons/spells/spell_fire_flametounge.jpg",
+      "freezing arrow": "/icons/spells/spell_hunter_exoticmunitions_frozen.jpg",
+      "howling wind": "/icons/spells/spell_nature_cyclone.jpg"
+    }
+  }
+}
