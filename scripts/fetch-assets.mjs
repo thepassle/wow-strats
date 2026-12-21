@@ -18,6 +18,8 @@ const region = args.includes("--region")
   ? args[args.indexOf("--region") + 1]
   : "us";
 let { BLIZZARD_CLIENT_ID: id, BLIZZARD_CLIENT_SECRET: secret } = process.env;
+id = "6899e0f30584477a8a64407e5e534e68";
+secret = "8r02n8TvLAQSIiFy1LxBEst66dmtpGEz";
 if (!id || !secret) {
   console.error(
     "Set BLIZZARD_CLIENT_ID and BLIZZARD_CLIENT_SECRET (https://develop.battle.net/access/clients).",
@@ -224,7 +226,10 @@ for (const dungeon of await readdir(bossesDir)) {
     let encounterFailed = false;
     try {
       let encounterId = overrides.encounters[key];
-      for (const name of [boss.name, ...(overrides.encounterNames?.[key] ?? [])]) {
+      for (const name of [
+        boss.name,
+        ...(overrides.encounterNames?.[key] ?? []),
+      ]) {
         if (encounterId) break;
         encounterId = await searchExact("journal-encounter", name);
       }
@@ -244,7 +249,9 @@ for (const dungeon of await readdir(bossesDir)) {
     try {
       let displayId = encounter?.creatures?.[0]?.creature_display?.id;
       if (!displayId && overrides.creatures?.[key]) {
-        const creature = await get(`/data/wow/creature/${overrides.creatures[key]}`);
+        const creature = await get(
+          `/data/wow/creature/${overrides.creatures[key]}`,
+        );
         displayId = creature?.creature_displays?.[0]?.id;
       }
       if (displayId) {
@@ -274,7 +281,9 @@ for (const dungeon of await readdir(bossesDir)) {
         assets.bosses[key] = rel;
         console.log(`  boss image -> ${rel}`);
       } catch (error) {
-        console.warn(`  Wowhead model render failed for ${key}: ${error.message}`);
+        console.warn(
+          `  Wowhead model render failed for ${key}: ${error.message}`,
+        );
       }
     }
     if (!assets.bosses[key] && !imageFailed) missing.push(`boss image: ${key}`);
@@ -291,7 +300,9 @@ for (const dungeon of await readdir(bossesDir)) {
         try {
           icon = await spellIconFile(iconFile);
         } catch (error) {
-          console.warn(`  Icon CDN failed for ${key} / ${ability}: ${error.message}`);
+          console.warn(
+            `  Icon CDN failed for ${key} / ${ability}: ${error.message}`,
+          );
         }
       }
       if (!icon) {
@@ -299,7 +310,9 @@ for (const dungeon of await readdir(bossesDir)) {
         let lookupError = null;
         try {
           spellId =
-            names.map((name) => overrides.bossSpells?.[key]?.[norm(name)]).find(Boolean) ??
+            names
+              .map((name) => overrides.bossSpells?.[key]?.[norm(name)])
+              .find(Boolean) ??
             names.map((name) => overrides.spells[norm(name)]).find(Boolean) ??
             names.map((name) => journalSpells.get(norm(name))).find(Boolean) ??
             (await searchExact("spell", ability));
@@ -323,7 +336,9 @@ for (const dungeon of await readdir(bossesDir)) {
       if (!icon && !abilityFailed && !encounterFailed)
         missing.push(`ability: ${key} / ${ability}`);
       if (!icon)
-        icon = names.map((name) => previous.abilities?.[key]?.[norm(name)]).find(Boolean);
+        icon = names
+          .map((name) => previous.abilities?.[key]?.[norm(name)])
+          .find(Boolean);
       if (icon) {
         for (const name of names) assets.abilities[key][norm(name)] = icon;
         console.log(`  ${ability} -> ${icon}`);
