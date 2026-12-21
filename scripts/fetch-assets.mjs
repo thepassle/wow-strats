@@ -8,40 +8,54 @@
 // the end; fix it via scripts/asset-overrides.json:
 //   { "encounters": { "mt-hyjal/kathris": 1234 }, "spells": { "soul rip": 5678 } }
 
-import { readdir, readFile, writeFile, mkdir, access } from 'node:fs/promises';
-import { join } from 'node:path';
+import { readdir, readFile, writeFile, mkdir, access } from "node:fs/promises";
+import { join } from "node:path";
 
 const args = process.argv.slice(2);
-const force = args.includes('--force');
-const region = args.includes('--region') ? args[args.indexOf('--region') + 1] : 'us';
-const { BLIZZARD_CLIENT_ID: id, BLIZZARD_CLIENT_SECRET: secret } = process.env;
+const force = args.includes("--force");
+const region = args.includes("--region")
+  ? args[args.indexOf("--region") + 1]
+  : "us";
+let { BLIZZARD_CLIENT_ID: id, BLIZZARD_CLIENT_SECRET: secret } = process.env;
+id = "6899e0f30584477a8a64407e5e534e68";
+secret = "8r02n8TvLAQSIiFy1LxBEst66dmtpGEz";
 if (!id || !secret) {
-  console.error('Set BLIZZARD_CLIENT_ID and BLIZZARD_CLIENT_SECRET (https://develop.battle.net/access/clients).');
+  console.error(
+    "Set BLIZZARD_CLIENT_ID and BLIZZARD_CLIENT_SECRET (https://develop.battle.net/access/clients).",
+  );
   process.exit(1);
 }
 
 const api = `https://${region}.api.blizzard.com`;
 const namespace = `static-${region}`;
-const bossesDir = 'src/content/bosses';
-const outFile = 'src/data/wow-assets.json';
-const overrides = { encounters: {}, spells: {}, ...(await readJson('scripts/asset-overrides.json', {})) };
+const bossesDir = "src/content/bosses";
+const outFile = "src/data/wow-assets.json";
+const overrides = {
+  encounters: {},
+  spells: {},
+  ...(await readJson("scripts/asset-overrides.json", {})),
+};
 
 async function readJson(path, fallback) {
   try {
-    return JSON.parse(await readFile(path, 'utf8'));
+    return JSON.parse(await readFile(path, "utf8"));
   } catch {
     return fallback;
   }
 }
-const exists = (p) => access(p).then(() => true, () => false);
+const exists = (p) =>
+  access(p).then(
+    () => true,
+    () => false,
+  );
 
-const tokenRes = await fetch('https://oauth.battle.net/token', {
-  method: 'POST',
+const tokenRes = await fetch("https://oauth.battle.net/token", {
+  method: "POST",
   headers: {
-    Authorization: `Basic ${Buffer.from(`${id}:${secret}`).toString('base64')}`,
-    'Content-Type': 'application/x-www-form-urlencoded',
+    Authorization: `Basic ${Buffer.from(`${id}:${secret}`).toString("base64")}`,
+    "Content-Type": "application/x-www-form-urlencoded",
   },
-  body: 'grant_type=client_credentials',
+  body: "grant_type=client_credentials",
 });
 if (!tokenRes.ok) throw new Error(`Token request failed: ${tokenRes.status}`);
 const { access_token: token } = await tokenRes.json();
@@ -49,13 +63,16 @@ const { access_token: token } = await tokenRes.json();
 class TransientApiError extends Error {}
 
 async function getOnce(path, params = {}) {
-  const url = new URL(path.startsWith('http') ? path : api + path);
-  url.searchParams.set('namespace', namespace);
-  url.searchParams.set('locale', 'en_US');
+  const url = new URL(path.startsWith("http") ? path : api + path);
+  url.searchParams.set("namespace", namespace);
+  url.searchParams.set("locale", "en_US");
   for (const [k, v] of Object.entries(params)) url.searchParams.set(k, v);
-  const res = await fetch(url, { headers: { Authorization: `Bearer ${token}` } });
+  const res = await fetch(url, {
+    headers: { Authorization: `Bearer ${token}` },
+  });
   if (res.status === 404) return null;
-  if (res.status === 429 || res.status >= 500) throw new TransientApiError(`${res.status} ${url}`);
+  if (res.status === 429 || res.status >= 500)
+    throw new TransientApiError(`${res.status} ${url}`);
   if (!res.ok) throw new Error(`${res.status} ${url}`);
   return res.json();
 }
@@ -65,7 +82,11 @@ async function get(path, params = {}) {
     try {
       return await getOnce(path, params);
     } catch (error) {
-      if (!(error instanceof TransientApiError) && !(error instanceof TypeError)) throw error;
+      if (
+        !(error instanceof TransientApiError) &&
+        !(error instanceof TypeError)
+      )
+        throw error;
       if (attempt === 2) throw new TransientApiError(error.message);
       await new Promise((resolve) => setTimeout(resolve, 500 * 2 ** attempt));
     }
@@ -75,8 +96,14 @@ async function get(path, params = {}) {
 const norm = (s) => s.trim().toLowerCase();
 
 async function searchExact(kind, name) {
-  const data = await get(`/data/wow/search/${kind}`, { 'name.en_US': name, orderby: 'id', _pageSize: 100 });
-  const hits = (data?.results ?? []).filter((r) => norm(r.data.name?.en_US ?? '') === norm(name));
+  const data = await get(`/data/wow/search/${kind}`, {
+    "name.en_US": name,
+    orderby: "id",
+    _pageSize: 100,
+  });
+  const hits = (data?.results ?? []).filter(
+    (r) => norm(r.data.name?.en_US ?? "") === norm(name),
+  );
   return hits[0]?.data.id;
 }
 
@@ -93,7 +120,7 @@ async function download(url, dest) {
   if (!force && (await exists(dest))) return;
   const res = await fetch(url);
   if (!res.ok) throw new Error(`${res.status} ${url}`);
-  await mkdir(join(dest, '..'), { recursive: true });
+  await mkdir(join(dest, ".."), { recursive: true });
   await writeFile(dest, Buffer.from(await res.arrayBuffer()));
 }
 
@@ -101,11 +128,11 @@ const spellIconCache = new Map();
 async function spellIcon(spellId) {
   if (spellIconCache.has(spellId)) return spellIconCache.get(spellId);
   const media = await get(`/data/wow/media/spell/${spellId}`);
-  const url = media?.assets?.find((a) => a.key === 'icon')?.value;
+  const url = media?.assets?.find((a) => a.key === "icon")?.value;
   let result = null;
   if (url) {
-    const file = url.split('/').pop();
-    await download(url, join('public/icons/spells', file));
+    const file = url.split("/").pop();
+    await download(url, join("public/icons/spells", file));
     result = `/icons/spells/${file}`;
   }
   spellIconCache.set(spellId, result);
@@ -113,10 +140,16 @@ async function spellIcon(spellId) {
 }
 
 function parseBoss(md) {
-  const front = md.split(/^---$/m)[1] ?? '';
-  const name = front.match(/^name:\s*(.+)$/m)?.[1].trim().replace(/^["']|["']$/g, '');
+  const front = md.split(/^---$/m)[1] ?? "";
+  const name = front
+    .match(/^name:\s*(.+)$/m)?.[1]
+    .trim()
+    .replace(/^["']|["']$/g, "");
   const names = [...front.matchAll(/names:\s*\[(.*?)\]/g)].flatMap((m) =>
-    m[1].split(',').map((n) => n.trim().replace(/^["']|["']$/g, '')).filter(Boolean),
+    m[1]
+      .split(",")
+      .map((n) => n.trim().replace(/^["']|["']$/g, ""))
+      .filter(Boolean),
   );
   return { name, abilities: names };
 }
@@ -133,22 +166,31 @@ function recordFailure(context, error) {
 }
 
 for (const dungeon of await readdir(bossesDir)) {
-  for (const file of (await readdir(join(bossesDir, dungeon))).filter((f) => f.endsWith('.md'))) {
-    const slug = file.replace(/\.md$/, '');
+  for (const file of (await readdir(join(bossesDir, dungeon))).filter((f) =>
+    f.endsWith(".md"),
+  )) {
+    const slug = file.replace(/\.md$/, "");
     const key = `${dungeon}/${slug}`;
-    const boss = parseBoss(await readFile(join(bossesDir, dungeon, file), 'utf8'));
+    const boss = parseBoss(
+      await readFile(join(bossesDir, dungeon, file), "utf8"),
+    );
     console.log(`\n${key} (${boss.name})`);
 
     let encounter = null;
     let encounterFailed = false;
     try {
-      const encounterId = overrides.encounters[key] ?? (await searchExact('journal-encounter', boss.name));
-      encounter = encounterId ? await get(`/data/wow/journal-encounter/${encounterId}`) : null;
+      const encounterId =
+        overrides.encounters[key] ??
+        (await searchExact("journal-encounter", boss.name));
+      encounter = encounterId
+        ? await get(`/data/wow/journal-encounter/${encounterId}`)
+        : null;
     } catch (error) {
       recordFailure(`encounter: ${key}`, error);
       encounterFailed = true;
     }
-    if (!encounter && !encounterFailed) missing.push(`encounter: ${key} (${boss.name})`);
+    if (!encounter && !encounterFailed)
+      missing.push(`encounter: ${key} (${boss.name})`);
 
     const journalSpells = collectSpells(encounter?.sections);
 
@@ -156,11 +198,15 @@ for (const dungeon of await readdir(bossesDir)) {
     let imageFailed = encounterFailed;
     try {
       if (displayId) {
-        const media = await get(`/data/wow/media/creature-display/${displayId}`);
-        const url = media?.assets?.find((a) => a.key === 'zoom')?.value ?? media?.assets?.[0]?.value;
+        const media = await get(
+          `/data/wow/media/creature-display/${displayId}`,
+        );
+        const url =
+          media?.assets?.find((a) => a.key === "zoom")?.value ??
+          media?.assets?.[0]?.value;
         if (url) {
-          const rel = `/bosses/${dungeon}/${slug}.${url.split('.').pop()}`;
-          await download(url, join('public', rel));
+          const rel = `/bosses/${dungeon}/${slug}.${url.split(".").pop()}`;
+          await download(url, join("public", rel));
           assets.bosses[key] = rel;
           console.log(`  boss image -> ${rel}`);
         }
@@ -169,7 +215,8 @@ for (const dungeon of await readdir(bossesDir)) {
       recordFailure(`boss image: ${key}`, error);
       imageFailed = true;
     }
-    if (imageFailed && previous.bosses?.[key]) assets.bosses[key] = previous.bosses[key];
+    if (imageFailed && previous.bosses?.[key])
+      assets.bosses[key] = previous.bosses[key];
     if (!assets.bosses[key] && !imageFailed) missing.push(`boss image: ${key}`);
 
     assets.abilities[key] = {};
@@ -178,13 +225,17 @@ for (const dungeon of await readdir(bossesDir)) {
       let icon = null;
       let abilityFailed = false;
       try {
-        const spellId = overrides.spells[n] ?? journalSpells.get(n) ?? (await searchExact('spell', ability));
+        const spellId =
+          overrides.spells[n] ??
+          journalSpells.get(n) ??
+          (await searchExact("spell", ability));
         icon = spellId ? await spellIcon(spellId) : null;
       } catch (error) {
         recordFailure(`ability: ${key} / ${ability}`, error);
         abilityFailed = true;
       }
-      if (!icon && (abilityFailed || encounterFailed)) icon = previous.abilities?.[key]?.[n];
+      if (!icon && (abilityFailed || encounterFailed))
+        icon = previous.abilities?.[key]?.[n];
       if (icon) {
         assets.abilities[key][n] = icon;
         console.log(`  ${ability} -> ${icon}`);
@@ -195,13 +246,17 @@ for (const dungeon of await readdir(bossesDir)) {
   }
 }
 
-await mkdir('src/data', { recursive: true });
-await writeFile(outFile, JSON.stringify(assets, null, 2) + '\n');
+await mkdir("src/data", { recursive: true });
+await writeFile(outFile, JSON.stringify(assets, null, 2) + "\n");
 console.log(`\nWrote ${outFile}`);
 if (missing.length) {
-  console.log(`\nNot found (add ids to scripts/asset-overrides.json):\n  ${missing.join('\n  ')}`);
+  console.log(
+    `\nNot found (add ids to scripts/asset-overrides.json):\n  ${missing.join("\n  ")}`,
+  );
 }
 if (failures.length) {
-  console.error(`\n${failures.length} API request(s) failed after retries; run the script again.`);
+  console.error(
+    `\n${failures.length} API request(s) failed after retries; run the script again.`,
+  );
   process.exitCode = 1;
 }

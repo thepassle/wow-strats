@@ -1,4 +1,42 @@
 {
   "bosses": {},
-  "abilities": {}
+  "abilities": {
+    "barrow-deeps/amethrax": {},
+    "barrow-deeps/chillhowl": {},
+    "barrow-deeps/dellynar-songwood": {
+      "arcane orb": "/icons/spells/1033906.jpg"
+    },
+    "barrow-deeps/khalith-arrax": {
+      "hamstring": "/icons/spells/132316.jpg"
+    },
+    "barrow-deeps/ravus-darlissa": {
+      "frost nova": "/icons/spells/135848.jpg"
+    },
+    "barrow-deeps/sonya-darkhallow": {
+      "kick": "/icons/spells/132219.jpg",
+      "fan of knives": "/icons/spells/236273.jpg"
+    },
+    "barrow-deeps/tangleclaw": {
+      "chain lightning": "/icons/spells/136015.jpg"
+    },
+    "barrow-deeps/well-of-sorrows": {
+      "power overwhelming": "/icons/spells/135981.jpg"
+    },
+    "mt-hyjal/ancient-of-decay": {},
+    "mt-hyjal/bandalar": {
+      "heaven's wrath": "/icons/spells/237545.jpg",
+      "entangling roots": "/icons/spells/136100.jpg"
+    },
+    "mt-hyjal/gharalis": {},
+    "mt-hyjal/kathris": {
+      "haunt": "/icons/spells/236298.jpg",
+      "soul rip": "/icons/spells/5260437.jpg"
+    },
+    "mt-hyjal/old-gloomlurker": {},
+    "mt-hyjal/sylvestris": {
+      "ruination": "/icons/spells/1117878.jpg",
+      "elune's grace": "/icons/spells/538771.jpg"
+    },
+    "mt-hyjal/time-lost-battalion": {}
+  }
 }
