@@ -219,7 +219,7 @@ const raidIcons = ['star', 'circle', 'diamond', 'triangle', 'moon', 'square', 'c
     $('p-fill-row').hidden = !fillable;
     const label = mobLabel(selected);
     $('p-mob-label-row').hidden = !label;
-    if (label) propEls.mobLabel.value = label.textContent ?? '';
+    if (label) propEls.mobLabel.value = selected.dataset.mobLabel ?? label.textContent ?? '';
     $('p-stroke-row').hidden = !shape;
     $('p-image-row').hidden = selected.dataset.mob !== '1';
     const text = selected.querySelector<SVGTextElement>(':scope > .body > .content > .text-object');
@@ -262,7 +262,9 @@ const raidIcons = ['star', 'circle', 'diamond', 'triangle', 'moon', 'square', 'c
     if (!selected) return;
     const label = mobLabel(selected);
     if (!label) return;
-    label.textContent = propEls.mobLabel.value;
+    selected.dataset.mobLabel = propEls.mobLabel.value;
+    const circle = mobCircle(selected);
+    wrapMobLabel(label, propEls.mobLabel.value, Number(circle?.getAttribute('r') ?? 0));
     const title = selected.querySelector(':scope > .body > .content > title');
     if (title) title.textContent = propEls.mobLabel.value;
   });
@@ -286,6 +288,47 @@ const raidIcons = ['star', 'circle', 'diamond', 'triangle', 'moon', 'square', 'c
     const n = document.createElementNS(NS, tag);
     for (const [k, v] of Object.entries(attrs)) n.setAttribute(k, String(v));
     return n;
+  };
+  const wrapMobLabel = (text: SVGTextElement, label: string, r: number) => {
+    const display = text.getAttribute('display');
+    text.removeAttribute('display');
+    const maxWidth = r * 1.55;
+    const measure = (value: string) => {
+      text.textContent = value;
+      return text.getComputedTextLength();
+    };
+    const lines: string[] = [];
+    let line = '';
+    for (const word of label.trim().split(/\s+/).filter(Boolean)) {
+      const candidate = line ? `${line} ${word}` : word;
+      if (measure(candidate) <= maxWidth) {
+        line = candidate;
+        continue;
+      }
+      if (line) lines.push(line);
+      line = '';
+      let part = '';
+      const characters = Array.from(word);
+      while (characters.length) {
+        const character = characters[0]!;
+        if (part && measure(part + character) > maxWidth) {
+          lines.push(part);
+          part = '';
+          continue;
+        }
+        part += character;
+        characters.shift();
+      }
+      line = part;
+    }
+    if (line || !lines.length) lines.push(line);
+    const lineHeight = Number(text.getAttribute('font-size')) * 1.05;
+    text.replaceChildren(...lines.map((value, index) => {
+      const tspan = el('tspan', { x: 0, dy: index ? lineHeight : -((lines.length - 1) * lineHeight) / 2 });
+      tspan.textContent = value;
+      return tspan;
+    }));
+    if (display !== null) text.setAttribute('display', display);
   };
   const newItem = (x: number, y: number, parent: Element = layer) => {
     const g = el('g', { class: 'item', 'data-id': ++uid });
@@ -334,6 +377,7 @@ const raidIcons = ['star', 'circle', 'diamond', 'triangle', 'moon', 'square', 'c
   }
   function addTokenAt(x: number, y: number, label: string, color: string, r: number, icon?: string, image?: string) {
     const g = newItem(x, y);
+    g.dataset.mobLabel = label;
     g.append(el('circle', { r, fill: color, stroke: '#fff', 'stroke-width': 2, 'fill-opacity': image ? 0.2 : 1 }));
     if (image) {
       const clip = `clip-${uid}`;
@@ -347,9 +391,9 @@ const raidIcons = ['star', 'circle', 'diamond', 'triangle', 'moon', 'square', 'c
     }
     if (!icon) {
       const t = el('text', { 'text-anchor': 'middle', 'dominant-baseline': 'central', 'font-size': Math.max(10, r * 0.38), fill: '#12141a', 'font-weight': 700, 'pointer-events': 'none' });
-      t.textContent = label;
       if (image) t.setAttribute('display', 'none');
       g.append(t);
+      wrapMobLabel(t, label, r);
     }
     const title = el('title');
     title.textContent = label;
