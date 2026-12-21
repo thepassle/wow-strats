@@ -9,11 +9,15 @@ const maps = await Promise.all(
     .filter((b) => b.data.image)
     .map(async (b) => ({ name: b.data.name, src: (await getImage({ src: b.data.image!, width: 1000 })).src })),
 );
+const bossPortraits = bosses.map((b) => ({
+  name: b.data.name,
+  src: `/bosses/${b.data.dungeon.id}/${b.id.split('/').pop()}.webp`,
+}));
 const raidIcons = ['star', 'circle', 'diamond', 'triangle', 'moon', 'square', 'cross', 'skull'];
 ---
 
 <Base title="Tactics tool - WoW Forever Strats" description="Interactieve raid tactics">
-  <div class="tactics" data-maps={JSON.stringify(maps)} data-icons={JSON.stringify(raidIcons)}>
+  <div class="tactics" data-maps={JSON.stringify(maps)} data-icons={JSON.stringify(raidIcons)} data-bosses={JSON.stringify(bossPortraits)}>
     <aside class="t-panel">
       <h1>Tactics</h1>
 
@@ -132,6 +136,20 @@ const raidIcons = ['star', 'circle', 'diamond', 'triangle', 'moon', 'square', 'c
         <label>Afbeelding <input type="file" id="p-image" accept="image/*" /></label>
         <button type="button" id="p-image-remove">Verwijder afbeelding</button>
       </section>
+      <section id="p-boss-row" hidden>
+        <label>Boss afbeelding</label>
+        <details class="t-boss-picker" id="p-boss-picker">
+          <summary id="p-boss-current">Kies een boss</summary>
+          <div class="t-boss-options">
+            {bossPortraits.map((boss) => (
+              <button type="button" data-boss-image={boss.src} data-boss-name={boss.name}>
+                <img src={boss.src} alt="" loading="lazy" />
+                <span>{boss.name}</span>
+              </button>
+            ))}
+          </div>
+        </details>
+      </section>
       <section id="p-text-row" hidden>
         <label>Tekst <input type="text" id="p-text" /></label>
         <label>Tekstgrootte <input type="range" id="p-text-size" min="8" max="144" step="1" value="32" /></label>
@@ -148,6 +166,7 @@ const raidIcons = ['star', 'circle', 'diamond', 'triangle', 'moon', 'square', 'c
   const root = document.querySelector<HTMLElement>('.tactics')!;
   const maps: { name: string; src: string }[] = JSON.parse(root.dataset.maps!);
   const iconNames: string[] = JSON.parse(root.dataset.icons!);
+  const bossPortraits: { name: string; src: string }[] = JSON.parse(root.dataset.bosses!);
   const svg = document.getElementById('t-svg') as unknown as SVGSVGElement;
   const layer = document.getElementById('t-layer')!;
   const shapes = document.getElementById('t-shapes')!;
@@ -181,6 +200,22 @@ const raidIcons = ['star', 'circle', 'diamond', 'triangle', 'moon', 'square', 'c
   const f = (id: string) => $<HTMLInputElement>(id);
   const propEls = { scale: f('p-scale'), rotate: f('p-rotate'), opacity: f('p-opacity'), pulse: f('p-pulse'), pulseSize: f('p-pulse-size'), pulseColor: f('p-pulse-color'), fill: f('p-fill'), fillOpacity: f('p-fill-opacity'), stroke: f('p-stroke'), image: f('p-image'), text: f('p-text'), textSize: f('p-text-size'), textFont: $<HTMLSelectElement>('p-text-font'), textBold: f('p-text-bold'), textColor: f('p-text-color') };
   const propsPanel = $('t-props');
+  const isBossToken = (g: SVGGElement) => g.dataset.mob === '1' && g.querySelector('title')?.textContent === 'Boss';
+  const syncBossPicker = (image?: string) => {
+    const boss = bossPortraits.find((option) => option.src === image);
+    const summary = $('p-boss-current');
+    summary.replaceChildren();
+    if (!boss) {
+      summary.textContent = 'Kies een boss';
+      return;
+    }
+    const thumbnail = document.createElement('img');
+    thumbnail.src = boss.src;
+    thumbnail.alt = '';
+    const name = document.createElement('span');
+    name.textContent = boss.name;
+    summary.append(thumbnail, name);
+  };
   const num = (g: SVGGElement, k: string, d: number) => (g.dataset[k] !== undefined ? parseFloat(g.dataset[k]!) : d);
   const toolShape = (g: SVGGElement) => g.querySelector<SVGElement>(':scope > .body > .content > :is(circle, rect, path)') ?? null;
   const isTool = (g: SVGGElement) => g.parentNode === shapes;
@@ -226,6 +261,9 @@ const raidIcons = ['star', 'circle', 'diamond', 'triangle', 'moon', 'square', 'c
     $('p-fill-row').hidden = !fillable;
     $('p-stroke-row').hidden = !shape;
     $('p-image-row').hidden = selected.dataset.mob !== '1';
+    const isBoss = isBossToken(selected);
+    $('p-boss-row').hidden = !isBoss;
+    if (isBoss) syncBossPicker(selected.querySelector('.portrait')?.getAttribute('href') ?? undefined);
     const text = selected.querySelector<SVGTextElement>(':scope > .body > .content > .text-object');
     $('p-text-row').hidden = !text;
     if (text) {
@@ -399,6 +437,17 @@ const raidIcons = ['star', 'circle', 'diamond', 'triangle', 'moon', 'square', 'c
     };
     reader.readAsDataURL(file);
     propEls.image.value = '';
+  });
+  document.querySelectorAll<HTMLButtonElement>('.t-boss-options [data-boss-image]').forEach((button) => {
+    button.addEventListener('click', () => {
+      if (!selected || !isBossToken(selected)) return;
+      const image = button.dataset.bossImage;
+      if (!image) return;
+      portraitReads.set(selected, (portraitReads.get(selected) ?? 0) + 1);
+      setPortrait(selected, image);
+      syncBossPicker(image);
+      $('p-boss-picker').removeAttribute('open');
+    });
   });
   $('p-image-remove').addEventListener('click', () => {
     if (selected?.dataset.mob !== '1') return;
