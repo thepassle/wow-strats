@@ -54,6 +54,7 @@ const raidIcons = ['star', 'circle', 'diamond', 'triangle', 'moon', 'square', 'c
           <button type="button" data-tool="select" class="active">☝ Selecteer (V)</button>
           <button type="button" data-tool="circle">◯ Cirkel</button>
           <button type="button" data-tool="rect">▢ Vierkant</button>
+          <button type="button" data-tool="cone">△ Kegel</button>
           <button type="button" data-tool="arrow">➜ Pijl</button>
           <button type="button" data-tool="pencil">✏ Potlood</button>
           <button type="button" data-tool="text">T Tekst</button>
@@ -64,6 +65,7 @@ const raidIcons = ['star', 'circle', 'diamond', 'triangle', 'moon', 'square', 'c
           <button type="button" id="t-delete">Verwijder selectie</button>
           <button type="button" id="t-clear">Alles wissen</button>
         </div>
+        <label>Afbeelding <input type="file" accept="image/*" id="t-image-upload" /></label>
       </section>
 
       <section>
@@ -147,6 +149,9 @@ const raidIcons = ['star', 'circle', 'diamond', 'triangle', 'moon', 'square', 'c
       <section id="p-image-row" hidden>
         <label>Afbeelding <input type="file" id="p-image" accept="image/*" /></label>
         <button type="button" id="p-image-remove">Verwijder afbeelding</button>
+      </section>
+      <section id="p-upload-image-row" hidden>
+        <button type="button" id="p-upload-image-remove">Verwijder afbeelding</button>
       </section>
       <section id="p-boss-row" hidden>
         <label>Boss afbeelding</label>
@@ -269,7 +274,7 @@ const raidIcons = ['star', 'circle', 'diamond', 'triangle', 'moon', 'square', 'c
     propEls.auraOpacity.value = String(num(selected, 'auraOpacity', 0.25));
     const shape = isTool(selected) ? toolShape(selected) : null;
     const mob = mobCircle(selected);
-    const fillable = mob || (shape && (shape.tagName === 'circle' || shape.tagName === 'rect'));
+    const fillable = mob || (shape && (shape.tagName === 'circle' || shape.tagName === 'rect' || (shape.tagName === 'path' && selected.dataset.shapeType === 'cone')));
     $('p-pulse-row').hidden = selected.dataset.text === '1';
     $('p-fill-row').hidden = !fillable;
     const label = mobLabel(selected);
@@ -280,6 +285,7 @@ const raidIcons = ['star', 'circle', 'diamond', 'triangle', 'moon', 'square', 'c
     }
     $('p-stroke-row').hidden = !shape;
     $('p-image-row').hidden = selected.dataset.mob !== '1';
+    $('p-upload-image-row').hidden = selected.dataset.uploadImage !== '1';
     const isBoss = isBossToken(selected);
     $('p-boss-row').hidden = !isBoss;
     if (isBoss) syncBossPicker(selected.querySelector('.portrait')?.getAttribute('href') ?? undefined);
@@ -507,6 +513,17 @@ const raidIcons = ['star', 'circle', 'diamond', 'triangle', 'moon', 'square', 'c
     return g;
   }
 
+  function addUploadedImageAt(x: number, y: number, src: string, name = 'Afbeelding') {
+    const g = newItem(x, y);
+    g.dataset.uploadImage = '1';
+    specs.set(g, { k: 'img', name, src, w: 180, h: 130 });
+    g.append(el('image', { href: src, x: -90, y: -65, width: 180, height: 130, preserveAspectRatio: 'xMidYMid meet' }));
+    const title = el('title');
+    title.textContent = name;
+    g.append(title);
+    return g;
+  }
+
   const setPortrait = (g: SVGGElement, image?: string) => {
     const content = ensureBody(g).querySelector<SVGGElement>(':scope > .content')!;
     const circle = content.querySelector<SVGCircleElement>(':scope > circle')!;
@@ -584,6 +601,21 @@ const raidIcons = ['star', 'circle', 'diamond', 'triangle', 'moon', 'square', 'c
         addTokenAt(cx - 225 + col * 50, cy + 140 + row * 50, role, ROLES[role].color, 20, `/role-icons/${role}.svg`).dataset.raid = '1';
       }
     }
+  });
+
+  $<HTMLInputElement>('t-image-upload').addEventListener('change', (e) => {
+    const file = (e.target as HTMLInputElement).files?.[0];
+    if (!file) return;
+    const reader = new FileReader();
+    reader.onload = () => {
+      if (typeof reader.result !== 'string') return;
+      select(addUploadedImageAt(view.x + view.w / 2, view.y + view.h / 2, reader.result, file.name));
+    };
+    reader.readAsDataURL(file);
+    (e.target as HTMLInputElement).value = '';
+  });
+  $('p-upload-image-remove').addEventListener('click', () => {
+    if (selected?.dataset.uploadImage === '1') remove(selected);
   });
 
   // Mobs
@@ -728,6 +760,10 @@ const raidIcons = ['star', 'circle', 'diamond', 'triangle', 'moon', 'square', 'c
     if (tool === 'pencil') {
       shape = el('path', { ...common, fill: 'none', d: `M${p.x} ${p.y}`, 'stroke-linecap': 'round', 'stroke-linejoin': 'round' });
       drag = { kind: 'draw', g, shape, start: p, origin: p, d: `M${p.x} ${p.y}` };
+    } else if (tool === 'cone') {
+      shape = el('path', { ...common, d: `M${p.x} ${p.y} L${p.x} ${p.y} A0 0 0 0 1 ${p.x} ${p.y} Z`, 'stroke-linecap': 'round', 'stroke-linejoin': 'round' });
+      g.dataset.shapeType = 'cone';
+      drag = { kind: 'draw', g, shape, start: p, origin: p };
     } else if (tool === 'arrow') {
       shape = el('path', { ...common, fill: 'none', 'stroke-linecap': 'round', 'stroke-linejoin': 'round', d: '' });
       drag = { kind: 'draw', g, shape, start: p, origin: p };
@@ -763,6 +799,16 @@ const raidIcons = ['star', 'circle', 'diamond', 'triangle', 'moon', 'square', 'c
         const hx = (d: number) => p.x - h * Math.cos(a + d);
         const hy = (d: number) => p.y - h * Math.sin(a + d);
         drag.shape.setAttribute('d', `M${x1} ${y1} L${p.x} ${p.y} M${hx(0.45)} ${hy(0.45)} L${p.x} ${p.y} L${hx(-0.45)} ${hy(-0.45)}`);
+      } else if (tool === 'cone') {
+        const { x: x1, y: y1 } = drag.start;
+        const dx = p.x - x1;
+        const dy = p.y - y1;
+        const radius = Math.max(1, Math.hypot(dx, dy));
+        const angle = Math.atan2(dy, dx);
+        const spread = Math.PI / 6;
+        const left = { x: x1 + radius * Math.cos(angle - spread), y: y1 + radius * Math.sin(angle - spread) };
+        const right = { x: x1 + radius * Math.cos(angle + spread), y: y1 + radius * Math.sin(angle + spread) };
+        drag.shape.setAttribute('d', `M${x1} ${y1} L${left.x} ${left.y} A${radius} ${radius} 0 0 1 ${right.x} ${right.y} Z`);
       } else if (tool === 'circle') {
         drag.shape.setAttribute('r', String(Math.hypot(p.x - drag.start.x, p.y - drag.start.y)));
       } else {
@@ -790,6 +836,12 @@ const raidIcons = ['star', 'circle', 'diamond', 'triangle', 'moon', 'square', 'c
   const PATH = /^[MLZ0-9eE.,\s-]*$/;
   const ROLE_ICON = /^\/role-icons\/(tank|healer|melee|ranged)\.svg$/;
   const safeUrl = (u: unknown) => (typeof u === 'string' && u.startsWith('/') && !u.startsWith('//') ? u : undefined);
+  const safeImageUrl = (u: unknown) =>
+    typeof u === 'string'
+      && u.length <= 5_000_000
+      && ((u.startsWith('/') && !u.startsWith('//')) || /^data:image\/[a-zA-Z0-9.+-]+;base64,[A-Za-z0-9+/=_-]+$/.test(u))
+      ? u
+      : undefined;
   const r1 = (n: number) => Math.round(n * 10) / 10;
   const fin = (v: unknown, d = 0) => (Number.isFinite(Number(v)) ? Number(v) : d);
   const SHAPE_ATTRS: Record<string, string[]> = { circle: ['cx', 'cy', 'r'], rect: ['x', 'y', 'width', 'height'], path: ['d'] };
@@ -819,8 +871,12 @@ const raidIcons = ['star', 'circle', 'diamond', 'triangle', 'moon', 'square', 'c
             const v = shape.getAttribute(k) ?? '';
             a[k] = k === 'd' ? v.replace(/-?\d+\.\d+/g, (n) => String(r1(+n))) : r1(+v);
           }
-          Object.assign(it, { k: 'shp', tag, a, c: shape.getAttribute('stroke') });
-          if (tag !== 'path') Object.assign(it, { f: shape.getAttribute('fill'), fo: Number(shape.getAttribute('fill-opacity') ?? 1) });
+          Object.assign(it, { k: 'shp', tag, a, c: shape.getAttribute('stroke'), st: g.dataset.shapeType });
+          Object.assign(it, { f: shape.getAttribute('fill'), fo: Number(shape.getAttribute('fill-opacity') ?? 1) });
+        } else if (g.dataset.uploadImage === '1') {
+          const spec = specs.get(g);
+          const image = g.querySelector('image');
+          Object.assign(it, { k: 'img', name: spec?.name ?? 'Afbeelding', src: safeImageUrl(image?.getAttribute('href')), w: Number(image?.getAttribute('width') ?? 180), h: Number(image?.getAttribute('height') ?? 130) });
         } else if (g.dataset.text === '1') {
           const t = g.querySelector('.text-object')!;
           Object.assign(it, { k: 'txt', text: t.textContent, size: Number(t.getAttribute('font-size')), font: t.getAttribute('font-family'), bold: t.getAttribute('font-weight') === 'bold' ? 1 : undefined, fill: t.getAttribute('fill') });
@@ -844,7 +900,7 @@ const raidIcons = ['star', 'circle', 'diamond', 'triangle', 'moon', 'square', 'c
       v: 2,
       view: { x: r1(view.x), y: r1(view.y), w: r1(view.w), h: r1(view.h) },
       background: {
-        src: safeUrl(bgMap.getAttribute('href')),
+        src: safeImageUrl(bgMap.getAttribute('href')),
         w: Number(bgMap.getAttribute('width') ?? 1000),
         h: Number(bgMap.getAttribute('height') ?? 700),
         fit: bgMap.getAttribute('preserveAspectRatio') ?? 'xMidYMid meet',
@@ -876,7 +932,7 @@ const raidIcons = ['star', 'circle', 'diamond', 'triangle', 'moon', 'square', 'c
     }
     const clamp = (v: unknown, lo: number, hi: number, d: number) => Math.min(hi, Math.max(lo, fin(v, d)));
     const background = data?.background;
-    if (background && safeUrl(background.src)) bgMap.setAttribute('href', background.src);
+    if (background && safeImageUrl(background.src)) bgMap.setAttribute('href', background.src);
     else {
       const legacyMap = typeof data?.map === 'string' ? maps.find((m) => m.name === data.map) : undefined;
       if (legacyMap) bgMap.setAttribute('href', legacyMap.src);
@@ -908,6 +964,19 @@ const raidIcons = ['star', 'circle', 'diamond', 'triangle', 'moon', 'square', 'c
         }
       } else if (it.k === 'ico' && iconNames.includes(it.name)) {
         g = addRaidIcon(fin(it.x), fin(it.y), it.name);
+      } else if (it.k === 'img') {
+        const src = safeImageUrl(it.src);
+        if (src) g = addUploadedImageAt(fin(it.x), fin(it.y), src, String(it.name ?? 'Afbeelding').slice(0, 100));
+        if (g) {
+          const image = g.querySelector('image')!;
+          const w = clamp(it.w, 20, 2000, 180);
+          const h = clamp(it.h, 20, 2000, 130);
+          image.setAttribute('x', String(-w / 2));
+          image.setAttribute('y', String(-h / 2));
+          image.setAttribute('width', String(w));
+          image.setAttribute('height', String(h));
+          specs.set(g, { k: 'img', name: String(it.name ?? 'Afbeelding').slice(0, 100), src, w, h });
+        }
       } else if (it.k === 'txt') {
         const color = COLOR.test(it.fill) ? it.fill : '#ffffff';
         g = addTextAt(fin(it.x), fin(it.y), String(it.text ?? '').slice(0, 200), color, clamp(it.size, 8, 144, 32), FONTS.includes(it.font) ? it.font : 'sans-serif', !!it.bold);
@@ -915,13 +984,20 @@ const raidIcons = ['star', 'circle', 'diamond', 'triangle', 'moon', 'square', 'c
         const stroke = COLOR.test(it.c) ? it.c : '#ffffff';
         const attrs: Record<string, string | number> = { stroke, 'stroke-width': 4 };
         if (it.tag === 'path') {
-          Object.assign(attrs, { fill: 'none', 'stroke-linecap': 'round', 'stroke-linejoin': 'round', d: PATH.test(it.a?.d) ? it.a.d : '' });
+          Object.assign(attrs, {
+            fill: it.st === 'cone' ? (COLOR.test(it.f) ? it.f : stroke) : 'none',
+            'fill-opacity': it.st === 'cone' ? clamp(it.fo, 0, 1, 1) : 1,
+            'stroke-linecap': 'round',
+            'stroke-linejoin': 'round',
+            d: PATH.test(it.a?.d) ? it.a.d : '',
+          });
         } else {
           Object.assign(attrs, { fill: COLOR.test(it.f) ? it.f : stroke, 'fill-opacity': clamp(it.fo, 0, 1, 1) });
           for (const k of SHAPE_ATTRS[it.tag]) attrs[k] = fin(it.a?.[k]);
         }
         g = newItem(0, 0, shapes);
         g.append(el(it.tag, attrs));
+        if (it.st === 'cone') g.dataset.shapeType = 'cone';
       }
       if (!g) continue;
       place(g, fin(it.x), fin(it.y));
@@ -946,8 +1022,9 @@ const raidIcons = ['star', 'circle', 'diamond', 'triangle', 'moon', 'square', 'c
       const url = `${location.origin}${location.pathname}#s=${await encode()}`;
       history.replaceState(null, '', url);
       await navigator.clipboard.writeText(url);
-      const uploads = Array.from(layer.children).some((g) => portraitOf(g)?.startsWith('data:'));
-      msg(uploads ? 'Link gekopieerd. Eigen geüploade plaatjes worden niet meegestuurd.' : 'Link gekopieerd!');
+      const uploads = bgMap.getAttribute('href')?.startsWith('data:') ||
+        Array.from(layer.children).some((g) => portraitOf(g)?.startsWith('data:') || g.querySelector('image')?.getAttribute('href')?.startsWith('data:'));
+      msg(uploads ? 'Link gekopieerd met geüploade afbeeldingen.' : 'Link gekopieerd!');
     } catch {
       msg('Kopiëren mislukt, kopieer de link uit de adresbalk.');
     }
