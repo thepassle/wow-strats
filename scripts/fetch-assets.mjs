@@ -1,5 +1,5 @@
-// Downloads boss renders and ability icons from the Blizzard Game Data API and
-// writes src/data/wow-assets.json, which the site reads at build time.
+// Downloads boss renders and ability icons from Blizzard and Wowhead Forever
+// sources and writes src/data/wow-assets.json, which the site reads at build time.
 //
 // Usage (needs a free client at https://develop.battle.net/access/clients):
 //   BLIZZARD_CLIENT_ID=... BLIZZARD_CLIENT_SECRET=... npm run assets -- [--region us] [--force]
@@ -117,7 +117,9 @@ function collectSpells(sections = [], out = new Map()) {
 
 async function download(url, dest) {
   if (!force && (await exists(dest))) return;
-  const res = await fetch(url);
+  const res = await fetch(url, {
+    headers: { "User-Agent": "wow-strats asset fetch" },
+  });
   if (!res.ok) throw new Error(`${res.status} ${url}`);
   await mkdir(join(dest, ".."), { recursive: true });
   await writeFile(dest, Buffer.from(await res.arrayBuffer()));
@@ -138,6 +140,15 @@ async function spellIcon(spellId) {
   return result;
 }
 
+async function bossModelImage(displayId, key) {
+  // Wowhead's Forever model renders are indexed by display ID in this CDN path.
+  const url = `https://wow.zamimg.com/modelviewer/classicplus/webthumbs/npc/${displayId % 256}/${displayId}.webp`;
+  const [, dungeon, slug] = key.match(/^([^/]+)\/(.+)$/);
+  const rel = `/bosses/${dungeon}/${slug}.webp`;
+  await download(url, join("public", rel));
+  return rel;
+}
+
 async function spellIconFile(filename) {
   if (!/^[a-z0-9_]+\.jpg$/i.test(filename)) {
     throw new Error(`Invalid spell icon filename: ${filename}`);
@@ -145,6 +156,31 @@ async function spellIconFile(filename) {
   const url = `https://wow.zamimg.com/images/wow/icons/large/${filename}`;
   await download(url, join("public/icons/spells", filename));
   return `/icons/spells/${filename}`;
+}
+
+async function wowheadSpellIcon(spellId) {
+  const url = `https://nether.wowhead.com/forever/tooltip/spell/${spellId}?dataEnv=16&locale=0`;
+  for (let attempt = 0; ; attempt++) {
+    try {
+      const res = await fetch(url, {
+        headers: { "User-Agent": "wow-strats asset fetch" },
+      });
+      if (res.status === 404) return null;
+      if (res.status === 429 || res.status >= 500)
+        throw new TransientApiError(`${res.status} ${url}`);
+      if (!res.ok) throw new Error(`${res.status} ${url}`);
+      const data = await res.json();
+      return /^[a-z0-9_]+$/i.test(data.icon ?? "") ? `${data.icon}.jpg` : null;
+    } catch (error) {
+      if (
+        !(error instanceof TransientApiError) &&
+        !(error instanceof TypeError)
+      )
+        throw error;
+      if (attempt === 2) throw new TransientApiError(error.message);
+      await new Promise((resolve) => setTimeout(resolve, 500 * 2 ** attempt));
+    }
+  }
 }
 
 function parseBoss(md) {
@@ -230,9 +266,18 @@ for (const dungeon of await readdir(bossesDir)) {
       recordFailure(`boss image: ${key}`, error);
       imageFailed = true;
     }
-    if (!assets.bosses[key] && !imageFailed) missing.push(`boss image: ${key}`);
     if (!assets.bosses[key] && previous.bosses?.[key])
       assets.bosses[key] = previous.bosses[key];
+    if (!assets.bosses[key] && overrides.modelDisplays?.[key]) {
+      try {
+        const rel = await bossModelImage(overrides.modelDisplays[key], key);
+        assets.bosses[key] = rel;
+        console.log(`  boss image -> ${rel}`);
+      } catch (error) {
+        console.warn(`  Wowhead model render failed for ${key}: ${error.message}`);
+      }
+    }
+    if (!assets.bosses[key] && !imageFailed) missing.push(`boss image: ${key}`);
 
     assets.abilities[key] = {};
     for (const names of boss.abilities) {
@@ -250,15 +295,28 @@ for (const dungeon of await readdir(bossesDir)) {
         }
       }
       if (!icon) {
+        let spellId = null;
+        let lookupError = null;
         try {
-          const spellId =
+          spellId =
             names.map((name) => overrides.bossSpells?.[key]?.[norm(name)]).find(Boolean) ??
             names.map((name) => overrides.spells[norm(name)]).find(Boolean) ??
             names.map((name) => journalSpells.get(norm(name))).find(Boolean) ??
             (await searchExact("spell", ability));
           icon = spellId ? await spellIcon(spellId) : null;
         } catch (error) {
-          recordFailure(`ability: ${key} / ${ability}`, error);
+          lookupError = error;
+        }
+        if (!icon && spellId) {
+          try {
+            const filename = await wowheadSpellIcon(spellId);
+            if (filename) icon = await spellIconFile(filename);
+          } catch (error) {
+            lookupError ??= error;
+          }
+        }
+        if (!icon && lookupError) {
+          recordFailure(`ability: ${key} / ${ability}`, lookupError);
           abilityFailed = true;
         }
       }

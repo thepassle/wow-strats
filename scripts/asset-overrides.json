@@ -51,17 +51,18 @@
       "dreadful pierce": 1292327
     },
     "barrow-deeps/well-of-sorrows": {
-      "power overwhelming": 1293537,
+      "power overwhelming": 1311134,
       "merciless flood": 1293569,
       "hydraulic press": 1293599
     },
     "barrow-deeps/amethrax": {
       "crystal breaker": 1322304,
-      "geode pulse": 1305867
+      "geode pulse": 1305867,
+      "amethyst expulsion": 1305127
     },
     "barrow-deeps/dellynar-songwood": {
       "arcane orb": 1295752,
-      "runic tempest": 1295651
+      "runic tempest": 1296873
     },
     "barrow-deeps/ravus-darlissa": {
       "passion nova": 1293180
@@ -86,10 +87,10 @@
     },
     "mt-hyjal/time-lost-battalion": {
       "fel fires": 1313148,
-      "boulder toss": 1291084,
+      "boulder toss": 1291080,
       "curse of the mountain": 1313152,
       "avalanche wave": 1291107,
-      "arcane bloom": 1291383,
+      "arcane bloom": 1313321,
       "prismatic aegis": 1291148,
       "phasic rend": 1291146
     },
@@ -103,7 +104,7 @@
     },
     "mt-hyjal/ancient-of-decay": {
       "rotting breath": 1258572,
-      "mycosis": 1258971,
+      "mycosis": 1258747,
       "putrification": 1258974
     },
     "mt-hyjal/gharalis": {
@@ -187,11 +188,21 @@
     },
     "barrow-deeps/tangleclaw": {
       "chain lightning": "spell_nature_chainlightning.jpg",
+      "fire totem": "spell_fire_searingtotem.jpg",
+      "fire": "spell_fire_searingtotem.jpg",
+      "water totem": "spell_frost_summonwaterelemental.jpg",
+      "water": "spell_frost_summonwaterelemental.jpg",
       "earth totem": "spell_nature_earthelemental_totem.jpg",
       "earth": "spell_nature_earthelemental_totem.jpg",
       "water bubble": "inv_elemental_primal_water.jpg",
       "bubble": "inv_elemental_primal_water.jpg",
-      "bubbel": "inv_elemental_primal_water.jpg"
+      "bubbel": "inv_elemental_primal_water.jpg",
+      "wind totem": "spell_nature_windfury.jpg",
+      "wind": "spell_nature_windfury.jpg"
+    },
+    "barrow-deeps/ravus-darlissa": {
+      "charm": "spell_shadow_mindcontrol.jpg",
+      "gecharmde": "spell_shadow_mindcontrol.jpg"
     },
     "barrow-deeps/well-of-sorrows": {
       "power overwhelming": "inv_artifact_powerofthedarkside.jpg",
@@ -213,6 +224,7 @@
     },
     "mt-hyjal/gharalis": {
       "boiling scream": "ability_ironmaidens_corruptedblood.jpg",
+      "boiling water": "ability_ironmaidens_corruptedblood.jpg",
       "reeking miasma": "ability_creature_poison_01.jpg",
       "vicious bite": "ability_racial_cannibalize.jpg",
       "rotting spit": "spell_shadow_demonicempathy.jpg"
@@ -225,6 +237,10 @@
       "tortured mind": "spell_shadow_possession.jpg"
     },
     "mt-hyjal/old-gloomlurker": {
+      "mist-forgotten horror": "ability_vanish.jpg",
+      "horror": "ability_vanish.jpg",
+      "track elements": "ability_hunter_trackbeasts.jpg",
+      "foglurker": "ability_vanish.jpg",
       "mournful blow": "ability_kick.jpg",
       "gruesome wail": "spell_shadow_deathscream.jpg"
     },
@@ -243,5 +259,28 @@
       "prismatic aegis": "spell_arcane_arcaneresilience.jpg",
       "phasic rend": "inv_jewelcrafting_90_reagent_purple.jpg"
     }
+  },
+  "modelDisplays": {
+    "barrow-deeps/amethrax": 144670,
+    "barrow-deeps/chillhowl": 141938,
+    "barrow-deeps/dellynar-songwood": 142070,
+    "barrow-deeps/khalith-arrax": 144154,
+    "barrow-deeps/ravus-darlissa": 105317,
+    "barrow-deeps/sonya-darkhallow": 142071,
+    "barrow-deeps/tangleclaw": 145087,
+    "barrow-deeps/well-of-sorrows": 144287,
+    "mt-hyjal/ancient-of-decay": 137771,
+    "mt-hyjal/anara": 136065,
+    "mt-hyjal/bandalar": 136071,
+    "mt-hyjal/council-of-thorns": 136169,
+    "mt-hyjal/elder-minderel": 138023,
+    "mt-hyjal/gharalis": 138177,
+    "mt-hyjal/kathris": 136184,
+    "mt-hyjal/old-gloomlurker": 140148,
+    "mt-hyjal/sylvestris": 140306,
+    "mt-hyjal/time-lost-battalion": 136165,
+    "mt-hyjal/tracker-stillwind": 136167,
+    "mt-hyjal/the-wild-king": 139660,
+    "mt-hyjal/nythus-the-dreambound": 137726
   }
 }

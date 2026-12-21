@@ -13,7 +13,19 @@ globalThis.fetch = async (input) => {
   const url = new URL(input);
   const json = (body, status = 200) => new Response(JSON.stringify(body), { status });
   if (url.hostname === 'oauth.battle.net') return json({ access_token: 'mock' });
-  if (url.hostname === 'wow.zamimg.com') return new Response('image');
+  if (url.hostname === 'nether.wowhead.com') {
+    return process.env.SCENARIO === 'wowheadFallback'
+      ? json({ icon: 'spell_frost_iceclaw' })
+      : json({}, 404);
+  }
+  if (url.hostname === 'wow.zamimg.com') {
+    const icon = url.pathname.startsWith('/images/wow/icons/large/') && url.pathname.endsWith('.jpg');
+    const model = url.pathname.startsWith('/modelviewer/classicplus/webthumbs/npc/') && url.pathname.endsWith('.webp');
+    if (!icon && !model) {
+      throw new Error('Unexpected CDN URL: ' + url);
+    }
+    return new Response('image');
+  }
   if (url.hostname !== 'example.test' && url.searchParams.get('namespace') !== 'static-forever-us') {
     throw new Error('Wrong namespace: ' + url.searchParams.get('namespace'));
   }
@@ -41,7 +53,7 @@ globalThis.fetch = async (input) => {
     return json({ results: [{ data: { id: name === 'Broken' ? 1 : 2, name: { en_US: name } } }] });
   }
   if (url.pathname.includes('/media/spell/')) {
-    if (process.env.SCENARIO === 'missing' && url.pathname.endsWith('/1')) return json({}, 404);
+    if ((process.env.SCENARIO === 'missing' || process.env.SCENARIO === 'wowheadFallback') && url.pathname.endsWith('/1')) return json({}, 404);
     if (process.env.SCENARIO === 'media' && url.pathname.endsWith('/1')) return json({}, 500);
     return json({ assets: [{ key: 'icon', value: 'https://example.test/' + url.pathname.split('/').pop() + '.jpg' }] });
   }
@@ -56,19 +68,23 @@ async function run(scenario) {
     await mkdir(join(dir, 'src/content/bosses/test'), { recursive: true });
     await mkdir(join(dir, 'src/data'), { recursive: true });
     await writeFile(join(dir, 'src/content/bosses/test/boss.md'), '---\nname: Boss\nnames: [Broken, Alias]\nnames: [Working]\n---\n');
-    if (scenario === 'override' || scenario === 'creature' || scenario === 'iconFile') {
+    if (scenario === 'override' || scenario === 'creature' || scenario === 'iconFile' || scenario === 'model') {
       await mkdir(join(dir, 'scripts'));
       await writeFile(join(dir, 'scripts/asset-overrides.json'), JSON.stringify({
         encounterNames: { 'test/boss': ['Full Boss Name'] },
         creatures: scenario === 'creature' ? { 'test/boss': 259867 } : {},
         bossSpells: { 'test/boss': { broken: 1302623 } },
+        modelDisplays: scenario === 'model' ? { 'test/boss': 136071 } : {},
         iconFiles: scenario === 'iconFile'
           ? { 'test/boss': { broken: 'spell_frost_iceclaw.jpg', alias: 'spell_frost_iceclaw.jpg' } }
           : {},
         spells: { broken: 42 },
       }));
     }
-    const old = { bosses: { 'test/boss': '/bosses/old.jpg' }, abilities: { 'test/boss': { broken: '/icons/old.jpg' } } };
+    const old = {
+      bosses: scenario === 'model' ? {} : { 'test/boss': '/bosses/old.jpg' },
+      abilities: { 'test/boss': { broken: '/icons/old.jpg' } },
+    };
     await writeFile(join(dir, 'src/data/wow-assets.json'), JSON.stringify(old));
     const result = spawnSync(process.execPath, ['--import', `data:text/javascript,${encodeURIComponent(mock)}`, script], {
       cwd: dir,
@@ -164,6 +180,23 @@ test('uses the Forever creature display when the journal has no encounter', asyn
 
 test('downloads mapped Blizzard icons from the icon CDN when the Forever API has no match', async () => {
   const result = await run('iconFile');
+  assert.equal(result.status, 0, result.stderr);
+  assert.deepEqual(result.assets.abilities['test/boss'], {
+    broken: '/icons/spells/spell_frost_iceclaw.jpg',
+    alias: '/icons/spells/spell_frost_iceclaw.jpg',
+    working: '/icons/spells/2.jpg',
+  });
+});
+
+test('downloads boss model renders when Forever creature media is unavailable', async () => {
+  const result = await run('model');
+  assert.equal(result.status, 0, result.stderr);
+  assert.equal(result.assets.bosses['test/boss'], '/bosses/test/boss.webp');
+  assert.doesNotMatch(result.stdout, /boss image: test\/boss/);
+});
+
+test('uses Wowhead Forever spell tooltips when Blizzard does not provide spell media', async () => {
+  const result = await run('wowheadFallback');
   assert.equal(result.status, 0, result.stderr);
   assert.deepEqual(result.assets.abilities['test/boss'], {
     broken: '/icons/spells/spell_frost_iceclaw.jpg',
