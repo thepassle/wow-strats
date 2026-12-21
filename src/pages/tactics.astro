@@ -58,7 +58,6 @@ const raidIcons = ['star', 'circle', 'diamond', 'triangle', 'moon', 'square', 'c
           <button type="button" data-tool="eraser">⌫ Gum</button>
         </div>
         <label>Kleur <input type="color" id="t-color" value="#ffffff" /></label>
-        <label>Grootte selectie <input type="range" id="t-scale" min="0.4" max="4" step="0.1" value="1" disabled /></label>
         <div class="t-tools">
           <button type="button" id="t-delete">Verwijder selectie</button>
           <button type="button" id="t-clear">Alles wissen</button>
@@ -94,6 +93,23 @@ const raidIcons = ['star', 'circle', 'diamond', 'triangle', 'moon', 'square', 'c
         <g id="t-layer"></g>
       </svg>
     </div>
+
+    <aside class="t-panel t-props" id="t-props" hidden>
+      <h1>Eigenschappen</h1>
+      <section>
+        <label>Grootte <input type="range" id="p-scale" min="0.2" max="5" step="0.1" value="1" /></label>
+        <label>Rotatie <input type="range" id="p-rotate" min="-180" max="180" step="1" value="0" /></label>
+        <label>Dekking <input type="range" id="p-opacity" min="0.05" max="1" step="0.05" value="1" /></label>
+      </section>
+      <section>
+        <label>Pulse <input type="checkbox" id="p-pulse" /></label>
+        <label>Pulse grootte <input type="range" id="p-pulse-size" min="1.05" max="3" step="0.05" value="1.2" /></label>
+      </section>
+      <section id="p-fill-row" hidden>
+        <label>Achtergrondkleur <input type="color" id="p-fill" value="#ffffff" /></label>
+        <label>Achtergrond dekking <input type="range" id="p-fill-opacity" min="0" max="1" step="0.05" value="1" /></label>
+      </section>
+    </aside>
   </div>
 </Base>
 
@@ -127,32 +143,84 @@ const raidIcons = ['star', 'circle', 'diamond', 'triangle', 'moon', 'square', 'c
     return { x: p.x, y: p.y };
   };
 
-  const scaleEl = $<HTMLInputElement>('t-scale');
-  scaleEl.addEventListener('input', () => {
-    if (!selected) return;
-    const { x, y } = pos(selected);
-    selected.dataset.scale = scaleEl.value;
-    place(selected, x, y);
-  });
-
   let tool = 'select';
   let selected: SVGGElement | null = null;
   let uid = 0;
+
+  const f = (id: string) => $<HTMLInputElement>(id);
+  const propEls = { scale: f('p-scale'), rotate: f('p-rotate'), opacity: f('p-opacity'), pulse: f('p-pulse'), pulseSize: f('p-pulse-size'), fill: f('p-fill'), fillOpacity: f('p-fill-opacity') };
+  const propsPanel = $('t-props');
+  const num = (g: SVGGElement, k: string, d: number) => (g.dataset[k] !== undefined ? parseFloat(g.dataset[k]!) : d);
+  const fillShape = (g: SVGGElement) => g.querySelector<SVGElement>(':scope > .body > .pulse > :is(circle, rect)') ?? null;
+  const isTool = (g: SVGGElement) => g.parentNode === shapes;
+
+  // item > .body (rotate/scale around its center) > .pulse (css animation) > content
+  const ensureBody = (g: SVGGElement) => {
+    let body = g.querySelector<SVGGElement>(':scope > .body');
+    if (body) return body;
+    body = el('g', { class: 'body' });
+    const pulse = el('g', { class: 'pulse' });
+    pulse.append(...g.childNodes);
+    body.append(pulse);
+    g.append(body);
+    const b = pulse.getBBox();
+    g.dataset.cx = String(b.x + b.width / 2);
+    g.dataset.cy = String(b.y + b.height / 2);
+    return body;
+  };
+  const applyProps = (g: SVGGElement) => {
+    const body = ensureBody(g);
+    const cx = num(g, 'cx', 0);
+    const cy = num(g, 'cy', 0);
+    body.setAttribute('transform', `translate(${cx} ${cy}) rotate(${num(g, 'rotate', 0)}) scale(${num(g, 'scale', 1)}) translate(${-cx} ${-cy})`);
+    body.setAttribute('opacity', String(num(g, 'opacity', 1)));
+    const pulse = body.firstElementChild as SVGGElement;
+    pulse.classList.toggle('pulsing', g.dataset.pulse === '1');
+    pulse.style.setProperty('--pulse-scale', String(num(g, 'pulseSize', 1.2)));
+  };
+  const syncPanel = () => {
+    propsPanel.hidden = !selected;
+    root.classList.toggle('has-props', !!selected);
+    if (!selected) return;
+    propEls.scale.value = String(num(selected, 'scale', 1));
+    propEls.rotate.value = String(num(selected, 'rotate', 0));
+    propEls.opacity.value = String(num(selected, 'opacity', 1));
+    propEls.pulse.checked = selected.dataset.pulse === '1';
+    propEls.pulseSize.value = String(num(selected, 'pulseSize', 1.2));
+    const shape = isTool(selected) ? fillShape(selected) : null;
+    $('p-fill-row').hidden = !shape;
+    if (shape) {
+      propEls.fill.value = shape.getAttribute('fill')!;
+      propEls.fillOpacity.value = shape.getAttribute('fill-opacity') ?? '1';
+    }
+  };
+  const bind = (k: 'scale' | 'rotate' | 'opacity' | 'pulseSize') =>
+    propEls[k].addEventListener('input', () => {
+      if (!selected) return;
+      selected.dataset[k] = propEls[k].value;
+      applyProps(selected);
+    });
+  (['scale', 'rotate', 'opacity', 'pulseSize'] as const).forEach(bind);
+  propEls.pulse.addEventListener('change', () => {
+    if (!selected) return;
+    selected.dataset.pulse = propEls.pulse.checked ? '1' : '0';
+    applyProps(selected);
+  });
+  propEls.fill.addEventListener('input', () => selected && fillShape(selected)?.setAttribute('fill', propEls.fill.value));
+  propEls.fillOpacity.addEventListener('input', () => selected && fillShape(selected)?.setAttribute('fill-opacity', propEls.fillOpacity.value));
 
   const select = (g: SVGGElement | null) => {
     selected?.classList.remove('selected');
     selected = g;
     selected?.classList.add('selected');
-    scaleEl.disabled = !selected;
-    scaleEl.value = selected?.dataset.scale ?? '1';
+    syncPanel();
   };
   const pos = (g: SVGGElement) => {
     const t = g.transform.baseVal.consolidate();
     return { x: t ? t.matrix.e : 0, y: t ? t.matrix.f : 0 };
   };
   const place = (g: SVGGElement, x: number, y: number) => {
-    const k = g.dataset.scale && g.dataset.scale !== '1' ? ` scale(${g.dataset.scale})` : '';
-    g.setAttribute('transform', `translate(${x} ${y})${k}`);
+    g.setAttribute('transform', `translate(${x} ${y})`);
   };
   const el = <K extends keyof SVGElementTagNameMap>(tag: K, attrs: Record<string, string | number> = {}) => {
     const n = document.createElementNS(NS, tag);
@@ -343,7 +411,7 @@ const raidIcons = ['star', 'circle', 'diamond', 'triangle', 'moon', 'square', 'c
       return;
     }
     const g = newItem(0, 0, shapes);
-    const common = { stroke: colorEl.value, 'stroke-width': 4, fill: colorEl.value, 'fill-opacity': 0.15 };
+    const common = { stroke: colorEl.value, 'stroke-width': 4, fill: colorEl.value, 'fill-opacity': 1 };
     let shape: SVGElement;
     if (tool === 'pencil') {
       shape = el('path', { ...common, fill: 'none', d: `M${p.x} ${p.y}`, 'stroke-linecap': 'round', 'stroke-linejoin': 'round' });
