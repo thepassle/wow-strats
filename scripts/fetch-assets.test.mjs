@@ -13,6 +13,9 @@ globalThis.fetch = async (input) => {
   const url = new URL(input);
   const json = (body, status = 200) => new Response(JSON.stringify(body), { status });
   if (url.hostname === 'oauth.battle.net') return json({ access_token: 'mock' });
+  if (url.hostname !== 'example.test' && url.searchParams.get('namespace') !== 'static-forever-us') {
+    throw new Error('Wrong namespace: ' + url.searchParams.get('namespace'));
+  }
   if (url.pathname.endsWith('/journal-encounter')) {
     if (process.env.SCENARIO === 'override' && url.searchParams.get('name.en_US') === 'Full Boss Name') {
       return json({ results: [{ data: { id: 123, name: { en_US: 'Full Boss Name' } } }] });
@@ -20,6 +23,7 @@ globalThis.fetch = async (input) => {
     return process.env.SCENARIO === 'encounter' ? json({}, 500) : json({ results: [] });
   }
   if (url.pathname === '/data/wow/journal-encounter/123') return json({ creatures: [{ creature_display: { id: 456 } }] });
+  if (url.pathname === '/data/wow/creature/259867') return json({ creature_displays: [{ id: 456 }] });
   if (url.pathname === '/data/wow/media/creature-display/456') {
     return json({ assets: [{ key: 'zoom', value: 'https://example.test/portrait.jpg' }] });
   }
@@ -36,6 +40,7 @@ globalThis.fetch = async (input) => {
     return json({ results: [{ data: { id: name === 'Broken' ? 1 : 2, name: { en_US: name } } }] });
   }
   if (url.pathname.includes('/media/spell/')) {
+    if (process.env.SCENARIO === 'missing' && url.pathname.endsWith('/1')) return json({}, 404);
     if (process.env.SCENARIO === 'media' && url.pathname.endsWith('/1')) return json({}, 500);
     return json({ assets: [{ key: 'icon', value: 'https://example.test/' + url.pathname.split('/').pop() + '.jpg' }] });
   }
@@ -49,11 +54,12 @@ async function run(scenario) {
   try {
     await mkdir(join(dir, 'src/content/bosses/test'), { recursive: true });
     await mkdir(join(dir, 'src/data'), { recursive: true });
-    await writeFile(join(dir, 'src/content/bosses/test/boss.md'), '---\nname: Boss\nnames: [Broken, Working]\n---\n');
-    if (scenario === 'override') {
+    await writeFile(join(dir, 'src/content/bosses/test/boss.md'), '---\nname: Boss\nnames: [Broken, Alias]\nnames: [Working]\n---\n');
+    if (scenario === 'override' || scenario === 'creature') {
       await mkdir(join(dir, 'scripts'));
       await writeFile(join(dir, 'scripts/asset-overrides.json'), JSON.stringify({
         encounterNames: { 'test/boss': ['Full Boss Name'] },
+        creatures: scenario === 'creature' ? { 'test/boss': 259867 } : {},
         bossSpells: { 'test/boss': { broken: 1302623 } },
         spells: { broken: 42 },
       }));
@@ -76,6 +82,7 @@ test('retries transient API errors and fetches subsequent abilities', async () =
   assert.equal(result.status, 0, result.stderr);
   assert.deepEqual(result.assets.abilities['test/boss'], {
     broken: '/icons/spells/1.jpg',
+    alias: '/icons/spells/1.jpg',
     working: '/icons/spells/2.jpg',
   });
 });
@@ -86,6 +93,7 @@ test('preserves failed assets and writes other results after retries are exhaust
   assert.match(result.stderr, /failed after retries/);
   assert.deepEqual(result.assets.abilities['test/boss'], {
     broken: '/icons/old.jpg',
+    alias: '/icons/old.jpg',
     working: '/icons/spells/2.jpg',
   });
 });
@@ -103,6 +111,7 @@ test('preserves old entries when the encounter lookup fails', async () => {
   assert.equal(result.assets.bosses['test/boss'], '/bosses/old.jpg');
   assert.deepEqual(result.assets.abilities['test/boss'], {
     broken: '/icons/old.jpg',
+    alias: '/icons/old.jpg',
     working: '/icons/spells/2.jpg',
   });
   assert.doesNotMatch(result.stdout, /ability: test\/boss \/ Broken/);
@@ -113,6 +122,7 @@ test('preserves an icon when its media lookup fails', async () => {
   assert.equal(result.status, 1);
   assert.deepEqual(result.assets.abilities['test/boss'], {
     broken: '/icons/old.jpg',
+    alias: '/icons/old.jpg',
     working: '/icons/spells/2.jpg',
   });
 });
@@ -123,6 +133,27 @@ test('uses full encounter names and boss-specific spell IDs before global names'
   assert.equal(result.assets.bosses['test/boss'], '/bosses/test/boss.jpg');
   assert.deepEqual(result.assets.abilities['test/boss'], {
     broken: '/icons/spells/1302623.jpg',
+    alias: '/icons/spells/1302623.jpg',
     working: '/icons/spells/2.jpg',
   });
+});
+
+test('preserves previous assets when Forever media is unavailable', async () => {
+  const result = await run('missing');
+  assert.equal(result.status, 0, result.stderr);
+  assert.equal(result.assets.bosses['test/boss'], '/bosses/old.jpg');
+  assert.deepEqual(result.assets.abilities['test/boss'], {
+    broken: '/icons/old.jpg',
+    alias: '/icons/old.jpg',
+    working: '/icons/spells/2.jpg',
+  });
+
+  assert.match(result.stdout, /ability: test\/boss \/ Broken/);
+  assert.doesNotMatch(result.stdout, /ability: test\/boss \/ Alias/);
+});
+
+test('uses the Forever creature display when the journal has no encounter', async () => {
+  const result = await run('creature');
+  assert.equal(result.status, 0, result.stderr);
+  assert.equal(result.assets.bosses['test/boss'], '/bosses/test/boss.jpg');
 });

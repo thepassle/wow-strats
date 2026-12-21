@@ -7,6 +7,7 @@
 // Name matching is exact (case-insensitive). scripts/asset-overrides.json can
 // supply journal encounter names/IDs and encounter-specific spell IDs.
 // Forever spell IDs: https://github.com/Gulliby-development/gulli-toolkit/blob/fdaab4c264cb1e35de488800648dc73d63b41d04/Gulli-DungeonPrep/Tactics.lua
+// Forever NPC IDs: https://github.com/naowh-gaming/NaowhForever/blob/f9c07f224c866429e83fe43ba5ab556eb8f59478/NaowhForever_RaidTools/Data/Raids.lua
 
 import { readdir, readFile, writeFile, mkdir, access } from "node:fs/promises";
 import { join } from "node:path";
@@ -25,7 +26,7 @@ if (!id || !secret) {
 }
 
 const api = `https://${region}.api.blizzard.com`;
-const namespace = `static-${region}`;
+const namespace = `static-forever-${region}`;
 const bossesDir = "src/content/bosses";
 const outFile = "src/data/wow-assets.json";
 const overrides = {
@@ -143,7 +144,7 @@ function parseBoss(md) {
     .match(/^name:\s*(.+)$/m)?.[1]
     .trim()
     .replace(/^["']|["']$/g, "");
-  const names = [...front.matchAll(/names:\s*\[(.*?)\]/g)].flatMap((m) =>
+  const names = [...front.matchAll(/names:\s*\[(.*?)\]/g)].map((m) =>
     m[1]
       .split(",")
       .map((n) => n.trim().replace(/^["']|["']$/g, ""))
@@ -194,10 +195,15 @@ for (const dungeon of await readdir(bossesDir)) {
 
     const journalSpells = collectSpells(encounter?.sections);
 
-    const displayId = encounter?.creatures?.[0]?.creature_display?.id;
     let imageFailed = encounterFailed;
     try {
+      let displayId = encounter?.creatures?.[0]?.creature_display?.id;
+      if (!displayId && overrides.creatures?.[key]) {
+        const creature = await get(`/data/wow/creature/${overrides.creatures[key]}`);
+        displayId = creature?.creature_displays?.[0]?.id;
+      }
       if (displayId) {
+        imageFailed = false;
         const media = await get(
           `/data/wow/media/creature-display/${displayId}`,
         );
@@ -215,33 +221,33 @@ for (const dungeon of await readdir(bossesDir)) {
       recordFailure(`boss image: ${key}`, error);
       imageFailed = true;
     }
-    if (imageFailed && previous.bosses?.[key])
-      assets.bosses[key] = previous.bosses[key];
     if (!assets.bosses[key] && !imageFailed) missing.push(`boss image: ${key}`);
+    if (!assets.bosses[key] && previous.bosses?.[key])
+      assets.bosses[key] = previous.bosses[key];
 
     assets.abilities[key] = {};
-    for (const ability of boss.abilities) {
-      const n = norm(ability);
+    for (const names of boss.abilities) {
+      const [ability] = names;
       let icon = null;
       let abilityFailed = false;
       try {
         const spellId =
-          overrides.bossSpells?.[key]?.[n] ??
-          overrides.spells[n] ??
-          journalSpells.get(n) ??
+          names.map((name) => overrides.bossSpells?.[key]?.[norm(name)]).find(Boolean) ??
+          names.map((name) => overrides.spells[norm(name)]).find(Boolean) ??
+          names.map((name) => journalSpells.get(norm(name))).find(Boolean) ??
           (await searchExact("spell", ability));
         icon = spellId ? await spellIcon(spellId) : null;
       } catch (error) {
         recordFailure(`ability: ${key} / ${ability}`, error);
         abilityFailed = true;
       }
-      if (!icon && (abilityFailed || encounterFailed))
-        icon = previous.abilities?.[key]?.[n];
-      if (icon) {
-        assets.abilities[key][n] = icon;
-        console.log(`  ${ability} -> ${icon}`);
-      } else if (!abilityFailed && !encounterFailed) {
+      if (!icon && !abilityFailed && !encounterFailed)
         missing.push(`ability: ${key} / ${ability}`);
+      if (!icon)
+        icon = names.map((name) => previous.abilities?.[key]?.[norm(name)]).find(Boolean);
+      if (icon) {
+        for (const name of names) assets.abilities[key][norm(name)] = icon;
+        console.log(`  ${ability} -> ${icon}`);
       }
     }
   }
@@ -252,7 +258,7 @@ await writeFile(outFile, JSON.stringify(assets, null, 2) + "\n");
 console.log(`\nWrote ${outFile}`);
 if (missing.length) {
   console.log(
-    `\nNot found (add ids to scripts/asset-overrides.json):\n  ${missing.join("\n  ")}`,
+    `\nNot found in ${namespace} (the Forever API may not provide these assets):\n  ${missing.join("\n  ")}`,
   );
 }
 if (failures.length) {

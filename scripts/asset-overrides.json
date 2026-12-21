@@ -1,4 +1,25 @@
 {
+  "creatures": {
+    "barrow-deeps/amethrax": 259907,
+    "barrow-deeps/chillhowl": 259867,
+    "barrow-deeps/dellynar-songwood": 259911,
+    "barrow-deeps/khalith-arrax": 259902,
+    "barrow-deeps/ravus-darlissa": 259905,
+    "barrow-deeps/sonya-darkhallow": 259912,
+    "barrow-deeps/tangleclaw": 259904,
+    "barrow-deeps/well-of-sorrows": 259866,
+    "mt-hyjal/ancient-of-decay": 250076,
+    "mt-hyjal/anara": 249787,
+    "mt-hyjal/bandalar": 249790,
+    "mt-hyjal/council-of-thorns": 250082,
+    "mt-hyjal/elder-minderel": 253861,
+    "mt-hyjal/gharalis": 250075,
+    "mt-hyjal/kathris": 250077,
+    "mt-hyjal/old-gloomlurker": 250070,
+    "mt-hyjal/sylvestris": 257638,
+    "mt-hyjal/time-lost-battalion": 250081,
+    "mt-hyjal/tracker-stillwind": 250074
+  },
   "encounterNames": {
     "barrow-deeps/tangleclaw": ["Elder Tangleclaw"],
     "barrow-deeps/khalith-arrax": ["Khalith the Dreadspinner"],
