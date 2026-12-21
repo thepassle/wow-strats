@@ -102,7 +102,7 @@ const raidIcons = ['star', 'circle', 'diamond', 'triangle', 'moon', 'square', 'c
         <label>Rotatie <input type="range" id="p-rotate" min="-180" max="180" step="1" value="0" /></label>
         <label>Dekking <input type="range" id="p-opacity" min="0.05" max="1" step="0.05" value="1" /></label>
       </section>
-      <section>
+      <section id="p-pulse-row">
         <label>Pulse <input type="checkbox" id="p-pulse" /></label>
         <label>Pulse grootte <input type="range" id="p-pulse-size" min="1.05" max="5" step="0.05" value="2.5" /></label>
         <label>Pulse kleur <input type="color" id="p-pulse-color" value="#c4a7ff" /></label>
@@ -110,6 +110,9 @@ const raidIcons = ['star', 'circle', 'diamond', 'triangle', 'moon', 'square', 'c
       <section id="p-fill-row" hidden>
         <label>Achtergrondkleur <input type="color" id="p-fill" value="#ffffff" /></label>
         <label>Achtergrond dekking <input type="range" id="p-fill-opacity" min="0" max="1" step="0.05" value="1" /></label>
+      </section>
+      <section id="p-mob-label-row" hidden>
+        <label>Naam <input type="text" id="p-mob-label" /></label>
       </section>
       <section id="p-stroke-row" hidden>
         <label>Randkleur <input type="color" id="p-stroke" value="#ffffff" /></label>
@@ -164,11 +167,14 @@ const raidIcons = ['star', 'circle', 'diamond', 'triangle', 'moon', 'square', 'c
   let uid = 0;
 
   const f = (id: string) => $<HTMLInputElement>(id);
-  const propEls = { scale: f('p-scale'), rotate: f('p-rotate'), opacity: f('p-opacity'), pulse: f('p-pulse'), pulseSize: f('p-pulse-size'), pulseColor: f('p-pulse-color'), fill: f('p-fill'), fillOpacity: f('p-fill-opacity'), stroke: f('p-stroke'), image: f('p-image'), text: f('p-text'), textSize: f('p-text-size'), textFont: $<HTMLSelectElement>('p-text-font'), textBold: f('p-text-bold'), textColor: f('p-text-color') };
+  const propEls = { scale: f('p-scale'), rotate: f('p-rotate'), opacity: f('p-opacity'), pulse: f('p-pulse'), pulseSize: f('p-pulse-size'), pulseColor: f('p-pulse-color'), fill: f('p-fill'), fillOpacity: f('p-fill-opacity'), stroke: f('p-stroke'), image: f('p-image'), mobLabel: f('p-mob-label'), text: f('p-text'), textSize: f('p-text-size'), textFont: $<HTMLSelectElement>('p-text-font'), textBold: f('p-text-bold'), textColor: f('p-text-color') };
   const propsPanel = $('t-props');
   const num = (g: SVGGElement, k: string, d: number) => (g.dataset[k] !== undefined ? parseFloat(g.dataset[k]!) : d);
   const toolShape = (g: SVGGElement) => g.querySelector<SVGElement>(':scope > .body > .content > :is(circle, rect, path)') ?? null;
   const isTool = (g: SVGGElement) => g.parentNode === shapes;
+  const mobCircle = (g: SVGGElement) => (g.dataset.mob === '1' ? g.querySelector<SVGCircleElement>(':scope > .body > .content > circle') : null);
+  const mobLabel = (g: SVGGElement) => (g.dataset.mob === '1' ? g.querySelector<SVGTextElement>(':scope > .body > .content > text') : null);
+  const fillTarget = (g: SVGGElement) => (isTool(g) ? toolShape(g) : mobCircle(g));
 
   // item > .body (rotate/scale around its center) > pulse background and content
   const ensureBody = (g: SVGGElement) => {
@@ -207,8 +213,13 @@ const raidIcons = ['star', 'circle', 'diamond', 'triangle', 'moon', 'square', 'c
     propEls.pulseSize.value = String(num(selected, 'pulseSize', 2.5));
     propEls.pulseColor.value = selected.dataset.pulseColor ?? '#c4a7ff';
     const shape = isTool(selected) ? toolShape(selected) : null;
-    const fillable = shape && (shape.tagName === 'circle' || shape.tagName === 'rect');
+    const mob = mobCircle(selected);
+    const fillable = mob || (shape && (shape.tagName === 'circle' || shape.tagName === 'rect'));
+    $('p-pulse-row').hidden = selected.dataset.text === '1';
     $('p-fill-row').hidden = !fillable;
+    const label = mobLabel(selected);
+    $('p-mob-label-row').hidden = !label;
+    if (label) propEls.mobLabel.value = label.textContent ?? '';
     $('p-stroke-row').hidden = !shape;
     $('p-image-row').hidden = selected.dataset.mob !== '1';
     const text = selected.querySelector<SVGTextElement>(':scope > .body > .content > .text-object');
@@ -222,9 +233,10 @@ const raidIcons = ['star', 'circle', 'diamond', 'triangle', 'moon', 'square', 'c
     }
     propEls.image.value = '';
     if (shape) propEls.stroke.value = shape.getAttribute('stroke') ?? '#ffffff';
-    if (shape && fillable) {
-      propEls.fill.value = shape.getAttribute('fill')!;
-      propEls.fillOpacity.value = shape.getAttribute('fill-opacity') ?? '1';
+    const target = mob ?? shape;
+    if (target && fillable) {
+      propEls.fill.value = target.getAttribute('fill')!;
+      propEls.fillOpacity.value = target.getAttribute('fill-opacity') ?? '1';
     }
   };
   const bind = (k: 'scale' | 'rotate' | 'opacity' | 'pulseSize') =>
@@ -244,8 +256,16 @@ const raidIcons = ['star', 'circle', 'diamond', 'triangle', 'moon', 'square', 'c
     selected.dataset.pulseColor = propEls.pulseColor.value;
     applyProps(selected);
   });
-  propEls.fill.addEventListener('input', () => selected && toolShape(selected)?.setAttribute('fill', propEls.fill.value));
-  propEls.fillOpacity.addEventListener('input', () => selected && toolShape(selected)?.setAttribute('fill-opacity', propEls.fillOpacity.value));
+  propEls.fill.addEventListener('input', () => selected && fillTarget(selected)?.setAttribute('fill', propEls.fill.value));
+  propEls.fillOpacity.addEventListener('input', () => selected && fillTarget(selected)?.setAttribute('fill-opacity', propEls.fillOpacity.value));
+  propEls.mobLabel.addEventListener('input', () => {
+    if (!selected) return;
+    const label = mobLabel(selected);
+    if (!label) return;
+    label.textContent = propEls.mobLabel.value;
+    const title = selected.querySelector(':scope > .body > .content > title');
+    if (title) title.textContent = propEls.mobLabel.value;
+  });
   propEls.stroke.addEventListener('input', () => selected && toolShape(selected)?.setAttribute('stroke', propEls.stroke.value));
 
   const select = (g: SVGGElement | null) => {
