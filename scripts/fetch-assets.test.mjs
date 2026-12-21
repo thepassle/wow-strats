@@ -1,0 +1,103 @@
+import { test } from 'node:test';
+import assert from 'node:assert/strict';
+import { mkdtemp, mkdir, readFile, rm, writeFile } from 'node:fs/promises';
+import { tmpdir } from 'node:os';
+import { join } from 'node:path';
+import { spawnSync } from 'node:child_process';
+import { fileURLToPath } from 'node:url';
+
+const script = fileURLToPath(new URL('./fetch-assets.mjs', import.meta.url));
+const mock = `
+let attempts = 0;
+globalThis.fetch = async (input) => {
+  const url = new URL(input);
+  const json = (body, status = 200) => new Response(JSON.stringify(body), { status });
+  if (url.hostname === 'oauth.battle.net') return json({ access_token: 'mock' });
+  if (url.pathname.endsWith('/journal-encounter')) {
+    return process.env.SCENARIO === 'encounter' ? json({}, 500) : json({ results: [] });
+  }
+  if (url.pathname.endsWith('/spell')) {
+    const name = url.searchParams.get('name.en_US');
+    if (name === 'Broken') {
+      attempts++;
+      if (process.env.SCENARIO === 'unauthorized') return json({}, 401);
+      if (process.env.SCENARIO === 'persistent') return json({}, 500);
+      if (process.env.SCENARIO === 'retry' && attempts === 1) throw new TypeError('network failure');
+      if (process.env.SCENARIO === 'retry' && attempts === 2) return json({}, 429);
+      if (process.env.SCENARIO === 'encounter') return json({ results: [] });
+    }
+    return json({ results: [{ data: { id: name === 'Broken' ? 1 : 2, name: { en_US: name } } }] });
+  }
+  if (url.pathname.includes('/media/spell/')) {
+    if (process.env.SCENARIO === 'media' && url.pathname.endsWith('/1')) return json({}, 500);
+    return json({ assets: [{ key: 'icon', value: 'https://example.test/' + url.pathname.split('/').pop() + '.jpg' }] });
+  }
+  if (url.hostname === 'example.test') return new Response('image');
+  throw new Error('Unexpected request: ' + url);
+};
+`;
+
+async function run(scenario) {
+  const dir = await mkdtemp(join(tmpdir(), 'wow-assets-test-'));
+  try {
+    await mkdir(join(dir, 'src/content/bosses/test'), { recursive: true });
+    await mkdir(join(dir, 'src/data'), { recursive: true });
+    await writeFile(join(dir, 'src/content/bosses/test/boss.md'), '---\nname: Boss\nnames: [Broken, Working]\n---\n');
+    const old = { bosses: { 'test/boss': '/bosses/old.jpg' }, abilities: { 'test/boss': { broken: '/icons/old.jpg' } } };
+    await writeFile(join(dir, 'src/data/wow-assets.json'), JSON.stringify(old));
+    const result = spawnSync(process.execPath, ['--import', `data:text/javascript,${encodeURIComponent(mock)}`, script], {
+      cwd: dir,
+      env: { ...process.env, BLIZZARD_CLIENT_ID: 'mock', BLIZZARD_CLIENT_SECRET: 'mock', SCENARIO: scenario },
+      encoding: 'utf8',
+    });
+    return { ...result, assets: JSON.parse(await readFile(join(dir, 'src/data/wow-assets.json'), 'utf8')), old };
+  } finally {
+    await rm(dir, { recursive: true, force: true });
+  }
+}
+
+test('retries transient API errors and fetches subsequent abilities', async () => {
+  const result = await run('retry');
+  assert.equal(result.status, 0, result.stderr);
+  assert.deepEqual(result.assets.abilities['test/boss'], {
+    broken: '/icons/spells/1.jpg',
+    working: '/icons/spells/2.jpg',
+  });
+});
+
+test('preserves failed assets and writes other results after retries are exhausted', async () => {
+  const result = await run('persistent');
+  assert.equal(result.status, 1);
+  assert.match(result.stderr, /failed after retries/);
+  assert.deepEqual(result.assets.abilities['test/boss'], {
+    broken: '/icons/old.jpg',
+    working: '/icons/spells/2.jpg',
+  });
+});
+
+test('fails immediately on permanent API errors without overwriting the manifest', async () => {
+  const result = await run('unauthorized');
+  assert.equal(result.status, 1);
+  assert.match(result.stderr, /401/);
+  assert.deepEqual(result.assets, result.old);
+});
+
+test('preserves old entries when the encounter lookup fails', async () => {
+  const result = await run('encounter');
+  assert.equal(result.status, 1);
+  assert.equal(result.assets.bosses['test/boss'], '/bosses/old.jpg');
+  assert.deepEqual(result.assets.abilities['test/boss'], {
+    broken: '/icons/old.jpg',
+    working: '/icons/spells/2.jpg',
+  });
+  assert.doesNotMatch(result.stdout, /ability: test\/boss \/ Broken/);
+});
+
+test('preserves an icon when its media lookup fails', async () => {
+  const result = await run('media');
+  assert.equal(result.status, 1);
+  assert.deepEqual(result.assets.abilities['test/boss'], {
+    broken: '/icons/old.jpg',
+    working: '/icons/spells/2.jpg',
+  });
+});
