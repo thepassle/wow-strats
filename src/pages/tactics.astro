@@ -25,10 +25,10 @@ const raidIcons = ['star', 'circle', 'diamond', 'triangle', 'moon', 'square', 'c
           </select>
         </label>
         <div class="t-counts">
-          <label>🛡 Tanks <input type="number" min="0" id="t-tank" /></label>
-          <label>✚ Healers <input type="number" min="0" id="t-healer" /></label>
-          <label>⚔ Melee <input type="number" min="0" id="t-melee" /></label>
-          <label>🏹 Ranged <input type="number" min="0" id="t-ranged" /></label>
+          <label><span><img src="/role-icons/tank.svg" alt="" width="16" height="16" /> Tanks</span> <input type="number" min="0" id="t-tank" /></label>
+          <label><span><img src="/role-icons/healer.svg" alt="" width="16" height="16" /> Healers</span> <input type="number" min="0" id="t-healer" /></label>
+          <label><span><img src="/role-icons/melee.svg" alt="" width="16" height="16" /> Melee</span> <input type="number" min="0" id="t-melee" /></label>
+          <label><span><img src="/role-icons/ranged.svg" alt="" width="16" height="16" /> Ranged</span> <input type="number" min="0" id="t-ranged" /></label>
         </div>
         <div id="t-total" class="t-hint"></div>
         <button type="button" id="t-place">Plaats raid</button>
@@ -107,11 +107,11 @@ const raidIcons = ['star', 'circle', 'diamond', 'triangle', 'moon', 'square', 'c
   const shapes = document.getElementById('t-shapes')!;
   const $ = <T extends HTMLElement>(id: string) => document.getElementById(id) as T;
 
-  const ROLES: Record<string, { color: string; glyph: string }> = {
-    tank: { color: '#4a8dff', glyph: '🛡' },
-    healer: { color: '#3ecf6e', glyph: '✚' },
-    melee: { color: '#ef5350', glyph: '⚔' },
-    ranged: { color: '#a66bff', glyph: '🏹' },
+  const ROLES: Record<string, { color: string }> = {
+    tank: { color: '#4a8dff' },
+    healer: { color: '#3ecf6e' },
+    melee: { color: '#ef5350' },
+    ranged: { color: '#a66bff' },
   };
   const DEFAULTS: Record<string, number[]> = {
     5: [1, 1, 1, 2],
@@ -168,11 +168,11 @@ const raidIcons = ['star', 'circle', 'diamond', 'triangle', 'moon', 'square', 'c
 
   const spawnPoint = () => ({ x: view.x + view.w / 2 + (Math.random() - 0.5) * 120, y: view.y + view.h / 2 + (Math.random() - 0.5) * 120 });
 
-  function addToken(label: string, color: string, r: number, glyph?: string, image?: string) {
+  function addToken(label: string, color: string, r: number, icon?: string, image?: string) {
     const { x, y } = spawnPoint();
-    return addTokenAt(x, y, label, color, r, glyph, image);
+    return addTokenAt(x, y, label, color, r, icon, image);
   }
-  function addTokenAt(x: number, y: number, label: string, color: string, r: number, glyph?: string, image?: string) {
+  function addTokenAt(x: number, y: number, label: string, color: string, r: number, icon?: string, image?: string) {
     const g = newItem(x, y);
     g.append(el('circle', { r, fill: color, stroke: '#fff', 'stroke-width': 2, 'fill-opacity': image ? 0.2 : 1 }));
     if (image) {
@@ -181,12 +181,11 @@ const raidIcons = ['star', 'circle', 'diamond', 'triangle', 'moon', 'square', 'c
       cp.append(el('circle', { r: r - 1 }));
       g.append(cp, el('image', { href: image, x: -r, y: -r, width: r * 2, height: r * 2, 'clip-path': `url(#${clip})`, preserveAspectRatio: 'xMidYMid slice' }));
     }
-    if (glyph) {
-      const t = el('text', { 'text-anchor': 'middle', 'dominant-baseline': 'central', 'font-size': r * 1.1, 'pointer-events': 'none' });
-      t.textContent = glyph;
-      g.append(t);
+    if (icon) {
+      const size = r * 1.1;
+      g.append(el('image', { href: icon, x: -size / 2, y: -size / 2, width: size, height: size, 'pointer-events': 'none' }));
     }
-    if (!glyph && !image) {
+    if (!icon && !image) {
       const t = el('text', { 'text-anchor': 'middle', 'dominant-baseline': 'central', 'font-size': Math.max(10, r * 0.38), fill: '#12141a', 'font-weight': 700, 'pointer-events': 'none' });
       t.textContent = label;
       g.append(t);
@@ -225,7 +224,7 @@ const raidIcons = ['star', 'circle', 'diamond', 'triangle', 'moon', 'square', 'c
       for (let i = 0; i < count; i++, n++) {
         const col = n % 10;
         const row = Math.floor(n / 10);
-        addTokenAt(cx - 225 + col * 50, cy + 140 + row * 50, role, ROLES[role].color, 20, ROLES[role].glyph).dataset.raid = '1';
+        addTokenAt(cx - 225 + col * 50, cy + 140 + row * 50, role, ROLES[role].color, 20, `/role-icons/${role}.svg`).dataset.raid = '1';
       }
     }
   });

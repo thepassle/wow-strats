@@ -160,6 +160,7 @@ h2 { margin-top: 2.25rem; font-size: 1.25rem; }
 .t-panel h2 { margin: 0 0 0.4rem; font-size: 0.8rem; text-transform: uppercase; letter-spacing: 0.05em; color: var(--muted); }
 .t-panel section { background: var(--panel); border: 1px solid var(--border); border-radius: 10px; padding: 0.75rem; display: grid; gap: 0.5rem; }
 .t-panel label { display: flex; align-items: center; justify-content: space-between; gap: 0.5rem; }
+.t-counts label span { display: inline-flex; align-items: center; gap: 0.3rem; }
 .t-panel input[type=number] { width: 4rem; }
 .t-panel button, .t-panel select, .t-panel input { font: inherit; color: var(--text); background: var(--bg); border: 1px solid var(--border); border-radius: 6px; padding: 0.3rem 0.6rem; }
 .t-panel button { cursor: pointer; }
