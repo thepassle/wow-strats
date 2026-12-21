@@ -138,6 +138,15 @@ async function spellIcon(spellId) {
   return result;
 }
 
+async function spellIconFile(filename) {
+  if (!/^[a-z0-9_]+\.jpg$/i.test(filename)) {
+    throw new Error(`Invalid spell icon filename: ${filename}`);
+  }
+  const url = `https://wow.zamimg.com/images/wow/icons/large/${filename}`;
+  await download(url, join("public/icons/spells", filename));
+  return `/icons/spells/${filename}`;
+}
+
 function parseBoss(md) {
   const front = md.split(/^---$/m)[1] ?? "";
   const name = front
@@ -229,17 +238,29 @@ for (const dungeon of await readdir(bossesDir)) {
     for (const names of boss.abilities) {
       const [ability] = names;
       let icon = null;
+      const iconFile = names
+        .map((name) => overrides.iconFiles?.[key]?.[norm(name)])
+        .find(Boolean);
       let abilityFailed = false;
-      try {
-        const spellId =
-          names.map((name) => overrides.bossSpells?.[key]?.[norm(name)]).find(Boolean) ??
-          names.map((name) => overrides.spells[norm(name)]).find(Boolean) ??
-          names.map((name) => journalSpells.get(norm(name))).find(Boolean) ??
-          (await searchExact("spell", ability));
-        icon = spellId ? await spellIcon(spellId) : null;
-      } catch (error) {
-        recordFailure(`ability: ${key} / ${ability}`, error);
-        abilityFailed = true;
+      if (iconFile) {
+        try {
+          icon = await spellIconFile(iconFile);
+        } catch (error) {
+          console.warn(`  Icon CDN failed for ${key} / ${ability}: ${error.message}`);
+        }
+      }
+      if (!icon) {
+        try {
+          const spellId =
+            names.map((name) => overrides.bossSpells?.[key]?.[norm(name)]).find(Boolean) ??
+            names.map((name) => overrides.spells[norm(name)]).find(Boolean) ??
+            names.map((name) => journalSpells.get(norm(name))).find(Boolean) ??
+            (await searchExact("spell", ability));
+          icon = spellId ? await spellIcon(spellId) : null;
+        } catch (error) {
+          recordFailure(`ability: ${key} / ${ability}`, error);
+          abilityFailed = true;
+        }
       }
       if (!icon && !abilityFailed && !encounterFailed)
         missing.push(`ability: ${key} / ${ability}`);
