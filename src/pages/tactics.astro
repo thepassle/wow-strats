@@ -73,13 +73,8 @@ const raidIcons = ['star', 'circle', 'diamond', 'triangle', 'moon', 'square', 'c
       </section>
 
       <section>
-        <h2>Delen</h2>
-        <div class="t-tools">
-          <button type="button" id="t-share">🔗 Kopieer link</button>
-          <button type="button" id="t-png">⬇ PNG</button>
-          <button type="button" id="t-svg-dl">⬇ SVG</button>
-        </div>
-        <div id="t-share-msg" class="t-hint" role="status"></div>
+        <h2>Exporteren</h2>
+        <button type="button" id="t-svg-dl">⬇ SVG</button>
       </section>
     </aside>
 
@@ -103,6 +98,15 @@ const raidIcons = ['star', 'circle', 'diamond', 'triangle', 'moon', 'square', 'c
         <g id="t-shapes"></g>
         <g id="t-layer"></g>
       </svg>
+      <div class="t-canvas-actions" aria-label="Canvas acties">
+        <div id="t-share-msg" class="t-hint t-canvas-status" role="status" aria-live="polite"></div>
+        <button type="button" id="t-share" aria-label="Kopieer deelbare link" title="Kopieer deelbare link">
+          <svg aria-hidden="true" viewBox="0 0 24 24"><path d="M10 13a5 5 0 0 0 7.07 0l3-3A5 5 0 0 0 13 2.93l-1.72 1.71M14 11a5 5 0 0 0-7.07 0l-3 3A5 5 0 0 0 11 21.07l1.71-1.71" /></svg>
+        </button>
+        <button type="button" id="t-png" aria-label="Download afbeelding als PNG" title="Download afbeelding als PNG">
+          <svg aria-hidden="true" viewBox="0 0 24 24"><path d="M12 3v12m0 0 4-4m-4 4-4-4M5 17v4h14v-4" /></svg>
+        </button>
+      </div>
     </div>
 
     <aside class="t-panel t-props" id="t-props" hidden>
