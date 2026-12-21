@@ -271,6 +271,7 @@ const raidIcons = ['star', 'circle', 'diamond', 'triangle', 'moon', 'square', 'c
   };
   const syncPanel = () => {
     propsPanel.hidden = !selected;
+    root.classList.toggle('t-props-open', !!selected);
     if (!selected) return;
     propEls.scale.value = String(num(selected, 'scale', 1));
     propEls.rotate.value = String(num(selected, 'rotate', 0));
