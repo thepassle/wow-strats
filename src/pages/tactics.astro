@@ -93,6 +93,14 @@ const raidIcons = ['star', 'circle', 'diamond', 'triangle', 'moon', 'square', 'c
         <g id="t-shapes"></g>
         <g id="t-layer"></g>
       </svg>
+      <div class="t-canvas-actions">
+        <button type="button" id="t-copy-link" aria-label="Kopieer link naar tactics" title="Kopieer link">
+          <svg viewBox="0 0 24 24" aria-hidden="true"><path d="M10 13a5 5 0 0 0 7.07 0l3-3A5 5 0 0 0 13 2.93l-1.72 1.71m2.72 6.36a5 5 0 0 0-7.07 0l-3 3A5 5 0 0 0 11 21.07l1.71-1.71" /></svg>
+        </button>
+        <button type="button" id="t-download" aria-label="Download canvas als afbeelding" title="Download afbeelding">
+          <svg viewBox="0 0 24 24" aria-hidden="true"><path d="M21 15v4a2 2 0 0 1-2 2H5a2 2 0 0 1-2-2v-4m4-5 5 5 5-5m-5 5V3" /></svg>
+        </button>
+      </div>
     </div>
 
     <aside class="t-panel t-props" id="t-props" hidden>
@@ -141,6 +149,64 @@ const raidIcons = ['star', 'circle', 'diamond', 'triangle', 'moon', 'square', 'c
   const layer = document.getElementById('t-layer')!;
   const shapes = document.getElementById('t-shapes')!;
   const $ = <T extends HTMLElement>(id: string) => document.getElementById(id) as T;
+
+  $('t-copy-link').addEventListener('click', async () => {
+    const button = $('t-copy-link');
+    try {
+      await navigator.clipboard.writeText(window.location.href);
+      button.setAttribute('aria-label', 'Link gekopieerd');
+      button.title = 'Link gekopieerd';
+      window.setTimeout(() => {
+        button.setAttribute('aria-label', 'Kopieer link naar tactics');
+        button.title = 'Kopieer link';
+      }, 2000);
+    } catch {
+      button.setAttribute('aria-label', 'Link kopiëren niet beschikbaar');
+      button.title = 'Link kopiëren niet beschikbaar';
+    }
+  });
+  $('t-download').addEventListener('click', async () => {
+    const button = $('t-download');
+    try {
+      const image = svg.cloneNode(true) as SVGSVGElement;
+      const { x, y, width, height } = svg.viewBox.baseVal;
+      image.setAttribute('xmlns', NS);
+      image.setAttribute('width', '1600');
+      image.setAttribute('height', '1120');
+      image.removeAttribute('tabindex');
+      image.removeAttribute('aria-label');
+      const background = document.createElementNS(NS, 'rect');
+      background.setAttribute('x', String(x));
+      background.setAttribute('y', String(y));
+      background.setAttribute('width', String(width));
+      background.setAttribute('height', String(height));
+      background.setAttribute('fill', '#0d0f14');
+      image.insertBefore(background, image.firstChild);
+      await Promise.all([...image.querySelectorAll('image')].map(async (element) => {
+        const href = element.getAttribute('href');
+        if (!href || href.startsWith('data:')) return;
+        const response = await fetch(new URL(href, window.location.href));
+        if (!response.ok) throw new Error('Unable to load canvas image');
+        const blob = await response.blob();
+        const reader = new FileReader();
+        const data = await new Promise<string>((resolve, reject) => {
+          reader.onload = () => typeof reader.result === 'string' ? resolve(reader.result) : reject(reader.error);
+          reader.onerror = () => reject(reader.error);
+          reader.readAsDataURL(blob);
+        });
+        element.setAttribute('href', data);
+      }));
+      const url = URL.createObjectURL(new Blob([new XMLSerializer().serializeToString(image)], { type: 'image/svg+xml' }));
+      const link = document.createElement('a');
+      link.href = url;
+      link.download = 'tactics.svg';
+      link.click();
+      window.setTimeout(() => URL.revokeObjectURL(url), 1000);
+    } catch {
+      button.setAttribute('aria-label', 'Afbeelding downloaden is mislukt');
+      button.title = 'Afbeelding downloaden is mislukt';
+    }
+  });
 
   const ROLES: Record<string, { color: string }> = {
     tank: { color: '#4a8dff' },

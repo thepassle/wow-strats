@@ -173,8 +173,12 @@ h2 { margin-top: 2.25rem; font-size: 1.25rem; }
 .t-grid, .t-tools { display: flex; flex-wrap: wrap; gap: 0.4rem; }
 .t-grid button { border-width: 2px; }
 .t-grid .icon-btn { padding: 2px; line-height: 0; }
-.t-stage { min-width: 0; }
+.t-stage { min-width: 0; position: relative; }
 #t-svg { width: 100%; height: calc(100vh - 6rem); min-height: 420px; background: #0d0f14; border: 1px solid var(--border); border-radius: 10px; touch-action: none; user-select: none; outline: none; }
+.t-canvas-actions { position: absolute; right: 1rem; bottom: 1rem; z-index: 2; display: flex; gap: 0.5rem; }
+.t-canvas-actions button { display: grid; width: 2.75rem; height: 2.75rem; place-items: center; padding: 0.55rem; color: var(--text); background: var(--panel); border: 1px solid var(--border); border-radius: 8px; cursor: pointer; }
+.t-canvas-actions button:hover, .t-canvas-actions button:focus-visible { border-color: var(--accent); color: var(--accent); }
+.t-canvas-actions svg { width: 100%; height: 100%; fill: none; stroke: currentColor; stroke-width: 2; stroke-linecap: round; stroke-linejoin: round; }
 #t-svg[data-tool=select] { cursor: grab; }
 #t-svg:not([data-tool=select]) { cursor: crosshair; }
 #t-svg[data-tool=select] .item { cursor: move; }
