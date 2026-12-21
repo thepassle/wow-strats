@@ -184,6 +184,7 @@ h2 { margin-top: 2.25rem; font-size: 1.25rem; }
 #t-svg .pulse { opacity: 0; }
 #t-svg .pulse.pulsing { transform-box: fill-box; transform-origin: center; animation: t-pulse 1.2s ease-out infinite; }
 #t-svg .item.selected { filter: drop-shadow(0 0 4px #fff); }
+#t-svg .item[data-text].selected { filter: none; }
 @media (max-width: 800px) { .tactics { grid-template-columns: 1fr; } .t-panel { max-height: none; } .t-props { position: static; width: auto; } }
 .nav { display: contents; }
 .nav > a.nav-link { justify-self: end; }
