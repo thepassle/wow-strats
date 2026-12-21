@@ -29,7 +29,7 @@ const { dungeon, bosses } = Astro.props;
           <span class="num">#{boss.data.order}</span>
           {(assets.bosses as Record<string, string>)[boss.id]
             ? <img class="boss-portrait" src={(assets.bosses as Record<string, string>)[boss.id]} alt="" width="72" height="72" loading="lazy" />
-            : <Image src={boss.data.image} alt="" width={144} height={144} />}
+            : boss.data.image && <Image src={boss.data.image} alt="" width={144} height={144} />}
           <strong>{boss.data.name}</strong>
         </a>
       </li>

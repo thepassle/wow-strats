@@ -46,7 +46,10 @@ const youtubeEmbedUrl = (videoUrl: string) => {
   </div>
   <h1>#{boss.data.order}: {boss.data.name}</h1>
 
-  <Image class="boss-map" src={boss.data.image} alt={boss.data.imageAlt} widths={[480, 880]} sizes="(max-width: 880px) 100vw, 880px" />
+  {boss.data.image && <Image class="boss-map" src={boss.data.image} alt={boss.data.imageAlt ?? ''} widths={[480, 880]} sizes="(max-width: 880px) 100vw, 880px" />}
+  {boss.data.extraImages.map((extra) => (
+    <Image class="boss-map" src={extra.image} alt={extra.alt} widths={[480, 880]} sizes="(max-width: 880px) 100vw, 880px" />
+  ))}
 
   <h2>In het kort</h2>
   <ul class="glance">
