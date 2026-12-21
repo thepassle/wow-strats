@@ -133,8 +133,10 @@
       "lunar rage": 1306794,
       "cyclone": 1289916,
       "moonfire": 1331079,
-      "lucent beam": 1300821,
-      "bloom": 1288559
+      "lucent beam": 1288490,
+      "lunar beam": 1288490,
+      "bloom": 1288559,
+      "frozen": 1293889
     },
     "mt-hyjal/tracker-stillwind": {
       "piercing armor": 1288908,
@@ -249,6 +251,34 @@
       "ricochet": "inv_ability_darkrangerhunter_blackarrow.jpg",
       "rain of arrows": "inv_ammo_arrow_01.jpg",
       "charged shot": "ability_hunter_zenarchery.jpg"
+    },
+    "mt-hyjal/anara": {
+      "starfall": "ability_druid_starfall.jpg",
+      "lunar mark": "spell_nature_moonglow.jpg",
+      "lunar cascade": "spell_arcane_starfire.jpg",
+      "umbral mark": "artifactability_balancedruid_newmoon.jpg"
+    },
+    "mt-hyjal/council-of-thorns": {
+      "mave's tranquility": "spell_nature_tranquility.jpg",
+      "mave’s tranquility": "spell_nature_tranquility.jpg",
+      "hurricane": "spell_nature_cyclone.jpg",
+      "force of nature": "ability_druid_forceofnature.jpg",
+      "mass insect swarm": "spell_nature_insectswarm.jpg"
+    },
+    "mt-hyjal/elder-minderel": {
+      "lunar rage": "inv_ability_eluneschosendruid_boundlessmoonlight.jpg",
+      "lucent beam": "ability_druid_cresentburn.jpg",
+      "lunar beam": "ability_druid_cresentburn.jpg",
+      "frozen": "spell_frost_ice-shards.jpg",
+      "cyclone": "ability_druid_cyclone.jpg",
+      "moonfire": "spell_nature_starfall.jpg"
+    },
+    "mt-hyjal/tracker-stillwind": {
+      "piercing armor": "ability_warrior_riposte.jpg",
+      "multishot": "inv_111_hunter_ability_doubleknock.jpg",
+      "serrated barb": "ability_hunter_barbedshot.jpg",
+      "freezing arrow": "spell_hunter_exoticmunitions_frozen.jpg",
+      "howling wind": "spell_nature_cyclone.jpg"
     },
     "mt-hyjal/time-lost-battalion": {
       "fel fires": "spell_fire_felimmolation.jpg",

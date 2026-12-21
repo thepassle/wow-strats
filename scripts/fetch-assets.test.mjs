@@ -204,3 +204,25 @@ test('uses Wowhead Forever spell tooltips when Blizzard does not provide spell m
     working: '/icons/spells/2.jpg',
   });
 });
+
+test('maps portraits and spell icon sources for bosses merged from main', async () => {
+  const overrides = JSON.parse(await readFile(new URL('./asset-overrides.json', import.meta.url), 'utf8'));
+  const bosses = ['anara', 'council-of-thorns', 'elder-minderel', 'tracker-stillwind'];
+  for (const slug of bosses) {
+    const key = `mt-hyjal/${slug}`;
+    assert.ok(overrides.modelDisplays[key], `missing model display for ${key}`);
+    const markdown = await readFile(new URL(`../src/content/bosses/${key}.md`, import.meta.url), 'utf8');
+    const groups = [...markdown.matchAll(/names:\s*\[([^\]]+)\]/g)];
+    for (const [, list] of groups) {
+      const names = list.split(',').map(name => name.trim().replace(/^['"]|['"]$/g, ''));
+      if (names.some(name => ['Sentinels', 'Sentinel', 'Druid of the Talon', 'Druid of the Claw', 'Huntress', 'Huntresses'].includes(name))) continue;
+      assert.ok(
+        names.some(name =>
+          overrides.iconFiles?.[key]?.[name.toLowerCase()] ||
+          overrides.bossSpells?.[key]?.[name.toLowerCase()],
+        ),
+        `missing icon source for ${key}: ${names.join(', ')}`,
+      );
+    }
+  }
+});
