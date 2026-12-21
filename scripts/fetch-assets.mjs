@@ -17,8 +17,6 @@ const region = args.includes("--region")
   ? args[args.indexOf("--region") + 1]
   : "us";
 let { BLIZZARD_CLIENT_ID: id, BLIZZARD_CLIENT_SECRET: secret } = process.env;
-id = "6899e0f30584477a8a64407e5e534e68";
-secret = "8r02n8TvLAQSIiFy1LxBEst66dmtpGEz";
 if (!id || !secret) {
   console.error(
     "Set BLIZZARD_CLIENT_ID and BLIZZARD_CLIENT_SECRET (https://develop.battle.net/access/clients).",

@@ -63,9 +63,15 @@ const youtubeEmbedUrl = (videoUrl: string) => {
 
   <script define:vars={{ abilities: boss.data.abilities, icons }}>
     if (abilities.length) {
+      const normalizeName = (name) => name.toLowerCase().replace(/[‘’]/g, "'");
       const descriptions = new Map(
-        abilities.flatMap((ability) => ability.names.map((name) => [name.toLowerCase(), ability.description])),
+        abilities.flatMap((ability) => ability.names.map((name) => [normalizeName(name), ability.description])),
       );
+      const abilityIcons = new Map();
+      for (const ability of abilities) {
+        const icon = ability.names.map((name) => icons[normalizeName(name)]).find(Boolean);
+        if (icon) ability.names.forEach((name) => abilityIcons.set(normalizeName(name), icon));
+      }
       const names = [...descriptions.keys()].sort((a, b) => b.length - a.length);
       const pattern = new RegExp(
         `(?<![\\p{L}\\p{N}_])(?:${names.map((name) => name.replace(/[.*+?^${}()|[\]\\]/g, '\\$&')).join('|')})(?![\\p{L}\\p{N}_])`,
@@ -107,7 +113,7 @@ const youtubeEmbedUrl = (videoUrl: string) => {
             button.setAttribute('aria-label', match[0]);
             button.setAttribute('aria-describedby', id);
             button.setAttribute('aria-expanded', 'false');
-            const icon = icons[match[0].toLowerCase()];
+            const icon = abilityIcons.get(normalizeName(match[0]));
             if (icon) {
               const img = document.createElement('img');
               img.className = 'ability-icon';
