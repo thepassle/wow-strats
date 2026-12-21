@@ -121,6 +121,7 @@ const raidIcons = ['star', 'circle', 'diamond', 'triangle', 'moon', 'square', 'c
       </section>
       <section id="p-mob-label-row" hidden>
         <label>Naam <input type="text" id="p-mob-label" /></label>
+        <label>Tekstkleur <input type="color" id="p-mob-label-color" value="#12141a" /></label>
       </section>
       <section id="p-stroke-row" hidden>
         <label>Randkleur <input type="color" id="p-stroke" value="#ffffff" /></label>
@@ -233,7 +234,7 @@ const raidIcons = ['star', 'circle', 'diamond', 'triangle', 'moon', 'square', 'c
   let uid = 0;
 
   const f = (id: string) => $<HTMLInputElement>(id);
-  const propEls = { scale: f('p-scale'), rotate: f('p-rotate'), opacity: f('p-opacity'), pulse: f('p-pulse'), pulseSize: f('p-pulse-size'), pulseColor: f('p-pulse-color'), fill: f('p-fill'), fillOpacity: f('p-fill-opacity'), stroke: f('p-stroke'), image: f('p-image'), mobLabel: f('p-mob-label'), text: f('p-text'), textSize: f('p-text-size'), textFont: $<HTMLSelectElement>('p-text-font'), textBold: f('p-text-bold'), textColor: f('p-text-color') };
+  const propEls = { scale: f('p-scale'), rotate: f('p-rotate'), opacity: f('p-opacity'), pulse: f('p-pulse'), pulseSize: f('p-pulse-size'), pulseColor: f('p-pulse-color'), fill: f('p-fill'), fillOpacity: f('p-fill-opacity'), stroke: f('p-stroke'), image: f('p-image'), mobLabel: f('p-mob-label'), mobLabelColor: f('p-mob-label-color'), text: f('p-text'), textSize: f('p-text-size'), textFont: $<HTMLSelectElement>('p-text-font'), textBold: f('p-text-bold'), textColor: f('p-text-color') };
   const propsPanel = $('t-props');
   const num = (g: SVGGElement, k: string, d: number) => (g.dataset[k] !== undefined ? parseFloat(g.dataset[k]!) : d);
   const toolShape = (g: SVGGElement) => g.querySelector<SVGElement>(':scope > .body > .content > :is(circle, rect, path)') ?? null;
@@ -285,7 +286,10 @@ const raidIcons = ['star', 'circle', 'diamond', 'triangle', 'moon', 'square', 'c
     $('p-fill-row').hidden = !fillable;
     const label = mobLabel(selected);
     $('p-mob-label-row').hidden = !label;
-    if (label) propEls.mobLabel.value = selected.dataset.mobLabel ?? label.textContent ?? '';
+    if (label) {
+      propEls.mobLabel.value = selected.dataset.mobLabel ?? label.textContent ?? '';
+      propEls.mobLabelColor.value = label.getAttribute('fill') ?? '#12141a';
+    }
     $('p-stroke-row').hidden = !shape;
     $('p-image-row').hidden = selected.dataset.mob !== '1';
     const text = selected.querySelector<SVGTextElement>(':scope > .body > .content > .text-object');
@@ -333,6 +337,10 @@ const raidIcons = ['star', 'circle', 'diamond', 'triangle', 'moon', 'square', 'c
     wrapMobLabel(label, propEls.mobLabel.value, Number(circle?.getAttribute('r') ?? 0));
     const title = selected.querySelector(':scope > .body > .content > title');
     if (title) title.textContent = propEls.mobLabel.value;
+  });
+  propEls.mobLabelColor.addEventListener('input', () => {
+    if (!selected) return;
+    mobLabel(selected)?.setAttribute('fill', propEls.mobLabelColor.value);
   });
   propEls.stroke.addEventListener('input', () => selected && toolShape(selected)?.setAttribute('stroke', propEls.stroke.value));
 
