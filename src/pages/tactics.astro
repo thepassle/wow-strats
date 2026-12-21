@@ -55,10 +55,10 @@ const raidIcons = ['star', 'circle', 'diamond', 'triangle', 'moon', 'square', 'c
           <button type="button" data-tool="rect">▢ Vierkant</button>
           <button type="button" data-tool="arrow">➜ Pijl</button>
           <button type="button" data-tool="pencil">✏ Potlood</button>
+          <button type="button" data-tool="text">T Tekst</button>
           <button type="button" data-tool="eraser">⌫ Gum</button>
         </div>
         <label>Kleur <input type="color" id="t-color" value="#ffffff" /></label>
-        <label>Grootte selectie <input type="range" id="t-scale" min="0.4" max="4" step="0.1" value="1" disabled /></label>
         <div class="t-tools">
           <button type="button" id="t-delete">Verwijder selectie</button>
           <button type="button" id="t-clear">Alles wissen</button>
@@ -94,6 +94,38 @@ const raidIcons = ['star', 'circle', 'diamond', 'triangle', 'moon', 'square', 'c
         <g id="t-layer"></g>
       </svg>
     </div>
+
+    <aside class="t-panel t-props" id="t-props" hidden>
+      <h1>Eigenschappen</h1>
+      <section>
+        <label>Grootte <input type="range" id="p-scale" min="0.2" max="5" step="0.1" value="1" /></label>
+        <label>Rotatie <input type="range" id="p-rotate" min="-180" max="180" step="1" value="0" /></label>
+        <label>Dekking <input type="range" id="p-opacity" min="0.05" max="1" step="0.05" value="1" /></label>
+      </section>
+      <section>
+        <label>Pulse <input type="checkbox" id="p-pulse" /></label>
+        <label>Pulse grootte <input type="range" id="p-pulse-size" min="1.05" max="5" step="0.05" value="2.5" /></label>
+        <label>Pulse kleur <input type="color" id="p-pulse-color" value="#c4a7ff" /></label>
+      </section>
+      <section id="p-fill-row" hidden>
+        <label>Achtergrondkleur <input type="color" id="p-fill" value="#ffffff" /></label>
+        <label>Achtergrond dekking <input type="range" id="p-fill-opacity" min="0" max="1" step="0.05" value="1" /></label>
+      </section>
+      <section id="p-stroke-row" hidden>
+        <label>Randkleur <input type="color" id="p-stroke" value="#ffffff" /></label>
+      </section>
+      <section id="p-image-row" hidden>
+        <label>Afbeelding <input type="file" id="p-image" accept="image/*" /></label>
+        <button type="button" id="p-image-remove">Verwijder afbeelding</button>
+      </section>
+      <section id="p-text-row" hidden>
+        <label>Tekst <input type="text" id="p-text" /></label>
+        <label>Tekstgrootte <input type="range" id="p-text-size" min="8" max="144" step="1" value="32" /></label>
+        <label>Lettertype <select id="p-text-font"><option value="sans-serif">Sans-serif</option><option value="serif">Serif</option><option value="monospace">Monospace</option><option value="Arial">Arial</option><option value="Georgia">Georgia</option></select></label>
+        <label>Vet <input type="checkbox" id="p-text-bold" /></label>
+        <label>Tekstkleur <input type="color" id="p-text-color" value="#ffffff" /></label>
+      </section>
+    </aside>
   </div>
 </Base>
 
@@ -127,32 +159,108 @@ const raidIcons = ['star', 'circle', 'diamond', 'triangle', 'moon', 'square', 'c
     return { x: p.x, y: p.y };
   };
 
-  const scaleEl = $<HTMLInputElement>('t-scale');
-  scaleEl.addEventListener('input', () => {
-    if (!selected) return;
-    const { x, y } = pos(selected);
-    selected.dataset.scale = scaleEl.value;
-    place(selected, x, y);
-  });
-
   let tool = 'select';
   let selected: SVGGElement | null = null;
   let uid = 0;
+
+  const f = (id: string) => $<HTMLInputElement>(id);
+  const propEls = { scale: f('p-scale'), rotate: f('p-rotate'), opacity: f('p-opacity'), pulse: f('p-pulse'), pulseSize: f('p-pulse-size'), pulseColor: f('p-pulse-color'), fill: f('p-fill'), fillOpacity: f('p-fill-opacity'), stroke: f('p-stroke'), image: f('p-image'), text: f('p-text'), textSize: f('p-text-size'), textFont: $<HTMLSelectElement>('p-text-font'), textBold: f('p-text-bold'), textColor: f('p-text-color') };
+  const propsPanel = $('t-props');
+  const num = (g: SVGGElement, k: string, d: number) => (g.dataset[k] !== undefined ? parseFloat(g.dataset[k]!) : d);
+  const toolShape = (g: SVGGElement) => g.querySelector<SVGElement>(':scope > .body > .content > :is(circle, rect, path)') ?? null;
+  const isTool = (g: SVGGElement) => g.parentNode === shapes;
+
+  // item > .body (rotate/scale around its center) > pulse background and content
+  const ensureBody = (g: SVGGElement) => {
+    let body = g.querySelector<SVGGElement>(':scope > .body');
+    if (body) return body;
+    body = el('g', { class: 'body' });
+    const content = el('g', { class: 'content' });
+    content.append(...g.childNodes);
+    body.append(content);
+    g.append(body);
+    const b = content.getBBox();
+    g.dataset.cx = String(b.x + b.width / 2);
+    g.dataset.cy = String(b.y + b.height / 2);
+    const pulse = el('ellipse', { class: 'pulse', cx: b.x + b.width / 2, cy: b.y + b.height / 2, rx: Math.max(b.width / 2, 4), ry: Math.max(b.height / 2, 4), 'pointer-events': 'none' });
+    body.prepend(pulse);
+    return body;
+  };
+  const applyProps = (g: SVGGElement) => {
+    const body = ensureBody(g);
+    const cx = num(g, 'cx', 0);
+    const cy = num(g, 'cy', 0);
+    body.setAttribute('transform', `translate(${cx} ${cy}) rotate(${num(g, 'rotate', 0)}) scale(${num(g, 'scale', 1)}) translate(${-cx} ${-cy})`);
+    body.setAttribute('opacity', String(num(g, 'opacity', 1)));
+    const pulse = body.firstElementChild as SVGElement;
+    pulse.classList.toggle('pulsing', g.dataset.pulse === '1');
+    pulse.style.setProperty('--pulse-scale', String(num(g, 'pulseSize', 2.5)));
+    pulse.setAttribute('fill', g.dataset.pulseColor ?? '#c4a7ff');
+  };
+  const syncPanel = () => {
+    propsPanel.hidden = !selected;
+    if (!selected) return;
+    propEls.scale.value = String(num(selected, 'scale', 1));
+    propEls.rotate.value = String(num(selected, 'rotate', 0));
+    propEls.opacity.value = String(num(selected, 'opacity', 1));
+    propEls.pulse.checked = selected.dataset.pulse === '1';
+    propEls.pulseSize.value = String(num(selected, 'pulseSize', 2.5));
+    propEls.pulseColor.value = selected.dataset.pulseColor ?? '#c4a7ff';
+    const shape = isTool(selected) ? toolShape(selected) : null;
+    const fillable = shape && (shape.tagName === 'circle' || shape.tagName === 'rect');
+    $('p-fill-row').hidden = !fillable;
+    $('p-stroke-row').hidden = !shape;
+    $('p-image-row').hidden = selected.dataset.mob !== '1';
+    const text = selected.querySelector<SVGTextElement>(':scope > .body > .content > .text-object');
+    $('p-text-row').hidden = !text;
+    if (text) {
+      propEls.text.value = text.textContent ?? '';
+      propEls.textSize.value = text.getAttribute('font-size') ?? '32';
+      propEls.textFont.value = text.getAttribute('font-family') ?? 'sans-serif';
+      propEls.textBold.checked = text.getAttribute('font-weight') === 'bold';
+      propEls.textColor.value = text.getAttribute('fill') ?? '#ffffff';
+    }
+    propEls.image.value = '';
+    if (shape) propEls.stroke.value = shape.getAttribute('stroke') ?? '#ffffff';
+    if (shape && fillable) {
+      propEls.fill.value = shape.getAttribute('fill')!;
+      propEls.fillOpacity.value = shape.getAttribute('fill-opacity') ?? '1';
+    }
+  };
+  const bind = (k: 'scale' | 'rotate' | 'opacity' | 'pulseSize') =>
+    propEls[k].addEventListener('input', () => {
+      if (!selected) return;
+      selected.dataset[k] = propEls[k].value;
+      applyProps(selected);
+    });
+  (['scale', 'rotate', 'opacity', 'pulseSize'] as const).forEach(bind);
+  propEls.pulse.addEventListener('change', () => {
+    if (!selected) return;
+    selected.dataset.pulse = propEls.pulse.checked ? '1' : '0';
+    applyProps(selected);
+  });
+  propEls.pulseColor.addEventListener('input', () => {
+    if (!selected) return;
+    selected.dataset.pulseColor = propEls.pulseColor.value;
+    applyProps(selected);
+  });
+  propEls.fill.addEventListener('input', () => selected && toolShape(selected)?.setAttribute('fill', propEls.fill.value));
+  propEls.fillOpacity.addEventListener('input', () => selected && toolShape(selected)?.setAttribute('fill-opacity', propEls.fillOpacity.value));
+  propEls.stroke.addEventListener('input', () => selected && toolShape(selected)?.setAttribute('stroke', propEls.stroke.value));
 
   const select = (g: SVGGElement | null) => {
     selected?.classList.remove('selected');
     selected = g;
     selected?.classList.add('selected');
-    scaleEl.disabled = !selected;
-    scaleEl.value = selected?.dataset.scale ?? '1';
+    if (selected) applyProps(selected);
+    syncPanel();
   };
   const pos = (g: SVGGElement) => {
     const t = g.transform.baseVal.consolidate();
     return { x: t ? t.matrix.e : 0, y: t ? t.matrix.f : 0 };
   };
   const place = (g: SVGGElement, x: number, y: number) => {
-    const k = g.dataset.scale && g.dataset.scale !== '1' ? ` scale(${g.dataset.scale})` : '';
-    g.setAttribute('transform', `translate(${x} ${y})${k}`);
+    g.setAttribute('transform', `translate(${x} ${y})`);
   };
   const el = <K extends keyof SVGElementTagNameMap>(tag: K, attrs: Record<string, string | number> = {}) => {
     const n = document.createElementNS(NS, tag);
@@ -165,6 +273,38 @@ const raidIcons = ['star', 'circle', 'diamond', 'triangle', 'moon', 'square', 'c
     parent.append(g);
     return g;
   };
+
+  const updateTextGeometry = (g: SVGGElement) => {
+    const body = ensureBody(g);
+    const text = body.querySelector<SVGTextElement>('.text-object')!;
+    const hit = body.querySelector<SVGRectElement>('.text-hit')!;
+    const b = text.getBBox();
+    const size = Number(text.getAttribute('font-size'));
+    const x = b.width ? b.x : -10;
+    const y = b.height ? b.y : -size / 2;
+    const width = Math.max(b.width, 20);
+    const height = Math.max(b.height, size);
+    for (const [key, value] of Object.entries({ x, y, width, height })) hit.setAttribute(key, String(value));
+    hit.setAttribute('stroke', text.textContent?.trim() ? 'none' : '#c4a7ff');
+    const cx = x + width / 2;
+    const cy = y + height / 2;
+    g.dataset.cx = String(cx);
+    g.dataset.cy = String(cy);
+    const pulse = body.querySelector<SVGEllipseElement>(':scope > .pulse')!;
+    for (const [key, value] of Object.entries({ cx, cy, rx: width / 2, ry: height / 2 })) pulse.setAttribute(key, String(value));
+    applyProps(g);
+  };
+  const updateText = () => {
+    if (!selected || selected.dataset.text !== '1') return;
+    const text = selected.querySelector<SVGTextElement>('.text-object')!;
+    text.textContent = propEls.text.value;
+    text.setAttribute('font-size', propEls.textSize.value);
+    text.setAttribute('font-family', propEls.textFont.value);
+    text.setAttribute('font-weight', propEls.textBold.checked ? 'bold' : 'normal');
+    text.setAttribute('fill', propEls.textColor.value);
+    updateTextGeometry(selected);
+  };
+  [propEls.text, propEls.textSize, propEls.textFont, propEls.textBold, propEls.textColor].forEach((input) => input.addEventListener('input', updateText));
 
   const spawnPoint = () => ({ x: view.x + view.w / 2 + (Math.random() - 0.5) * 120, y: view.y + view.h / 2 + (Math.random() - 0.5) * 120 });
 
@@ -179,15 +319,16 @@ const raidIcons = ['star', 'circle', 'diamond', 'triangle', 'moon', 'square', 'c
       const clip = `clip-${uid}`;
       const cp = el('clipPath', { id: clip });
       cp.append(el('circle', { r: r - 1 }));
-      g.append(cp, el('image', { href: image, x: -r, y: -r, width: r * 2, height: r * 2, 'clip-path': `url(#${clip})`, preserveAspectRatio: 'xMidYMid slice' }));
+      g.append(cp, el('image', { class: 'portrait', href: image, x: -r, y: -r, width: r * 2, height: r * 2, 'clip-path': `url(#${clip})`, preserveAspectRatio: 'xMidYMid slice' }));
     }
     if (icon) {
       const size = r * 1.1;
       g.append(el('image', { href: icon, x: -size / 2, y: -size / 2, width: size, height: size, 'pointer-events': 'none' }));
     }
-    if (!icon && !image) {
+    if (!icon) {
       const t = el('text', { 'text-anchor': 'middle', 'dominant-baseline': 'central', 'font-size': Math.max(10, r * 0.38), fill: '#12141a', 'font-weight': 700, 'pointer-events': 'none' });
       t.textContent = label;
+      if (image) t.setAttribute('display', 'none');
       g.append(t);
     }
     const title = el('title');
@@ -195,6 +336,41 @@ const raidIcons = ['star', 'circle', 'diamond', 'triangle', 'moon', 'square', 'c
     g.append(title);
     return g;
   }
+
+  const setPortrait = (g: SVGGElement, image?: string) => {
+    const content = ensureBody(g).querySelector<SVGGElement>(':scope > .content')!;
+    const circle = content.querySelector<SVGCircleElement>(':scope > circle')!;
+    const text = content.querySelector<SVGTextElement>(':scope > text');
+    content.querySelector(':scope > .portrait')?.remove();
+    content.querySelector(':scope > clipPath')?.remove();
+    circle.setAttribute('fill-opacity', image ? '0.2' : '1');
+    if (text) text.setAttribute('display', image ? 'none' : 'inline');
+    if (!image) return;
+    const r = Number(circle.getAttribute('r'));
+    const clip = `clip-${g.dataset.id}`;
+    const cp = el('clipPath', { id: clip });
+    cp.append(el('circle', { r: r - 1 }));
+    circle.after(cp, el('image', { class: 'portrait', href: image, x: -r, y: -r, width: r * 2, height: r * 2, 'clip-path': `url(#${clip})`, preserveAspectRatio: 'xMidYMid slice' }));
+  };
+  const portraitReads = new WeakMap<SVGGElement, number>();
+  propEls.image.addEventListener('change', () => {
+    const g = selected;
+    const file = propEls.image.files?.[0];
+    if (!g || g.dataset.mob !== '1' || !file) return;
+    const version = (portraitReads.get(g) ?? 0) + 1;
+    portraitReads.set(g, version);
+    const reader = new FileReader();
+    reader.onload = () => {
+      if (g.isConnected && portraitReads.get(g) === version && typeof reader.result === 'string') setPortrait(g, reader.result);
+    };
+    reader.readAsDataURL(file);
+    propEls.image.value = '';
+  });
+  $('p-image-remove').addEventListener('click', () => {
+    if (selected?.dataset.mob !== '1') return;
+    portraitReads.set(selected, (portraitReads.get(selected) ?? 0) + 1);
+    setPortrait(selected);
+  });
 
   // Raid setup
   const inputs = { tank: $<HTMLInputElement>('t-tank'), healer: $<HTMLInputElement>('t-healer'), melee: $<HTMLInputElement>('t-melee'), ranged: $<HTMLInputElement>('t-ranged') };
@@ -238,7 +414,11 @@ const raidIcons = ['star', 'circle', 'diamond', 'triangle', 'moon', 'square', 'c
         b.type = 'button';
         b.textContent = m.label;
         b.style.borderColor = m.color;
-        b.addEventListener('click', () => select(addToken(m.label, m.color, m.size / 2 + 8, undefined, m.image)));
+        b.addEventListener('click', () => {
+          const g = addToken(m.label, m.color, m.size / 2 + 8, undefined, m.image);
+          g.dataset.mob = '1';
+          select(g);
+        });
         $('t-mobs').append(b);
       }
     });
@@ -246,7 +426,11 @@ const raidIcons = ['star', 'circle', 'diamond', 'triangle', 'moon', 'square', 'c
     const f = (e.target as HTMLInputElement).files?.[0];
     if (!f) return;
     const reader = new FileReader();
-    reader.onload = () => select(addToken(f.name, '#8b93a7', 30, undefined, reader.result as string));
+    reader.onload = () => {
+      const g = addToken(f.name, '#8b93a7', 30, undefined, reader.result as string);
+      g.dataset.mob = '1';
+      select(g);
+    };
     reader.readAsDataURL(f);
   });
 
@@ -278,13 +462,13 @@ const raidIcons = ['star', 'circle', 'diamond', 'triangle', 'moon', 'square', 'c
   });
   const remove = (g: Element | null) => {
     g?.remove();
-    if (g === selected) selected = null;
+    if (g && g === selected) select(null);
   };
   $('t-delete').addEventListener('click', () => remove(selected));
   $('t-clear').addEventListener('click', () => {
     layer.replaceChildren();
     shapes.replaceChildren();
-    selected = null;
+    select(null);
   });
   svg.addEventListener('keydown', (e) => {
     if ((e.key === 'Delete' || e.key === 'Backspace') && selected) {
@@ -342,8 +526,23 @@ const raidIcons = ['star', 'circle', 'diamond', 'triangle', 'moon', 'square', 'c
       drag = { kind: 'move', g: target, start: p, origin: pos(target) };
       return;
     }
+    if (tool === 'text') {
+      e.preventDefault();
+      const g = newItem(p.x, p.y);
+      g.dataset.text = '1';
+      const hit = el('rect', { class: 'text-hit', x: -10, y: -16, width: 20, height: 32, fill: 'transparent', 'stroke-dasharray': '4 3', 'pointer-events': 'all' });
+      const text = el('text', { class: 'text-object', 'text-anchor': 'middle', 'dominant-baseline': 'central', 'font-size': 32, 'font-family': 'sans-serif', 'font-weight': 'normal', fill: colorEl.value });
+      text.textContent = 'Tekst';
+      g.append(hit, text);
+      updateTextGeometry(g);
+      document.querySelector<HTMLButtonElement>('#t-tools button[data-tool=select]')!.click();
+      select(g);
+      propEls.text.focus();
+      propEls.text.select();
+      return;
+    }
     const g = newItem(0, 0, shapes);
-    const common = { stroke: colorEl.value, 'stroke-width': 4, fill: colorEl.value, 'fill-opacity': 0.15 };
+    const common = { stroke: colorEl.value, 'stroke-width': 4, fill: colorEl.value, 'fill-opacity': 1 };
     let shape: SVGElement;
     if (tool === 'pencil') {
       shape = el('path', { ...common, fill: 'none', d: `M${p.x} ${p.y}`, 'stroke-linecap': 'round', 'stroke-linejoin': 'round' });
