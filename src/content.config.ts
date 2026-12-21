@@ -22,8 +22,9 @@ const bosses = defineCollection({
       name: z.string(),
       dungeon: reference('dungeons'),
       order: z.number(),
-      image: image(),
-      imageAlt: z.string(),
+      image: image().optional(),
+      imageAlt: z.string().optional(),
+      extraImages: z.array(z.object({ image: image(), alt: z.string() })).default([]),
       // Quick-glance cards shown above the full write-up
       summary: z.array(z.object({ role: z.enum(roles), text: z.string() })),
       abilities: z.array(z.object({ names: z.array(z.string().min(1)).min(1), description: z.string() })).default([]),

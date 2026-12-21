@@ -5,7 +5,9 @@ import Base from '../layouts/Base.astro';
 
 const bosses = (await getCollection('bosses')).sort((a, b) => a.data.order - b.data.order);
 const maps = await Promise.all(
-  bosses.map(async (b) => ({ name: b.data.name, src: (await getImage({ src: b.data.image, width: 1000 })).src })),
+  bosses
+    .filter((b) => b.data.image)
+    .map(async (b) => ({ name: b.data.name, src: (await getImage({ src: b.data.image!, width: 1000 })).src })),
 );
 const raidIcons = ['star', 'circle', 'diamond', 'triangle', 'moon', 'square', 'cross', 'skull'];
 ---
