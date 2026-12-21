@@ -41,9 +41,6 @@ const raidIcons = ['star', 'circle', 'diamond', 'triangle', 'moon', 'square', 'c
       <section>
         <h2>Mobs</h2>
         <div id="t-mobs" class="t-grid"></div>
-        <label class="t-file">Eigen plaatje als mob
-          <input type="file" accept="image/*" id="t-upload" />
-        </label>
       </section>
 
       <section>
@@ -71,14 +68,19 @@ const raidIcons = ['star', 'circle', 'diamond', 'triangle', 'moon', 'square', 'c
 
       <section>
         <h2>Achtergrond</h2>
-        <select id="t-map"><option value="">Geen</option></select>
+        <label>Achtergrondbestand <input type="file" accept="image/*" id="t-bg-upload" /></label>
+        <label>Breedte <input type="number" id="t-bg-width" min="100" max="8000" value="1000" /></label>
+        <label>Hoogte <input type="number" id="t-bg-height" min="100" max="8000" value="700" /></label>
+        <label>Passend
+          <select id="t-bg-fit">
+            <option value="xMidYMid meet">Binnenpassen</option>
+            <option value="xMidYMid slice">Bijsnijden</option>
+            <option value="none">Uitrekken</option>
+          </select>
+        </label>
+        <button type="button" id="t-bg-remove">Verwijder achtergrond</button>
         <div class="t-hint">Scroll = zoom, sleep op leeg vlak = pannen, Delete = selectie verwijderen.</div>
         <button type="button" id="t-reset">Reset zoom</button>
-      </section>
-
-      <section>
-        <h2>Exporteren</h2>
-        <button type="button" id="t-svg-dl">⬇ SVG</button>
       </section>
     </aside>
 
@@ -148,17 +150,10 @@ const raidIcons = ['star', 'circle', 'diamond', 'triangle', 'moon', 'square', 'c
       </section>
       <section id="p-boss-row" hidden>
         <label>Boss afbeelding</label>
-        <details class="t-boss-picker" id="p-boss-picker">
-          <summary id="p-boss-current">Kies een boss</summary>
-          <div class="t-boss-options">
-            {bossPortraits.map((boss) => (
-              <button type="button" data-boss-image={boss.src} data-boss-name={boss.name}>
-                <img src={boss.src} alt="" loading="lazy" />
-                <span>{boss.name}</span>
-              </button>
-            ))}
-          </div>
-        </details>
+        <select id="p-boss-select">
+          <option value="">Geen afbeelding</option>
+          {bossPortraits.map((boss) => <option value={boss.src}>{boss.name}</option>)}
+        </select>
       </section>
       <section id="p-text-row" hidden>
         <label>Tekst <input type="text" id="p-text" /></label>
@@ -208,23 +203,11 @@ const raidIcons = ['star', 'circle', 'diamond', 'triangle', 'moon', 'square', 'c
   const specs = new WeakMap<Element, any>();
 
   const f = (id: string) => $<HTMLInputElement>(id);
-  const propEls = { scale: f('p-scale'), rotate: f('p-rotate'), opacity: f('p-opacity'), pulse: f('p-pulse'), pulseSize: f('p-pulse-size'), pulseColor: f('p-pulse-color'), aura: f('p-aura'), auraSize: f('p-aura-size'), auraColor: f('p-aura-color'), auraOpacity: f('p-aura-opacity'), fill: f('p-fill'), fillOpacity: f('p-fill-opacity'), stroke: f('p-stroke'), image: f('p-image'), mobLabel: f('p-mob-label'), mobLabelColor: f('p-mob-label-color'), text: f('p-text'), textSize: f('p-text-size'), textFont: $<HTMLSelectElement>('p-text-font'), textBold: f('p-text-bold'), textColor: f('p-text-color') };
+  const propEls = { scale: f('p-scale'), rotate: f('p-rotate'), opacity: f('p-opacity'), pulse: f('p-pulse'), pulseSize: f('p-pulse-size'), pulseColor: f('p-pulse-color'), aura: f('p-aura'), auraSize: f('p-aura-size'), auraColor: f('p-aura-color'), auraOpacity: f('p-aura-opacity'), fill: f('p-fill'), fillOpacity: f('p-fill-opacity'), stroke: f('p-stroke'), image: f('p-image'), bossSelect: $<HTMLSelectElement>('p-boss-select'), mobLabel: f('p-mob-label'), mobLabelColor: f('p-mob-label-color'), text: f('p-text'), textSize: f('p-text-size'), textFont: $<HTMLSelectElement>('p-text-font'), textBold: f('p-text-bold'), textColor: f('p-text-color') };
   const propsPanel = $('t-props');
   const isBossToken = (g: SVGGElement) => g.dataset.mob === '1' && specs.get(g)?.label === 'Boss';
   const syncBossPicker = (image?: string) => {
-    const boss = bossPortraits.find((option) => option.src === image);
-    const summary = $('p-boss-current');
-    summary.replaceChildren();
-    if (!boss) {
-      summary.textContent = 'Kies een boss';
-      return;
-    }
-    const thumbnail = document.createElement('img');
-    thumbnail.src = boss.src;
-    thumbnail.alt = '';
-    const name = document.createElement('span');
-    name.textContent = boss.name;
-    summary.append(thumbnail, name);
+    propEls.bossSelect.value = bossPortraits.some((boss) => boss.src === image) ? image! : '';
   };
   const num = (g: SVGGElement, k: string, d: number) => (g.dataset[k] !== undefined ? parseFloat(g.dataset[k]!) : d);
   const toolShape = (g: SVGGElement) => g.querySelector<SVGElement>(':scope > .body > .content > :is(circle, rect, path)') ?? null;
@@ -554,16 +537,12 @@ const raidIcons = ['star', 'circle', 'diamond', 'triangle', 'moon', 'square', 'c
     reader.readAsDataURL(file);
     propEls.image.value = '';
   });
-  document.querySelectorAll<HTMLButtonElement>('.t-boss-options [data-boss-image]').forEach((button) => {
-    button.addEventListener('click', () => {
-      if (!selected || !isBossToken(selected)) return;
-      const image = button.dataset.bossImage;
-      if (!image) return;
-      portraitReads.set(selected, (portraitReads.get(selected) ?? 0) + 1);
-      setPortrait(selected, image);
-      syncBossPicker(image);
-      $('p-boss-picker').removeAttribute('open');
-    });
+  propEls.bossSelect.addEventListener('change', () => {
+    if (!selected || !isBossToken(selected)) return;
+    const image = propEls.bossSelect.value;
+    portraitReads.set(selected, (portraitReads.get(selected) ?? 0) + 1);
+    setPortrait(selected, image || undefined);
+    syncBossPicker(image);
   });
   $('p-image-remove').addEventListener('click', () => {
     if (selected?.dataset.mob !== '1') return;
@@ -622,18 +601,6 @@ const raidIcons = ['star', 'circle', 'diamond', 'triangle', 'moon', 'square', 'c
         $('t-mobs').append(b);
       }
     });
-  $<HTMLInputElement>('t-upload').addEventListener('change', (e) => {
-    const f = (e.target as HTMLInputElement).files?.[0];
-    if (!f) return;
-    const reader = new FileReader();
-    reader.onload = () => {
-      const g = addToken(f.name, '#8b93a7', 30, undefined, reader.result as string);
-      g.dataset.mob = '1';
-      select(g);
-    };
-    reader.readAsDataURL(f);
-  });
-
   // Raid icons
   for (const name of iconNames) {
     const b = document.createElement('button');
@@ -677,9 +644,29 @@ const raidIcons = ['star', 'circle', 'diamond', 'triangle', 'moon', 'square', 'c
 
   // Background
   const bgMap = document.getElementById('t-bg-map')!;
-  const mapSel = $<HTMLSelectElement>('t-map');
-  maps.forEach((m) => mapSel.append(new Option(m.name, m.src)));
-  mapSel.addEventListener('change', () => (mapSel.value ? bgMap.setAttribute('href', mapSel.value) : bgMap.removeAttribute('href')));
+  const bgWidth = $<HTMLInputElement>('t-bg-width');
+  const bgHeight = $<HTMLInputElement>('t-bg-height');
+  const bgFit = $<HTMLSelectElement>('t-bg-fit');
+  const applyBackgroundFormat = () => {
+    bgMap.setAttribute('width', String(Math.min(8000, Math.max(100, Number(bgWidth.value) || 1000))));
+    bgMap.setAttribute('height', String(Math.min(8000, Math.max(100, Number(bgHeight.value) || 700))));
+    bgMap.setAttribute('preserveAspectRatio', ['xMidYMid meet', 'xMidYMid slice', 'none'].includes(bgFit.value) ? bgFit.value : 'xMidYMid meet');
+  };
+  [bgWidth, bgHeight].forEach((input) => input.addEventListener('input', applyBackgroundFormat));
+  bgFit.addEventListener('change', applyBackgroundFormat);
+  $<HTMLInputElement>('t-bg-upload').addEventListener('change', (e) => {
+    const file = (e.target as HTMLInputElement).files?.[0];
+    if (!file) return;
+    const reader = new FileReader();
+    reader.onload = () => {
+      if (typeof reader.result === 'string') bgMap.setAttribute('href', reader.result);
+    };
+    reader.readAsDataURL(file);
+  });
+  $('t-bg-remove').addEventListener('click', () => {
+    bgMap.removeAttribute('href');
+    $<HTMLInputElement>('t-bg-upload').value = '';
+  });
   $('t-reset').addEventListener('click', () => {
     Object.assign(view, { x: 0, y: 0, w: 1000, h: 700 });
     applyView();
@@ -851,7 +838,17 @@ const raidIcons = ['star', 'circle', 'diamond', 'triangle', 'moon', 'square', 'c
     };
     collect(shapes);
     collect(layer);
-    return { v: 2, view: { x: r1(view.x), y: r1(view.y), w: r1(view.w), h: r1(view.h) }, map: mapSel.selectedOptions[0]?.textContent || '', items };
+    return {
+      v: 2,
+      view: { x: r1(view.x), y: r1(view.y), w: r1(view.w), h: r1(view.h) },
+      background: {
+        src: safeUrl(bgMap.getAttribute('href')),
+        w: Number(bgMap.getAttribute('width') ?? 1000),
+        h: Number(bgMap.getAttribute('height') ?? 700),
+        fit: bgMap.getAttribute('preserveAspectRatio') ?? 'xMidYMid meet',
+      },
+      items,
+    };
   };
 
   const toB64 = (buf: ArrayBuffer) => {
@@ -875,12 +872,18 @@ const raidIcons = ['star', 'circle', 'diamond', 'triangle', 'moon', 'square', 'c
       Object.assign(view, { x: fin(data.view.x), y: fin(data.view.y), w, h: Math.min(8000, Math.max(70, fin(data.view.h, 700))) });
       applyView();
     }
-    const m = Array.from(mapSel.options).find((o) => o.textContent === data?.map && o.value);
-    if (m) {
-      mapSel.value = m.value;
-      bgMap.setAttribute('href', m.value);
-    }
     const clamp = (v: unknown, lo: number, hi: number, d: number) => Math.min(hi, Math.max(lo, fin(v, d)));
+    const background = data?.background;
+    if (background && safeUrl(background.src)) bgMap.setAttribute('href', background.src);
+    else {
+      const legacyMap = typeof data?.map === 'string' ? maps.find((m) => m.name === data.map) : undefined;
+      if (legacyMap) bgMap.setAttribute('href', legacyMap.src);
+      else bgMap.removeAttribute('href');
+    }
+    bgWidth.value = String(clamp(background?.w, 100, 8000, 1000));
+    bgHeight.value = String(clamp(background?.h, 100, 8000, 700));
+    bgFit.value = ['xMidYMid meet', 'xMidYMid slice', 'none'].includes(background?.fit) ? background.fit : 'xMidYMid meet';
+    applyBackgroundFormat();
     for (const it of Array.isArray(data?.items) ? data.items.slice(0, 600) : []) {
       let g: SVGGElement | undefined;
       if (it.k === 'tok') {
@@ -987,10 +990,6 @@ const raidIcons = ['star', 'circle', 'diamond', 'triangle', 'moon', 'square', 'c
     a.click();
     setTimeout(() => URL.revokeObjectURL(a.href), 1000);
   };
-  $('t-svg-dl').addEventListener('click', async () => {
-    const { text } = await exportSvg();
-    download(new Blob([text], { type: 'image/svg+xml' }), 'tactic.svg');
-  });
   $('t-png').addEventListener('click', async () => {
     const { text, w, h } = await exportSvg();
     const img = new Image();
