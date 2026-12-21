@@ -71,6 +71,16 @@ const raidIcons = ['star', 'circle', 'diamond', 'triangle', 'moon', 'square', 'c
         <div class="t-hint">Scroll = zoom, sleep op leeg vlak = pannen, Delete = selectie verwijderen.</div>
         <button type="button" id="t-reset">Reset zoom</button>
       </section>
+
+      <section>
+        <h2>Delen</h2>
+        <div class="t-tools">
+          <button type="button" id="t-share">🔗 Kopieer link</button>
+          <button type="button" id="t-png">⬇ PNG</button>
+          <button type="button" id="t-svg-dl">⬇ SVG</button>
+        </div>
+        <div id="t-share-msg" class="t-hint" role="status"></div>
+      </section>
     </aside>
 
     <div class="t-stage">
@@ -138,6 +148,7 @@ const raidIcons = ['star', 'circle', 'diamond', 'triangle', 'moon', 'square', 'c
   let tool = 'select';
   let selected: SVGGElement | null = null;
   let uid = 0;
+  const specs = new WeakMap<Element, any>();
 
   const select = (g: SVGGElement | null) => {
     selected?.classList.remove('selected');
@@ -174,6 +185,7 @@ const raidIcons = ['star', 'circle', 'diamond', 'triangle', 'moon', 'square', 'c
   }
   function addTokenAt(x: number, y: number, label: string, color: string, r: number, icon?: string, image?: string) {
     const g = newItem(x, y);
+    specs.set(g, { k: 'tok', label, color, r, icon, image });
     g.append(el('circle', { r, fill: color, stroke: '#fff', 'stroke-width': 2, 'fill-opacity': image ? 0.2 : 1 }));
     if (image) {
       const clip = `clip-${uid}`;
@@ -193,6 +205,13 @@ const raidIcons = ['star', 'circle', 'diamond', 'triangle', 'moon', 'square', 'c
     const title = el('title');
     title.textContent = label;
     g.append(title);
+    return g;
+  }
+
+  function addRaidIcon(x: number, y: number, name: string) {
+    const g = newItem(x, y);
+    specs.set(g, { k: 'ico', name });
+    g.append(el('image', { href: `/raid-icons/${name}.png`, x: -20, y: -20, width: 40, height: 40, filter: `url(#t-glow-${name})` }));
     return g;
   }
 
@@ -259,9 +278,7 @@ const raidIcons = ['star', 'circle', 'diamond', 'triangle', 'moon', 'square', 'c
     b.innerHTML = `<img src="/raid-icons/${name}.png" alt="${name}" width="32" height="32" />`;
     b.addEventListener('click', () => {
       const { x, y } = spawnPoint();
-      const g = newItem(x, y);
-      g.append(el('image', { href: `/raid-icons/${name}.png`, x: -20, y: -20, width: 40, height: 40, filter: `url(#t-glow-${name})` }));
-      select(g);
+      select(addRaidIcon(x, y, name));
     });
     $('t-icons').append(b);
   }
@@ -403,6 +420,167 @@ const raidIcons = ['star', 'circle', 'diamond', 'triangle', 'moon', 'square', 'c
   svg.addEventListener('pointerup', end);
   svg.addEventListener('pointercancel', end);
   svg.dataset.tool = tool;
+
+  // Sharing: state is serialized to plain data, deflated and stored in the URL hash.
+  // Loaded data is strictly validated since the hash is untrusted input.
+  const COLOR = /^#[0-9a-f]{6}$/i;
+  const PATH = /^[MLZ0-9eE.,\s-]*$/;
+  const ROLE_ICON = /^\/role-icons\/(tank|healer|melee|ranged)\.svg$/;
+  const safeUrl = (u: unknown) => (typeof u === 'string' && u.startsWith('/') && !u.startsWith('//') ? u : undefined);
+  const r1 = (n: number) => Math.round(n * 10) / 10;
+  const num = (v: unknown, d = 0) => (Number.isFinite(Number(v)) ? Number(v) : d);
+  const SHAPE_ATTRS: Record<string, string[]> = { circle: ['cx', 'cy', 'r'], rect: ['x', 'y', 'width', 'height'], path: ['d'] };
+
+  const serialize = () => {
+    const items: any[] = [];
+    const collect = (parent: Element) => {
+      for (const g of Array.from(parent.children) as SVGGElement[]) {
+        const { x, y } = pos(g);
+        const base = { x: r1(x), y: r1(y), s: Number(g.dataset.scale ?? 1) };
+        if (parent === shapes) {
+          const shape = g.firstElementChild;
+          if (!shape) continue;
+          const tag = shape.tagName.toLowerCase();
+          const a: Record<string, string | number> = {};
+          for (const k of SHAPE_ATTRS[tag] ?? []) {
+            const v = shape.getAttribute(k) ?? '';
+            a[k] = k === 'd' ? v.replace(/-?\d+\.\d+/g, (n) => String(r1(+n))) : r1(+v);
+          }
+          items.push({ ...base, k: 'shp', tag, a, c: shape.getAttribute('stroke') });
+          continue;
+        }
+        const spec = specs.get(g);
+        if (!spec) continue;
+        // Uploaded (data:) images are too large for a URL, so they fall back to a plain token.
+        const image = safeUrl(spec.image);
+        items.push({ ...base, ...spec, image, raid: g.dataset.raid ? 1 : undefined });
+      }
+    };
+    collect(shapes);
+    collect(layer);
+    return { v: 1, view: { x: r1(view.x), y: r1(view.y), w: r1(view.w), h: r1(view.h) }, map: mapSel.selectedOptions[0]?.textContent || '', items };
+  };
+
+  const toB64 = (buf: ArrayBuffer) => {
+    let bin = '';
+    new Uint8Array(buf).forEach((b) => (bin += String.fromCharCode(b)));
+    return btoa(bin).replace(/\+/g, '-').replace(/\//g, '_').replace(/=+$/, '');
+  };
+  const fromB64 = (s: string) => Uint8Array.from(atob(s.replace(/-/g, '+').replace(/_/g, '/')), (c) => c.charCodeAt(0));
+  const pipe = async (data: BlobPart, stream: CompressionStream | DecompressionStream) =>
+    new Response(new Blob([data]).stream().pipeThrough(stream)).arrayBuffer();
+
+  const encode = async () => toB64(await pipe(JSON.stringify(serialize()), new CompressionStream('deflate-raw')));
+  const decode = async (s: string) => JSON.parse(new TextDecoder().decode(await pipe(fromB64(s), new DecompressionStream('deflate-raw'))));
+
+  const restore = (data: any) => {
+    layer.replaceChildren();
+    shapes.replaceChildren();
+    select(null);
+    if (data?.view) {
+      const w = Math.min(8000, Math.max(100, num(data.view.w, 1000)));
+      Object.assign(view, { x: num(data.view.x), y: num(data.view.y), w, h: Math.min(8000, Math.max(70, num(data.view.h, 700))) });
+      applyView();
+    }
+    const m = Array.from(mapSel.options).find((o) => o.textContent === data?.map && o.value);
+    if (m) {
+      mapSel.value = m.value;
+      bgMap.setAttribute('href', m.value);
+    }
+    for (const it of Array.isArray(data?.items) ? data.items.slice(0, 600) : []) {
+      let g: SVGGElement | undefined;
+      const color = COLOR.test(it.color) ? it.color : '#8b93a7';
+      if (it.k === 'tok') {
+        const icon = typeof it.icon === 'string' && ROLE_ICON.test(it.icon) ? it.icon : undefined;
+        g = addTokenAt(num(it.x), num(it.y), String(it.label ?? '').slice(0, 60), color, Math.min(200, Math.max(4, num(it.r, 20))), icon, safeUrl(it.image));
+        if (it.raid) g.dataset.raid = '1';
+      } else if (it.k === 'ico' && iconNames.includes(it.name)) {
+        g = addRaidIcon(num(it.x), num(it.y), it.name);
+      } else if (it.k === 'shp' && SHAPE_ATTRS[it.tag]) {
+        const c = COLOR.test(it.c) ? it.c : '#ffffff';
+        const attrs: Record<string, string | number> = { stroke: c, 'stroke-width': 4, fill: c, 'fill-opacity': 0.15 };
+        if (it.tag === 'path') {
+          Object.assign(attrs, { fill: 'none', 'stroke-linecap': 'round', 'stroke-linejoin': 'round', d: PATH.test(it.a?.d) ? it.a.d : '' });
+        } else {
+          for (const k of SHAPE_ATTRS[it.tag]) attrs[k] = num(it.a?.[k]);
+        }
+        g = newItem(0, 0, shapes);
+        g.append(el(it.tag, attrs));
+      }
+      if (!g) continue;
+      const s = Math.min(4, Math.max(0.4, num(it.s, 1)));
+      g.dataset.scale = String(s);
+      place(g, num(it.x), num(it.y));
+    }
+  };
+
+  const msg = (t: string) => {
+    $('t-share-msg').textContent = t;
+  };
+  $('t-share').addEventListener('click', async () => {
+    try {
+      const url = `${location.origin}${location.pathname}#s=${await encode()}`;
+      history.replaceState(null, '', url);
+      await navigator.clipboard.writeText(url);
+      const uploads = Array.from(layer.children).some((g) => specs.get(g)?.image?.startsWith('data:'));
+      msg(uploads ? 'Link gekopieerd. Eigen geüploade plaatjes worden niet meegestuurd.' : 'Link gekopieerd!');
+    } catch {
+      msg('Kopiëren mislukt, kopieer de link uit de adresbalk.');
+    }
+  });
+
+  const exportSvg = async () => {
+    const clone = svg.cloneNode(true) as SVGSVGElement;
+    clone.removeAttribute('tabindex');
+    clone.querySelectorAll('.selected').forEach((n) => n.classList.remove('selected'));
+    const w = 1600;
+    const h = Math.round((w * view.h) / view.w);
+    clone.setAttribute('xmlns', NS);
+    clone.setAttribute('width', String(w));
+    clone.setAttribute('height', String(h));
+    clone.setAttribute('viewBox', `${view.x} ${view.y} ${view.w} ${view.h}`);
+    clone.insertBefore(el('rect', { x: -5000, y: -5000, width: 10000, height: 10000, fill: '#12141a' }), clone.querySelector('defs')!.nextSibling);
+    const toDataUrl = (href: string) =>
+      fetch(href).then((r) => r.blob()).then((b) => new Promise<string>((res) => {
+        const fr = new FileReader();
+        fr.onload = () => res(fr.result as string);
+        fr.readAsDataURL(b);
+      }));
+    await Promise.all(
+      Array.from(clone.querySelectorAll('image')).map(async (img) => {
+        const href = img.getAttribute('href');
+        if (href && !href.startsWith('data:')) img.setAttribute('href', await toDataUrl(href));
+      }),
+    );
+    return { text: new XMLSerializer().serializeToString(clone), w, h };
+  };
+  const download = (blob: Blob, name: string) => {
+    const a = document.createElement('a');
+    a.href = URL.createObjectURL(blob);
+    a.download = name;
+    a.click();
+    setTimeout(() => URL.revokeObjectURL(a.href), 1000);
+  };
+  $('t-svg-dl').addEventListener('click', async () => {
+    const { text } = await exportSvg();
+    download(new Blob([text], { type: 'image/svg+xml' }), 'tactic.svg');
+  });
+  $('t-png').addEventListener('click', async () => {
+    const { text, w, h } = await exportSvg();
+    const img = new Image();
+    img.onload = () => {
+      const c = document.createElement('canvas');
+      c.width = w;
+      c.height = h;
+      c.getContext('2d')!.drawImage(img, 0, 0, w, h);
+      c.toBlob((b) => b && download(b, 'tactic.png'));
+    };
+    img.src = `data:image/svg+xml;charset=utf-8,${encodeURIComponent(text)}`;
+  });
+
+  const hash = location.hash.match(/^#s=([\w-]+)$/);
+  if (hash) decode(hash[1]).then(restore).catch(() => msg('Kon de gedeelde tactic niet laden.'));
+
   document.addEventListener('keydown', (e) => {
     if (e.key.toLowerCase() !== 'v' || e.metaKey || e.ctrlKey || e.altKey) return;
     const t = e.target as HTMLElement;
