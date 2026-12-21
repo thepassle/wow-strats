@@ -115,7 +115,7 @@ const raidIcons = ['star', 'circle', 'diamond', 'triangle', 'moon', 'square', 'c
       </div>
     </div>
 
-    <aside class="t-panel t-props" id="t-props" hidden>
+    <aside class="t-panel t-props" id="t-props">
       <h1>Eigenschappen</h1>
       <section>
         <label>Grootte <input type="range" id="p-scale" min="0.2" max="5" step="0.1" value="1" /></label>
@@ -253,8 +253,9 @@ const raidIcons = ['star', 'circle', 'diamond', 'triangle', 'moon', 'square', 'c
     else aura.setAttribute('display', 'none');
   };
   const syncPanel = () => {
-    propsPanel.hidden = !selected;
-    root.classList.toggle('t-props-open', !!selected);
+    propsPanel.querySelectorAll<HTMLElement>(':scope > h1, :scope > section').forEach((element) => {
+      element.hidden = !selected;
+    });
     if (!selected) return;
     propEls.scale.value = String(num(selected, 'scale', 1));
     propEls.rotate.value = String(num(selected, 'rotate', 0));
@@ -299,6 +300,7 @@ const raidIcons = ['star', 'circle', 'diamond', 'triangle', 'moon', 'square', 'c
       propEls.fillOpacity.value = target.getAttribute('fill-opacity') ?? '1';
     }
   };
+  syncPanel();
   const bind = (k: 'scale' | 'rotate' | 'opacity' | 'pulseSize') =>
     propEls[k].addEventListener('input', () => {
       if (!selected) return;
