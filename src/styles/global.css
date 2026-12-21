@@ -57,6 +57,7 @@ h1 { font-size: 2rem; margin: 0.5rem 0; line-height: 1.2; }
 }
 .card:hover { border-color: var(--accent); }
 .card img { width: 72px; height: 72px; object-fit: cover; border-radius: 8px; flex: none; }
+.card img.boss-portrait { object-position: top; background: #000; }
 .card .num { color: var(--accent); font-weight: 700; min-width: 1.5rem; }
 .card .meta { color: var(--muted); font-size: 0.85rem; }
 
@@ -112,6 +113,7 @@ h2 { margin-top: 2.25rem; font-size: 1.25rem; }
   text-underline-offset: 0.2em;
   cursor: help;
 }
+.ability-icon { width: 1.15em; height: 1.15em; margin-right: 0.3em; vertical-align: -0.2em; border-radius: 3px; }
 .ability:focus-visible { outline: 2px solid var(--accent); outline-offset: 2px; }
 .ability-tooltip {
   position: fixed;
