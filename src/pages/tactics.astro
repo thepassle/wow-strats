@@ -126,6 +126,7 @@ const raidIcons = ['star', 'circle', 'diamond', 'triangle', 'moon', 'square', 'c
       </section>
       <section id="p-pulse-row">
         <label>Pulse <input type="checkbox" id="p-pulse" /></label>
+        <label>Reverse <input type="checkbox" id="p-pulse-reverse" /></label>
         <label>Pulse grootte <input type="range" id="p-pulse-size" min="1.05" max="5" step="0.05" value="2.5" /></label>
         <label>Pulse snelheid <input type="range" id="p-pulse-speed" min="0.25" max="3" step="0.05" value="1" /></label>
         <label>Pulse kleur <input type="color" id="p-pulse-color" value="#c4a7ff" /></label>
@@ -237,7 +238,7 @@ const raidIcons = ['star', 'circle', 'diamond', 'triangle', 'moon', 'square', 'c
   const specs = new WeakMap<Element, any>();
 
   const f = (id: string) => $<HTMLInputElement>(id);
-  const propEls = { scale: f('p-scale'), rotate: f('p-rotate'), opacity: f('p-opacity'), pulse: f('p-pulse'), pulseSize: f('p-pulse-size'), pulseSpeed: f('p-pulse-speed'), pulseColor: f('p-pulse-color'), aura: f('p-aura'), auraSize: f('p-aura-size'), auraColor: f('p-aura-color'), auraOpacity: f('p-aura-opacity'), fill: f('p-fill'), fillOpacity: f('p-fill-opacity'), coneWidth: f('p-cone-width'), stroke: f('p-stroke'), image: f('p-image'), bossSelect: $<HTMLSelectElement>('p-boss-select'), mobLabel: f('p-mob-label'), mobLabelColor: f('p-mob-label-color'), text: f('p-text'), textSize: f('p-text-size'), textFont: $<HTMLSelectElement>('p-text-font'), textBold: f('p-text-bold'), textColor: f('p-text-color') };
+  const propEls = { scale: f('p-scale'), rotate: f('p-rotate'), opacity: f('p-opacity'), pulse: f('p-pulse'), pulseReverse: f('p-pulse-reverse'), pulseSize: f('p-pulse-size'), pulseSpeed: f('p-pulse-speed'), pulseColor: f('p-pulse-color'), aura: f('p-aura'), auraSize: f('p-aura-size'), auraColor: f('p-aura-color'), auraOpacity: f('p-aura-opacity'), fill: f('p-fill'), fillOpacity: f('p-fill-opacity'), coneWidth: f('p-cone-width'), stroke: f('p-stroke'), image: f('p-image'), bossSelect: $<HTMLSelectElement>('p-boss-select'), mobLabel: f('p-mob-label'), mobLabelColor: f('p-mob-label-color'), text: f('p-text'), textSize: f('p-text-size'), textFont: $<HTMLSelectElement>('p-text-font'), textBold: f('p-text-bold'), textColor: f('p-text-color') };
   const propsPanel = $('t-props');
   const isBossToken = (g: SVGGElement) => g.dataset.mob === '1' && specs.get(g)?.label === 'Boss';
   const syncBossPicker = (image?: string) => {
@@ -276,6 +277,7 @@ const raidIcons = ['star', 'circle', 'diamond', 'triangle', 'moon', 'square', 'c
     body.setAttribute('opacity', String(num(g, 'opacity', 1)));
     const pulse = body.querySelector<SVGElement>(':scope > .pulse')!;
     pulse.classList.toggle('pulsing', g.dataset.pulse === '1');
+    pulse.classList.toggle('reverse', g.dataset.pulseReverse === '1');
     pulse.style.setProperty('--pulse-scale', String(num(g, 'pulseSize', 2.5)));
     pulse.style.setProperty('--pulse-duration', `${1.2 / Math.min(3, Math.max(0.25, num(g, 'pulseSpeed', 1)))}s`);
     pulse.setAttribute('fill', g.dataset.pulseColor ?? '#c4a7ff');
@@ -296,6 +298,7 @@ const raidIcons = ['star', 'circle', 'diamond', 'triangle', 'moon', 'square', 'c
     propEls.rotate.value = String(num(selected, 'rotate', 0));
     propEls.opacity.value = String(num(selected, 'opacity', 1));
     propEls.pulse.checked = selected.dataset.pulse === '1';
+    propEls.pulseReverse.checked = selected.dataset.pulseReverse === '1';
     propEls.pulseSize.value = String(num(selected, 'pulseSize', 2.5));
     propEls.pulseSpeed.value = String(num(selected, 'pulseSpeed', 1));
     propEls.pulseColor.value = selected.dataset.pulseColor ?? '#c4a7ff';
@@ -353,6 +356,11 @@ const raidIcons = ['star', 'circle', 'diamond', 'triangle', 'moon', 'square', 'c
   propEls.pulse.addEventListener('change', () => {
     if (!selected) return;
     selected.dataset.pulse = propEls.pulse.checked ? '1' : '0';
+    applyProps(selected);
+  });
+  propEls.pulseReverse.addEventListener('change', () => {
+    if (!selected) return;
+    selected.dataset.pulseReverse = propEls.pulseReverse.checked ? '1' : '0';
     applyProps(selected);
   });
   propEls.pulseColor.addEventListener('input', () => {
@@ -993,7 +1001,7 @@ const raidIcons = ['star', 'circle', 'diamond', 'triangle', 'moon', 'square', 'c
   const SHAPE_ATTRS: Record<string, string[]> = { circle: ['cx', 'cy', 'r'], rect: ['x', 'y', 'width', 'height'], path: ['d'] };
 
   // Per-item properties from the properties panel, stored only when they differ from the default.
-  const PROPS: [string, string, number | string][] = [['scale', 's', 1], ['rotate', 'ro', 0], ['opacity', 'o', 1], ['pulse', 'pu', '0'], ['pulseSize', 'ps', 2.5], ['pulseSpeed', 'psp', 1], ['pulseColor', 'pc', '#c4a7ff'], ['aura', 'au', '0'], ['auraSize', 'as', 1.8], ['auraColor', 'ac', '#c4a7ff'], ['auraOpacity', 'ao', 0.25]];
+  const PROPS: [string, string, number | string][] = [['scale', 's', 1], ['rotate', 'ro', 0], ['opacity', 'o', 1], ['pulse', 'pu', '0'], ['pulseReverse', 'pr', '0'], ['pulseSize', 'ps', 2.5], ['pulseSpeed', 'psp', 1], ['pulseColor', 'pc', '#c4a7ff'], ['aura', 'au', '0'], ['auraSize', 'as', 1.8], ['auraColor', 'ac', '#c4a7ff'], ['auraOpacity', 'ao', 0.25]];
   const FONTS = ['sans-serif', 'serif', 'monospace', 'Arial', 'Georgia'];
   const shapeOf = (g: Element) => g.querySelector<SVGElement>('circle, rect, path');
   const portraitOf = (g: Element) => g.querySelector('.portrait')?.getAttribute('href') ?? undefined;
@@ -1006,7 +1014,7 @@ const raidIcons = ['star', 'circle', 'diamond', 'triangle', 'moon', 'square', 'c
         const it: any = { x: r1(x), y: r1(y) };
         for (const [key, short, def] of PROPS) {
           const v = g.dataset[key];
-          if (v !== undefined && v !== String(def)) it[short] = key.endsWith('Color') || key === 'pulse' || key === 'aura' ? v : Number(v);
+          if (v !== undefined && v !== String(def)) it[short] = key.endsWith('Color') || key === 'pulse' || key === 'pulseReverse' || key === 'aura' ? v : Number(v);
         }
         if (parent === shapes) {
           const shape = shapeOf(g);
@@ -1173,7 +1181,7 @@ const raidIcons = ['star', 'circle', 'diamond', 'triangle', 'moon', 'square', 'c
         custom = true;
         g.dataset[key] =
           key.endsWith('Color') ? (COLOR.test(it[short]) ? it[short] : '#c4a7ff')
-          : key === 'pulse' || key === 'aura' ? (it[short] === '1' ? '1' : '0')
+          : key === 'pulse' || key === 'pulseReverse' || key === 'aura' ? (it[short] === '1' ? '1' : '0')
           : String(clamp(it[short], key === 'rotate' ? -180 : key === 'auraSize' ? 1.1 : key === 'auraOpacity' ? 0.05 : key === 'pulseSize' ? 1.05 : key === 'pulseSpeed' ? 0.25 : 0, key === 'rotate' ? 180 : key === 'auraSize' ? 4 : key === 'auraOpacity' ? 0.8 : key === 'pulseSize' ? 5 : key === 'pulseSpeed' ? 3 : 5, key === 'rotate' ? 0 : key === 'auraSize' ? 1.8 : key === 'auraOpacity' ? 0.25 : key === 'pulseSize' ? 2.5 : 1));
       }
       if (custom) applyProps(g);
