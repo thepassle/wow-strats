@@ -1,5 +1,6 @@
 // <tactic-viewer tactic="..."> renders a tactic from the tactics tool inline.
 // The `tactic` attribute holds the same string as the share url (`#s=<tactic>`); a full share url is accepted too.
+// The optional `size` attribute is `small`, `medium`, or `large` (the default).
 // Tokens can be dragged around; the pencil button opens the full editor with the current positions.
 const NS = 'http://www.w3.org/2000/svg';
 const COLOR = /^#[0-9a-f]{6}$/i;
@@ -83,6 +84,9 @@ const wrapLabel = (text: SVGTextElement, label: string, r: number) => {
 
 const STYLE = `
   :host { display: block; position: relative; margin: 1.25rem 0; border: 1px solid var(--border, #2c3342); border-radius: 8px; overflow: hidden; background: #12141a; }
+  :host([size="small"]), :host([size="medium"]) { box-sizing: border-box; margin-inline: auto; }
+  :host([size="small"]) { width: 50%; }
+  :host([size="medium"]) { width: 75%; }
   svg { display: block; width: 100%; height: auto; user-select: none; }
   .item.movable { cursor: grab; touch-action: none; }
   .item.dragging { cursor: grabbing; }
