@@ -1,0 +1,341 @@
+// <tactic-viewer tactic="..."> renders a tactic from the tactics tool inline.
+// The `tactic` attribute holds the same string as the share url (`#s=<tactic>`); a full share url is accepted too.
+// Tokens can be dragged around; the pencil button opens the full editor with the current positions.
+const NS = 'http://www.w3.org/2000/svg';
+const COLOR = /^#[0-9a-f]{6}$/i;
+const PATH = /^[MLAZ0-9eE.,\s-]*$/;
+const ROLE_ICON = /^\/role-icons\/(tank|healer|melee|ranged)\.svg$/;
+const GLOW: Record<string, [string, number]> = {
+  star: ['#ffd23c', 1], circle: ['#ff8a1f', 1], diamond: ['#b05cff', 1], triangle: ['#3ecf6e', 1],
+  moon: ['#9ec8ff', 1], square: ['#2f8cff', 1], cross: ['#ff3b30', 1], skull: ['#ffffff', 0.9],
+};
+const FONTS = ['sans-serif', 'serif', 'monospace', 'Arial', 'Georgia'];
+const SHAPE_ATTRS: Record<string, string[]> = { circle: ['cx', 'cy', 'r'], rect: ['x', 'y', 'width', 'height'], path: ['d'] };
+// [dataset key, short key in the share format, default, min, max]
+const PROPS: [string, string, number | string, number, number][] = [
+  ['scale', 's', 1, 0, 5], ['rotate', 'ro', 0, -180, 180], ['opacity', 'o', 1, 0, 5],
+  ['pulse', 'pu', '0', 0, 0], ['pulseReverse', 'pr', '0', 0, 0], ['pulseSize', 'ps', 2.5, 1.05, 5], ['pulseSpeed', 'psp', 1, 0.25, 3], ['pulseColor', 'pc', '#c4a7ff', 0, 0],
+  ['aura', 'au', '0', 0, 0], ['auraSize', 'as', 1.8, 1.1, 4], ['auraColor', 'ac', '#c4a7ff', 0, 0], ['auraOpacity', 'ao', 0.25, 0.05, 0.8],
+];
+
+const safeUrl = (u: unknown) => (typeof u === 'string' && u.startsWith('/') && !u.startsWith('//') ? u : undefined);
+const safeImageUrl = (u: unknown) =>
+  typeof u === 'string'
+    && u.length <= 5_000_000
+    && ((u.startsWith('/') && !u.startsWith('//')) || /^data:image\/[a-zA-Z0-9.+-]+;base64,[A-Za-z0-9+/=_-]+$/.test(u))
+    ? u
+    : undefined;
+const fin = (v: unknown, d = 0) => (Number.isFinite(Number(v)) ? Number(v) : d);
+const clamp = (v: unknown, lo: number, hi: number, d: number) => Math.min(hi, Math.max(lo, fin(v, d)));
+const r1 = (n: number) => Math.round(n * 10) / 10;
+
+const toB64 = (buf: ArrayBuffer) => {
+  let bin = '';
+  new Uint8Array(buf).forEach((b) => (bin += String.fromCharCode(b)));
+  return btoa(bin).replace(/\+/g, '-').replace(/\//g, '_').replace(/=+$/, '');
+};
+const fromB64 = (s: string) => Uint8Array.from(atob(s.replace(/-/g, '+').replace(/_/g, '/')), (c) => c.charCodeAt(0));
+const pipe = async (data: BlobPart, stream: CompressionStream | DecompressionStream) =>
+  new Response(new Blob([data]).stream().pipeThrough(stream)).arrayBuffer();
+const encode = async (data: unknown) => toB64(await pipe(JSON.stringify(data), new CompressionStream('deflate-raw')));
+const decode = async (s: string) => JSON.parse(new TextDecoder().decode(await pipe(fromB64(s), new DecompressionStream('deflate-raw'))));
+
+const el = (tag: string, attrs: Record<string, string | number> = {}) => {
+  const n = document.createElementNS(NS, tag);
+  for (const [k, v] of Object.entries(attrs)) n.setAttribute(k, String(v));
+  return n;
+};
+
+const wrapLabel = (text: SVGTextElement, label: string, r: number) => {
+  const maxWidth = r * 1.55;
+  const measure = (value: string) => {
+    text.textContent = value;
+    return text.getComputedTextLength();
+  };
+  const lines: string[] = [];
+  let line = '';
+  for (const word of label.trim().split(/\s+/).filter(Boolean)) {
+    const candidate = line ? `${line} ${word}` : word;
+    if (measure(candidate) <= maxWidth) {
+      line = candidate;
+      continue;
+    }
+    if (line) lines.push(line);
+    line = '';
+    let part = '';
+    for (const character of Array.from(word)) {
+      if (part && measure(part + character) > maxWidth) {
+        lines.push(part);
+        part = '';
+      }
+      part += character;
+    }
+    line = part;
+  }
+  if (line || !lines.length) lines.push(line);
+  const lineHeight = Number(text.getAttribute('font-size')) * 1.05;
+  text.replaceChildren(...lines.map((value, index) => {
+    const tspan = el('tspan', { x: 0, dy: index ? lineHeight : -((lines.length - 1) * lineHeight) / 2 });
+    tspan.textContent = value;
+    return tspan;
+  }));
+};
+
+const STYLE = `
+  :host { display: block; position: relative; margin: 1.25rem 0; border: 1px solid var(--border, #2c3342); border-radius: 8px; overflow: hidden; background: #12141a; }
+  svg { display: block; width: 100%; height: auto; user-select: none; }
+  .item.movable { cursor: grab; touch-action: none; }
+  .item.dragging { cursor: grabbing; }
+  .pulse { opacity: 0; }
+  .pulse.pulsing { transform-box: fill-box; transform-origin: center; animation: pulse var(--pulse-duration, 1.2s) ease-out infinite; }
+  .pulse.pulsing.reverse { animation-direction: reverse; }
+  @keyframes pulse { 0% { transform: scale(1); opacity: 0.5; } 100% { transform: scale(var(--pulse-scale, 2.5)); opacity: 0; } }
+  @media (prefers-reduced-motion: reduce) { .pulse.pulsing { animation: none; } }
+  .edit { position: absolute; top: 8px; right: 8px; display: grid; place-items: center; width: 34px; height: 34px; border-radius: 6px; border: 1px solid var(--border, #2c3342); background: rgba(27, 31, 41, 0.9); color: var(--text, #e6e8ee); }
+  .edit:hover, .edit:focus-visible { color: var(--accent, #f0b43c); border-color: var(--accent, #f0b43c); }
+  .edit svg { width: 18px; height: 18px; fill: none; stroke: currentColor; stroke-width: 2; stroke-linecap: round; stroke-linejoin: round; }
+  .error { padding: 1rem; color: var(--muted, #9aa3b5); font-size: 0.9rem; }
+`;
+
+let instances = 0;
+
+class TacticViewer extends HTMLElement {
+  static observedAttributes = ['tactic', 'editor'];
+  #data: any;
+  #root = this.attachShadow({ mode: 'open' });
+  #id = ++instances;
+  #version = 0;
+
+  connectedCallback() {
+    this.#load();
+  }
+
+  attributeChangedCallback() {
+    if (this.isConnected) this.#load();
+  }
+
+  get #code() {
+    const value = (this.getAttribute('tactic') ?? '').trim();
+    return value.match(/#s=([\w-]+)/)?.[1] ?? (/^[\w-]+$/.test(value) ? value : '');
+  }
+
+  async #load() {
+    const version = ++this.#version;
+    const style = document.createElement('style');
+    style.textContent = STYLE;
+    try {
+      if (!this.#code) throw new Error('empty');
+      const data = await decode(this.#code);
+      if (version !== this.#version) return;
+      this.#data = data;
+      this.#root.replaceChildren(style);
+      this.#render(data);
+    } catch {
+      if (version !== this.#version) return;
+      const error = document.createElement('div');
+      error.className = 'error';
+      error.textContent = 'Kon de tactic niet laden.';
+      this.#root.replaceChildren(style, error);
+    }
+  }
+
+  #render(data: any) {
+    const v = {
+      x: fin(data?.view?.x),
+      y: fin(data?.view?.y),
+      w: clamp(data?.view?.w, 100, 8000, 1000),
+      h: clamp(data?.view?.h, 70, 8000, 700),
+    };
+    const svg = el('svg', { viewBox: `${v.x} ${v.y} ${v.w} ${v.h}`, role: 'img', 'aria-label': 'Tactic' }) as SVGSVGElement;
+    svg.style.aspectRatio = `${v.w} / ${v.h}`;
+    const defs = el('defs');
+    for (const [name, [color, opacity]] of Object.entries(GLOW)) {
+      const filter = el('filter', { id: `glow-${name}`, x: '-100%', y: '-100%', width: '300%', height: '300%' });
+      filter.append(el('feDropShadow', { dx: 0, dy: 0, stdDeviation: 9, 'flood-color': color, 'flood-opacity': opacity }));
+      defs.append(filter);
+    }
+    const pattern = el('pattern', { id: 'grid', width: 50, height: 50, patternUnits: 'userSpaceOnUse' });
+    pattern.append(el('path', { d: 'M50 0H0V50', fill: 'none', stroke: '#2c3342', 'stroke-width': 1 }));
+    defs.append(pattern);
+    svg.append(defs, el('rect', { x: -5000, y: -5000, width: 10000, height: 10000, fill: 'url(#grid)' }));
+
+    const bg = data?.background;
+    const bgSrc = safeImageUrl(bg?.src);
+    if (bgSrc) {
+      svg.append(el('image', {
+        href: bgSrc, x: 0, y: 0, opacity: 0.85,
+        width: clamp(bg.w, 100, 8000, 1000),
+        height: clamp(bg.h, 100, 8000, 700),
+        preserveAspectRatio: ['xMidYMid meet', 'xMidYMid slice', 'none'].includes(bg.fit) ? bg.fit : 'xMidYMid meet',
+      }));
+    }
+
+    const edit = document.createElement('a');
+    edit.className = 'edit';
+    edit.title = 'Open in editor';
+    edit.setAttribute('aria-label', 'Open in editor');
+    edit.innerHTML = '<svg viewBox="0 0 24 24" aria-hidden="true"><path d="M12 20h9M16.5 3.5a2.12 2.12 0 0 1 3 3L7 19l-4 1 1-4Z" /></svg>';
+    // The svg must be rendered before items can be measured (getBBox, getComputedTextLength).
+    this.#root.append(svg, edit);
+
+    const items = Array.isArray(data?.items) ? data.items.slice(0, 600) : [];
+    data.items = items;
+    items.forEach((it: any, index: number) => {
+      const g = this.#item(svg, it, index);
+      if (g) svg.append(g);
+    });
+
+    this.#syncLink(edit);
+  }
+
+  #item(svg: SVGSVGElement, it: any, index: number) {
+    const g = el('g', { class: 'item' }) as SVGGElement;
+    g.setAttribute('transform', `translate(${fin(it.x)} ${fin(it.y)})`);
+    const content = el('g', { class: 'content' });
+    const body = el('g', { class: 'body' });
+    body.append(content);
+    g.append(body);
+    svg.append(g);
+    let movable = true;
+    const cid = `clip-${this.#id}-${index}`;
+
+    if (it.k === 'tok') {
+      const r = clamp(it.r, 4, 200, 20);
+      const color = COLOR.test(it.color) ? it.color : '#8b93a7';
+      const image = safeUrl(it.image);
+      const icon = typeof it.icon === 'string' && ROLE_ICON.test(it.icon) ? it.icon : undefined;
+      const label = String(it.mob && typeof it.labelText === 'string' ? it.labelText : it.label ?? '').slice(0, 200);
+      const opacity = it.mob && it.fillOpacity !== undefined ? clamp(it.fillOpacity, 0, 1, 1) : image ? 0.2 : 1;
+      content.append(el('circle', { r, fill: color, stroke: '#fff', 'stroke-width': 2, 'fill-opacity': opacity }));
+      if (image) {
+        const clip = el('clipPath', { id: cid });
+        clip.append(el('circle', { r: r - 1 }));
+        content.append(clip, el('image', { href: image, x: -r, y: -r, width: r * 2, height: r * 2, 'clip-path': `url(#${cid})`, preserveAspectRatio: 'xMidYMid slice' }));
+      }
+      if (icon) {
+        const size = r * 1.1;
+        content.append(el('image', { href: icon, x: -size / 2, y: -size / 2, width: size, height: size, 'pointer-events': 'none' }));
+      } else {
+        const text = el('text', { 'text-anchor': 'middle', 'dominant-baseline': 'central', 'font-size': Math.max(10, r * 0.38), fill: COLOR.test(it.labelColor) ? it.labelColor : '#12141a', 'font-weight': 700, 'pointer-events': 'none' }) as SVGTextElement;
+        content.append(text);
+        wrapLabel(text, label, r);
+        if (image) text.setAttribute('display', 'none');
+      }
+      const title = el('title');
+      title.textContent = label;
+      content.append(title);
+    } else if (it.k === 'ico' && it.name in GLOW) {
+      content.append(el('image', { href: `/raid-icons/${it.name}.png`, x: -20, y: -20, width: 40, height: 40, filter: `url(#glow-${it.name})` }));
+    } else if (it.k === 'img') {
+      const src = safeImageUrl(it.src);
+      if (!src) return g.remove();
+      const w = clamp(it.w, 20, 2000, 180);
+      const h = clamp(it.h, 20, 2000, 130);
+      content.append(el('image', { href: src, x: -w / 2, y: -h / 2, width: w, height: h, preserveAspectRatio: 'xMidYMid meet' }));
+    } else if (it.k === 'txt') {
+      const text = el('text', {
+        'text-anchor': 'middle', 'dominant-baseline': 'central', 'font-size': clamp(it.size, 8, 144, 32),
+        'font-family': FONTS.includes(it.font) ? it.font : 'sans-serif', 'font-weight': it.bold ? 'bold' : 'normal',
+        fill: COLOR.test(it.fill) ? it.fill : '#ffffff',
+      });
+      text.textContent = String(it.text ?? '').slice(0, 200);
+      content.append(text);
+    } else if (it.k === 'shp' && SHAPE_ATTRS[it.tag]) {
+      movable = false;
+      const stroke = COLOR.test(it.c) ? it.c : '#ffffff';
+      const attrs: Record<string, string | number> = { stroke, 'stroke-width': 4 };
+      if (it.tag === 'path') {
+        Object.assign(attrs, {
+          fill: it.st === 'cone' ? (COLOR.test(it.f) ? it.f : stroke) : 'none',
+          'fill-opacity': it.st === 'cone' ? clamp(it.fo, 0, 1, 1) : 1,
+          'stroke-linecap': 'round', 'stroke-linejoin': 'round',
+          d: PATH.test(it.a?.d) ? it.a.d : '',
+        });
+      } else {
+        Object.assign(attrs, { fill: COLOR.test(it.f) ? it.f : stroke, 'fill-opacity': clamp(it.fo, 0, 1, 1) });
+        for (const k of SHAPE_ATTRS[it.tag]!) attrs[k] = fin(it.a?.[k]);
+      }
+      content.append(el(it.tag, attrs));
+    } else {
+      return g.remove();
+    }
+
+    const p: Record<string, any> = {};
+    for (const [key, short, def, lo, hi] of PROPS) {
+      const raw = it[short];
+      if (raw === undefined) p[key] = def;
+      else if (typeof def === 'string') p[key] = key.endsWith('Color') ? (COLOR.test(raw) ? raw : def) : raw === '1' ? '1' : '0';
+      else p[key] = clamp(raw, lo, hi, def);
+    }
+    const b = content.getBBox();
+    const cx = b.x + b.width / 2;
+    const cy = b.y + b.height / 2;
+    body.setAttribute('transform', `translate(${cx} ${cy}) rotate(${p.rotate}) scale(${p.scale}) translate(${-cx} ${-cy})`);
+    body.setAttribute('opacity', String(p.opacity));
+    const ellipse = (cls: string) => el('ellipse', { class: cls, cx, cy, rx: Math.max(b.width / 2, 4), ry: Math.max(b.height / 2, 4), 'pointer-events': 'none' }) as SVGElement;
+    const aura = ellipse('aura');
+    aura.setAttribute('transform', `translate(${cx} ${cy}) scale(${p.auraSize}) translate(${-cx} ${-cy})`);
+    aura.setAttribute('fill', p.auraColor);
+    aura.setAttribute('fill-opacity', String(p.auraOpacity));
+    if (p.aura !== '1') aura.setAttribute('display', 'none');
+    const pulse = ellipse('pulse');
+    pulse.classList.toggle('pulsing', p.pulse === '1');
+    pulse.classList.toggle('reverse', p.pulseReverse === '1');
+    pulse.style.setProperty('--pulse-scale', String(p.pulseSize));
+    pulse.style.setProperty('--pulse-duration', `${1.2 / p.pulseSpeed}s`);
+    pulse.setAttribute('fill', p.pulseColor);
+    body.prepend(aura, pulse);
+
+    if (movable) this.#makeDraggable(g, it);
+    return g;
+  }
+
+  #makeDraggable(g: SVGGElement, it: any) {
+    g.classList.add('movable');
+    g.addEventListener('pointerdown', (e) => {
+      if (e.button !== 0) return;
+      const svg = g.ownerSVGElement!;
+      const toWorld = (ev: PointerEvent) => new DOMPoint(ev.clientX, ev.clientY).matrixTransform(svg.getScreenCTM()!.inverse());
+      const start = toWorld(e);
+      const origin = { x: fin(it.x), y: fin(it.y) };
+      // keep the dragged token on top (before capturing, since re-parenting can release capture)
+      svg.append(g);
+      g.setPointerCapture(e.pointerId);
+      g.classList.add('dragging');
+      const move = (ev: PointerEvent) => {
+        const p = toWorld(ev);
+        it.x = r1(origin.x + p.x - start.x);
+        it.y = r1(origin.y + p.y - start.y);
+        g.setAttribute('transform', `translate(${it.x} ${it.y})`);
+      };
+      const end = () => {
+        g.classList.remove('dragging');
+        g.removeEventListener('pointermove', move);
+        g.removeEventListener('pointerup', end);
+        g.removeEventListener('pointercancel', end);
+        // mirror the new stacking order in the data so the editor shows the same thing
+        const items: any[] = this.#data.items;
+        const i = items.indexOf(it);
+        if (i >= 0) items.push(...items.splice(i, 1));
+        const edit = this.#root.querySelector<HTMLAnchorElement>('.edit');
+        if (edit) this.#syncLink(edit);
+      };
+      g.addEventListener('pointermove', move);
+      g.addEventListener('pointerup', end);
+      g.addEventListener('pointercancel', end);
+    });
+  }
+
+  async #syncLink(edit: HTMLAnchorElement) {
+    const base = this.getAttribute('editor') || '/tactics';
+    const data = this.#data;
+    try {
+      const code = await encode(data);
+      if (data === this.#data) edit.href = `${base}#s=${code}`;
+    } catch {
+      edit.href = base;
+    }
+  }
+}
+
+if (!customElements.get('tactic-viewer')) customElements.define('tactic-viewer', TacticViewer);
