@@ -140,6 +140,9 @@ const raidIcons = ['star', 'circle', 'diamond', 'triangle', 'moon', 'square', 'c
         <label>Achtergrondkleur <input type="color" id="p-fill" value="#ffffff" /></label>
         <label>Achtergrond dekking <input type="range" id="p-fill-opacity" min="0" max="1" step="0.05" value="1" /></label>
       </section>
+      <section id="p-cone-row" hidden>
+        <label>Kegelbreedte <input type="range" id="p-cone-width" min="15" max="180" step="5" value="60" /></label>
+      </section>
       <section id="p-mob-label-row" hidden>
         <label>Naam <input type="text" id="p-mob-label" /></label>
         <label>Tekstkleur <input type="color" id="p-mob-label-color" value="#12141a" /></label>
@@ -234,7 +237,7 @@ const raidIcons = ['star', 'circle', 'diamond', 'triangle', 'moon', 'square', 'c
   const specs = new WeakMap<Element, any>();
 
   const f = (id: string) => $<HTMLInputElement>(id);
-  const propEls = { scale: f('p-scale'), rotate: f('p-rotate'), opacity: f('p-opacity'), pulse: f('p-pulse'), pulseSize: f('p-pulse-size'), pulseSpeed: f('p-pulse-speed'), pulseColor: f('p-pulse-color'), aura: f('p-aura'), auraSize: f('p-aura-size'), auraColor: f('p-aura-color'), auraOpacity: f('p-aura-opacity'), fill: f('p-fill'), fillOpacity: f('p-fill-opacity'), stroke: f('p-stroke'), image: f('p-image'), bossSelect: $<HTMLSelectElement>('p-boss-select'), mobLabel: f('p-mob-label'), mobLabelColor: f('p-mob-label-color'), text: f('p-text'), textSize: f('p-text-size'), textFont: $<HTMLSelectElement>('p-text-font'), textBold: f('p-text-bold'), textColor: f('p-text-color') };
+  const propEls = { scale: f('p-scale'), rotate: f('p-rotate'), opacity: f('p-opacity'), pulse: f('p-pulse'), pulseSize: f('p-pulse-size'), pulseSpeed: f('p-pulse-speed'), pulseColor: f('p-pulse-color'), aura: f('p-aura'), auraSize: f('p-aura-size'), auraColor: f('p-aura-color'), auraOpacity: f('p-aura-opacity'), fill: f('p-fill'), fillOpacity: f('p-fill-opacity'), coneWidth: f('p-cone-width'), stroke: f('p-stroke'), image: f('p-image'), bossSelect: $<HTMLSelectElement>('p-boss-select'), mobLabel: f('p-mob-label'), mobLabelColor: f('p-mob-label-color'), text: f('p-text'), textSize: f('p-text-size'), textFont: $<HTMLSelectElement>('p-text-font'), textBold: f('p-text-bold'), textColor: f('p-text-color') };
   const propsPanel = $('t-props');
   const isBossToken = (g: SVGGElement) => g.dataset.mob === '1' && specs.get(g)?.label === 'Boss';
   const syncBossPicker = (image?: string) => {
@@ -303,10 +306,13 @@ const raidIcons = ['star', 'circle', 'diamond', 'triangle', 'moon', 'square', 'c
     const shape = isTool(selected) ? toolShape(selected) : null;
     const mob = mobCircle(selected);
     const fillable = mob || (shape && (shape.tagName === 'circle' || shape.tagName === 'rect' || (shape.tagName === 'path' && selected.dataset.shapeType === 'cone')));
+    const cone = selected.dataset.shapeType === 'cone' ? shape : null;
     const hideEffects = selected.dataset.text === '1' || shape?.tagName === 'path';
     $('p-pulse-row').hidden = hideEffects;
     $('p-aura-row').hidden = hideEffects;
     $('p-fill-row').hidden = !fillable;
+    $('p-cone-row').hidden = !cone;
+    if (cone) propEls.coneWidth.value = selected.dataset.coneWidth ?? '60';
     const label = mobLabel(selected);
     $('p-mob-label-row').hidden = !label;
     if (label) {
@@ -373,6 +379,16 @@ const raidIcons = ['star', 'circle', 'diamond', 'triangle', 'moon', 'square', 'c
   );
   propEls.fill.addEventListener('input', () => selected && fillTarget(selected)?.setAttribute('fill', propEls.fill.value));
   propEls.fillOpacity.addEventListener('input', () => selected && fillTarget(selected)?.setAttribute('fill-opacity', propEls.fillOpacity.value));
+  propEls.coneWidth.addEventListener('input', () => {
+    if (!selected || selected.dataset.shapeType !== 'cone') return;
+    selected.dataset.coneWidth = propEls.coneWidth.value;
+    const shape = toolShape(selected);
+    if (!shape) return;
+    const geometry = ['coneX', 'coneY', 'coneRadius', 'coneAngle'].map((key) => Number(selected!.dataset[key]));
+    if (geometry.every(Number.isFinite)) {
+      shape.setAttribute('d', conePath(geometry[0]!, geometry[1]!, geometry[2]!, geometry[3]!, Number(propEls.coneWidth.value)));
+    }
+  });
   propEls.mobLabel.addEventListener('input', () => {
     if (!selected) return;
     const label = mobLabel(selected);
@@ -414,6 +430,32 @@ const raidIcons = ['star', 'circle', 'diamond', 'triangle', 'moon', 'square', 'c
   };
   const place = (g: SVGGElement, x: number, y: number) => {
     g.setAttribute('transform', `translate(${x} ${y})`);
+  };
+  const conePath = (x: number, y: number, radius: number, angle: number, width: number) => {
+    const half = Math.min(180, Math.max(15, width)) * Math.PI / 360;
+    const left = { x: x + radius * Math.cos(angle - half), y: y + radius * Math.sin(angle - half) };
+    const right = { x: x + radius * Math.cos(angle + half), y: y + radius * Math.sin(angle + half) };
+    return `M${x} ${y} L${left.x} ${left.y} A${radius} ${radius} 0 0 1 ${right.x} ${right.y} Z`;
+  };
+  const setConeGeometry = (g: SVGGElement, shape: SVGElement, x: number, y: number, radius: number, angle: number, width: number) => {
+    g.dataset.coneX = String(x);
+    g.dataset.coneY = String(y);
+    g.dataset.coneRadius = String(radius);
+    g.dataset.coneAngle = String(angle);
+    g.dataset.coneWidth = String(width);
+    shape.setAttribute('d', conePath(x, y, radius, angle, width));
+  };
+  const coneGeometryFromPath = (d: string) => {
+    const n = '(-?(?:\\d+(?:\\.\\d*)?|\\.\\d+)(?:[eE][+-]?\\d+)?)';
+    const match = new RegExp(`^M${n}\\s+${n}\\s+L${n}\\s+${n}\\s+A${n}\\s+${n}\\s+0\\s+0\\s+1\\s+${n}\\s+${n}\\s+Z$`).exec(d);
+    if (!match) return null;
+    const [, x, y, lx, ly, radius, , rx, ry] = match;
+    const values = [x, y, lx, ly, radius, rx, ry].map(Number);
+    if (!values.every(Number.isFinite)) return null;
+    const [originX, originY, leftX, leftY, r, rightX, rightY] = values as [number, number, number, number, number, number, number];
+    const angle = Math.atan2((leftY + rightY) / 2 - originY, (leftX + rightX) / 2 - originX);
+    const half = Math.atan2(leftY - originY, leftX - originX) - angle;
+    return { x: originX, y: originY, radius: r, angle, width: Math.min(180, Math.max(15, Math.abs(half * 360 / Math.PI))) };
   };
   const el = <K extends keyof SVGElementTagNameMap>(tag: K, attrs: Record<string, string | number> = {}) => {
     const n = document.createElementNS(NS, tag);
@@ -831,6 +873,7 @@ const raidIcons = ['star', 'circle', 'diamond', 'triangle', 'moon', 'square', 'c
     } else if (tool === 'cone') {
       shape = el('path', { ...common, d: `M${p.x} ${p.y} L${p.x} ${p.y} A0 0 0 0 1 ${p.x} ${p.y} Z`, 'stroke-linecap': 'round', 'stroke-linejoin': 'round' });
       g.dataset.shapeType = 'cone';
+      g.dataset.coneWidth = '60';
       drag = { kind: 'draw', g, shape, start: p, origin: p };
     } else if (tool === 'arrow') {
       shape = el('path', { ...common, fill: 'none', 'stroke-linecap': 'round', 'stroke-linejoin': 'round', d: '' });
@@ -891,10 +934,7 @@ const raidIcons = ['star', 'circle', 'diamond', 'triangle', 'moon', 'square', 'c
         const dy = p.y - y1;
         const radius = Math.max(1, Math.hypot(dx, dy));
         const angle = Math.atan2(dy, dx);
-        const spread = Math.PI / 6;
-        const left = { x: x1 + radius * Math.cos(angle - spread), y: y1 + radius * Math.sin(angle - spread) };
-        const right = { x: x1 + radius * Math.cos(angle + spread), y: y1 + radius * Math.sin(angle + spread) };
-        drag.shape.setAttribute('d', `M${x1} ${y1} L${left.x} ${left.y} A${radius} ${radius} 0 0 1 ${right.x} ${right.y} Z`);
+        setConeGeometry(drag.g!, drag.shape, x1, y1, radius, angle, Number(drag.g!.dataset.coneWidth ?? 60));
       } else if (tool === 'circle') {
         drag.shape.setAttribute('r', String(Math.hypot(p.x - drag.start.x, p.y - drag.start.y)));
       } else {
@@ -979,6 +1019,17 @@ const raidIcons = ['star', 'circle', 'diamond', 'triangle', 'moon', 'square', 'c
           }
           Object.assign(it, { k: 'shp', tag, a, c: shape.getAttribute('stroke'), st: g.dataset.shapeType });
           Object.assign(it, { f: shape.getAttribute('fill'), fo: Number(shape.getAttribute('fill-opacity') ?? 1) });
+          if (g.dataset.shapeType === 'cone') {
+            Object.assign(it, {
+              cone: {
+                x: Number(g.dataset.coneX),
+                y: Number(g.dataset.coneY),
+                radius: Number(g.dataset.coneRadius),
+                angle: Number(g.dataset.coneAngle),
+                width: Number(g.dataset.coneWidth ?? 60),
+              },
+            });
+          }
         } else if (g.dataset.uploadImage === '1') {
           const spec = specs.get(g);
           const image = g.querySelector('image');
@@ -1103,7 +1154,16 @@ const raidIcons = ['star', 'circle', 'diamond', 'triangle', 'moon', 'square', 'c
         }
         g = newItem(0, 0, shapes);
         g.append(el(it.tag, attrs));
-        if (it.st === 'cone') g.dataset.shapeType = 'cone';
+        if (it.st === 'cone') {
+          g.dataset.shapeType = 'cone';
+          const previousGeometry = coneGeometryFromPath(String(attrs.d));
+          const x = clamp(it.cone?.x, -1000000, 1000000, previousGeometry?.x ?? 0);
+          const y = clamp(it.cone?.y, -1000000, 1000000, previousGeometry?.y ?? 0);
+          const radius = clamp(it.cone?.radius, 1, 8000, previousGeometry?.radius ?? 1);
+          const angle = clamp(it.cone?.angle, -Math.PI * 2, Math.PI * 2, previousGeometry?.angle ?? 0);
+          const width = clamp(it.cone?.width, 15, 180, previousGeometry?.width ?? 60);
+          setConeGeometry(g, g.querySelector('path')!, x, y, radius, angle, width);
+        }
       }
       if (!g) continue;
       place(g, fin(it.x), fin(it.y));
