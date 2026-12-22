@@ -1,6 +1,7 @@
 // <tactic-viewer tactic="..."> renders a tactic from the tactics tool inline.
 // The `tactic` attribute holds the same string as the share url (`#s=<tactic>`); a full share url is accepted too.
 // The optional `size` attribute is `small`, `medium`, or `large` (the default).
+// The optional `tactic-label` attribute displays a label above the tactic.
 // Tokens can be dragged around; the pencil button opens the full editor with the current positions.
 const NS = 'http://www.w3.org/2000/svg';
 const COLOR = /^#[0-9a-f]{6}$/i;
@@ -87,6 +88,8 @@ const STYLE = `
   :host([size="small"]), :host([size="medium"]) { box-sizing: border-box; margin-inline: auto; }
   :host([size="small"]) { width: 50%; }
   :host([size="medium"]) { width: 75%; }
+  .label { padding: 0.5rem 1rem; text-align: center; overflow-wrap: anywhere; font-weight: 600; color: var(--text, #e6e8ee); background: var(--panel, #1b1f29); border-bottom: 1px solid var(--border, #2c3342); }
+  .canvas { position: relative; }
   svg { display: block; width: 100%; height: auto; user-select: none; }
   .item.movable { cursor: grab; touch-action: none; }
   .item.dragging { cursor: grabbing; }
@@ -104,7 +107,7 @@ const STYLE = `
 let instances = 0;
 
 class TacticViewer extends HTMLElement {
-  static observedAttributes = ['tactic', 'editor'];
+  static observedAttributes = ['tactic', 'editor', 'tactic-label'];
   #data: any;
   #root = this.attachShadow({ mode: 'open' });
   #id = ++instances;
@@ -114,8 +117,26 @@ class TacticViewer extends HTMLElement {
     this.#load();
   }
 
-  attributeChangedCallback() {
-    if (this.isConnected) this.#load();
+  attributeChangedCallback(name: string) {
+    if (!this.isConnected) return;
+    if (name === 'tactic-label') this.#updateLabel();
+    else this.#load();
+  }
+
+  #updateLabel() {
+    const value = (this.getAttribute('tactic-label') ?? '').trim();
+    let label = this.#root.querySelector<HTMLDivElement>('.label');
+    if (value) {
+      if (!label) {
+        label = document.createElement('div');
+        label.className = 'label';
+        this.#root.querySelector('style')?.after(label);
+      }
+      label.textContent = value;
+    } else {
+      label?.remove();
+    }
+    this.#root.querySelector('svg[role="img"]')?.setAttribute('aria-label', value || 'Tactic');
   }
 
   get #code() {
@@ -133,6 +154,7 @@ class TacticViewer extends HTMLElement {
       if (version !== this.#version) return;
       this.#data = data;
       this.#root.replaceChildren(style);
+      this.#updateLabel();
       this.#render(data);
     } catch {
       if (version !== this.#version) return;
@@ -140,6 +162,7 @@ class TacticViewer extends HTMLElement {
       error.className = 'error';
       error.textContent = 'Kon de tactic niet laden.';
       this.#root.replaceChildren(style, error);
+      this.#updateLabel();
     }
   }
 
@@ -150,7 +173,7 @@ class TacticViewer extends HTMLElement {
       w: clamp(data?.view?.w, 100, 8000, 1000),
       h: clamp(data?.view?.h, 70, 8000, 700),
     };
-    const svg = el('svg', { viewBox: `${v.x} ${v.y} ${v.w} ${v.h}`, role: 'img', 'aria-label': 'Tactic' }) as SVGSVGElement;
+    const svg = el('svg', { viewBox: `${v.x} ${v.y} ${v.w} ${v.h}`, role: 'img', 'aria-label': (this.getAttribute('tactic-label') ?? '').trim() || 'Tactic' }) as SVGSVGElement;
     svg.style.aspectRatio = `${v.w} / ${v.h}`;
     const defs = el('defs');
     for (const [name, [color, opacity]] of Object.entries(GLOW)) {
@@ -180,7 +203,10 @@ class TacticViewer extends HTMLElement {
     edit.setAttribute('aria-label', 'Open in editor');
     edit.innerHTML = '<svg viewBox="0 0 24 24" aria-hidden="true"><path d="M12 20h9M16.5 3.5a2.12 2.12 0 0 1 3 3L7 19l-4 1 1-4Z" /></svg>';
     // The svg must be rendered before items can be measured (getBBox, getComputedTextLength).
-    this.#root.append(svg, edit);
+    const canvas = document.createElement('div');
+    canvas.className = 'canvas';
+    canvas.append(svg, edit);
+    this.#root.append(canvas);
 
     const items = Array.isArray(data?.items) ? data.items.slice(0, 600) : [];
     data.items = items;
