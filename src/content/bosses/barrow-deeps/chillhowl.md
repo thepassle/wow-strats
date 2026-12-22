@@ -39,3 +39,7 @@ videos:
 - Chillhowl doet **rimeslam** ability, en die applied stacks van **bitter cold**, increases dmg taken by 2% per stack.
   - Deze debuff gaat niet weg, blijft stacken
   - Tussen 10-15 stacks, wil je van tank wisselen, en defensive CDs gebruiken
+
+## Mock tactic
+
+<tactic-viewer tactic="#s=vdNBb5swFAfwr4L-u7qpcSAQ36Zu0y7VprSXqdrBGAMWDu4MJOmifPfJ0FRpSI8ZByQ_nv17D3h7bMAZwUarLfgeO3BK8DLct-AhpZSgAk8oPRBkQtals32T-9zWSfCmN2aSSlDoDhy7e53_utd5sFaqw4FAd2rdgj_tUYOjrZ5B0IkSHFI7aRSIryCmYw3ziBIIT8mxLjkW5sDDMD0QSHB8irNMFgUIivcrC05nPm3EOltfON2BRwsCaY11fntGI6EyEKxtBh4SGJEp86h2vp27ShtT2a3Ba_zuuK0YLq9qY348C6k7X-psOdEjz72AR3M26Iyd6JFI8-EYLW0Djltnjbrxi_a2E009azfl0QbHo2hqTPuLoysLLEkHgbF0_BjLE2GuZLFQl4VKCaPcmfF9CE6VhNFXJb6iwo5_Q3KhF7FYZB-9LSeaUuVnymoITpX0vyhsOSrxnF5RScJrKrvu_ZSGYUzQjfP38HP19fMXELT6rwL3fmEb_6QVTXvTKqc9nVmTD7Prh_FkOj804pS-Gau-CWzfBYV1wTenS50HD396Ycwby6LL7Ln2-_AP"></tactic-viewer>
