@@ -152,11 +152,13 @@ h2 { margin-top: 2.25rem; font-size: 1.25rem; }
 }
 
 /* Tactics tool */
-.tactics { display: grid; grid-template-columns: 300px minmax(0, 1fr); gap: 1rem; width: min(100vw - 2rem, 1800px); position: relative; left: 50%; transform: translateX(-50%); margin-bottom: -2rem; }
+.tactics { display: grid; grid-template-columns: 300px minmax(0, 1fr) 260px; gap: 1rem; width: min(100vw - 2rem, 1800px); position: relative; left: 50%; transform: translateX(-50%); margin-bottom: -2rem; }
 .t-panel { min-width: 0; grid-template-columns: minmax(0, 1fr); }
 .t-panel section { min-width: 0; }
 .t-panel section > * { min-width: 0; }
-.t-panel section input[type=file] { max-width: 100%; }
+.t-panel section input[type=file] { min-width: 0; max-width: 100%; width: 100%; box-sizing: border-box; }
+.t-panel section label { min-width: 0; }
+.t-panel section label input[type=file] { flex: 1 1 auto; }
 .t-panel { display: grid; gap: 1rem; align-content: start; max-height: calc(100vh - 6rem); overflow: auto; font-size: 0.9rem; }
 .t-panel h1 { font-size: 1.4rem; margin: 0; }
 .t-panel h2 { margin: 0 0 0.4rem; font-size: 0.8rem; text-transform: uppercase; letter-spacing: 0.05em; color: var(--muted); }
@@ -173,21 +175,33 @@ h2 { margin-top: 2.25rem; font-size: 1.25rem; }
 .t-grid, .t-tools { display: flex; flex-wrap: wrap; gap: 0.4rem; }
 .t-grid button { border-width: 2px; }
 .t-grid .icon-btn { padding: 2px; line-height: 0; }
-.t-stage { min-width: 0; }
+.t-stage { min-width: 0; position: relative; }
 #t-svg { width: 100%; height: calc(100vh - 6rem); min-height: 420px; background: #0d0f14; border: 1px solid var(--border); border-radius: 10px; touch-action: none; user-select: none; outline: none; }
-#t-svg[data-tool=select] { cursor: grab; }
+#t-svg[data-tool=select] { cursor: default; }
+#t-svg[data-tool=select][data-pan-mode] { cursor: grab; }
+#t-svg[data-tool=select][data-panning] { cursor: grabbing; }
 #t-svg:not([data-tool=select]) { cursor: crosshair; }
 #t-svg[data-tool=select] .item { cursor: move; }
-.t-props { position: absolute; top: 0; right: 0; width: 260px; z-index: 1; }
+#t-svg[data-tool=select][data-pan-mode] .item { cursor: grab; }
+#t-svg[data-tool=select][data-panning] .item { cursor: grabbing; }
+.t-canvas-actions { position: absolute; right: 1rem; bottom: 1rem; z-index: 1; display: flex; gap: 0.5rem; }
+.t-canvas-actions button { display: grid; place-items: center; width: 2.75rem; height: 2.75rem; padding: 0.55rem; color: var(--text); background: var(--panel); border: 1px solid var(--border); border-radius: 8px; cursor: pointer; box-shadow: 0 2px 8px #0008; }
+.t-canvas-actions button:hover, .t-canvas-actions button:focus-visible { border-color: var(--accent); }
+.t-canvas-actions button:focus-visible { outline: 2px solid var(--accent); outline-offset: 2px; }
+.t-canvas-actions svg { width: 100%; height: 100%; fill: none; stroke: currentColor; stroke-width: 2; stroke-linecap: round; stroke-linejoin: round; }
+.t-canvas-status:not(:empty) { position: absolute; right: 0; bottom: calc(100% + 0.5rem); width: max-content; max-width: min(22rem, calc(100vw - 3rem)); padding: 0.4rem 0.6rem; background: var(--panel); border: 1px solid var(--border); border-radius: 6px; }
+.t-props { width: 260px; }
 .t-props[hidden], .t-props section[hidden] { display: none; }
 .t-props input[type=checkbox] { width: 1.1rem; height: 1.1rem; padding: 0; }
 .t-props input[type=text] { min-width: 0; width: 10rem; }
 @keyframes t-pulse { 0% { transform: scale(1); opacity: 0.5; } 100% { transform: scale(var(--pulse-scale, 2.5)); opacity: 0; } }
 #t-svg .pulse { opacity: 0; }
-#t-svg .pulse.pulsing { transform-box: fill-box; transform-origin: center; animation: t-pulse 1.2s ease-out infinite; }
+#t-svg .pulse.pulsing { transform-box: fill-box; transform-origin: center; animation: t-pulse var(--pulse-duration, 1.2s) ease-out infinite; }
+#t-svg .pulse.pulsing.reverse { animation-direction: reverse; }
 #t-svg .item.selected { filter: drop-shadow(0 0 4px #fff); }
 #t-svg .item[data-text].selected { filter: none; }
-@media (max-width: 800px) { .tactics { grid-template-columns: 1fr; } .t-panel { max-height: none; } .t-props { position: static; width: auto; } }
+#t-svg .selection-marquee { fill: #68a6ff33; stroke: #68a6ff; stroke-width: 1; vector-effect: non-scaling-stroke; }
+@media (max-width: 800px) { .tactics { grid-template-columns: 1fr; } .t-panel { max-height: none; } .t-props { width: auto; } }
 .nav { display: contents; }
 .nav > a.nav-link { justify-self: end; }
 .brand { justify-self: start; }

@@ -9,11 +9,15 @@ const maps = await Promise.all(
     .filter((b) => b.data.image)
     .map(async (b) => ({ name: b.data.name, src: (await getImage({ src: b.data.image!, width: 1000 })).src })),
 );
+const bossPortraits = bosses.map((b) => ({
+  name: b.data.name,
+  src: `/bosses/${b.data.dungeon.id}/${b.id.split('/').pop()}.webp`,
+}));
 const raidIcons = ['star', 'circle', 'diamond', 'triangle', 'moon', 'square', 'cross', 'skull'];
 ---
 
 <Base title="Tactics tool - WoW Forever Strats" description="Interactieve raid tactics">
-  <div class="tactics" data-maps={JSON.stringify(maps)} data-icons={JSON.stringify(raidIcons)}>
+  <div class="tactics" data-maps={JSON.stringify(maps)} data-icons={JSON.stringify(raidIcons)} data-bosses={JSON.stringify(bossPortraits)}>
     <aside class="t-panel">
       <h1>Tactics</h1>
 
@@ -37,9 +41,6 @@ const raidIcons = ['star', 'circle', 'diamond', 'triangle', 'moon', 'square', 'c
       <section>
         <h2>Mobs</h2>
         <div id="t-mobs" class="t-grid"></div>
-        <label class="t-file">Eigen plaatje als mob
-          <input type="file" accept="image/*" id="t-upload" />
-        </label>
       </section>
 
       <section>
@@ -53,6 +54,7 @@ const raidIcons = ['star', 'circle', 'diamond', 'triangle', 'moon', 'square', 'c
           <button type="button" data-tool="select" class="active">☝ Selecteer (V)</button>
           <button type="button" data-tool="circle">◯ Cirkel</button>
           <button type="button" data-tool="rect">▢ Vierkant</button>
+          <button type="button" data-tool="cone">△ Kegel</button>
           <button type="button" data-tool="arrow">➜ Pijl</button>
           <button type="button" data-tool="pencil">✏ Potlood</button>
           <button type="button" data-tool="text">T Tekst</button>
@@ -63,12 +65,23 @@ const raidIcons = ['star', 'circle', 'diamond', 'triangle', 'moon', 'square', 'c
           <button type="button" id="t-delete">Verwijder selectie</button>
           <button type="button" id="t-clear">Alles wissen</button>
         </div>
+        <label>Afbeelding <input type="file" accept="image/*" id="t-image-upload" /></label>
       </section>
 
       <section>
         <h2>Achtergrond</h2>
-        <select id="t-map"><option value="">Geen</option></select>
-        <div class="t-hint">Scroll = zoom, sleep op leeg vlak = pannen, Delete = selectie verwijderen.</div>
+        <label>Achtergrondbestand <input type="file" accept="image/*" id="t-bg-upload" /></label>
+        <label>Breedte <input type="number" id="t-bg-width" min="100" max="8000" value="1000" /></label>
+        <label>Hoogte <input type="number" id="t-bg-height" min="100" max="8000" value="700" /></label>
+        <label>Passend
+          <select id="t-bg-fit">
+            <option value="xMidYMid meet">Binnenpassen</option>
+            <option value="xMidYMid slice">Bijsnijden</option>
+            <option value="none">Uitrekken</option>
+          </select>
+        </label>
+        <button type="button" id="t-bg-remove">Verwijder achtergrond</button>
+        <div class="t-hint">Scroll = zoom, Shift of spatie + sleep = pannen, sleep op leeg vlak = meerdere selecteren, Delete = selectie verwijderen.</div>
         <button type="button" id="t-reset">Reset zoom</button>
       </section>
     </aside>
@@ -93,23 +106,47 @@ const raidIcons = ['star', 'circle', 'diamond', 'triangle', 'moon', 'square', 'c
         <g id="t-shapes"></g>
         <g id="t-layer"></g>
       </svg>
+      <div class="t-canvas-actions" aria-label="Canvas acties">
+        <div id="t-share-msg" class="t-hint t-canvas-status" role="status" aria-live="polite"></div>
+        <button type="button" id="t-share" aria-label="Kopieer deelbare link" title="Kopieer deelbare link">
+          <svg aria-hidden="true" viewBox="0 0 24 24"><path d="M10 13a5 5 0 0 0 7.07 0l3-3A5 5 0 0 0 13 2.93l-1.72 1.71M14 11a5 5 0 0 0-7.07 0l-3 3A5 5 0 0 0 11 21.07l1.71-1.71" /></svg>
+        </button>
+        <button type="button" id="t-png" aria-label="Download afbeelding als PNG" title="Download afbeelding als PNG">
+          <svg aria-hidden="true" viewBox="0 0 24 24"><path d="M12 3v12m0 0 4-4m-4 4-4-4M5 17v4h14v-4" /></svg>
+        </button>
+      </div>
     </div>
 
-    <aside class="t-panel t-props" id="t-props" hidden>
+    <aside class="t-panel t-props" id="t-props">
       <h1>Eigenschappen</h1>
       <section>
         <label>Grootte <input type="range" id="p-scale" min="0.2" max="5" step="0.1" value="1" /></label>
         <label>Rotatie <input type="range" id="p-rotate" min="-180" max="180" step="1" value="0" /></label>
         <label>Dekking <input type="range" id="p-opacity" min="0.05" max="1" step="0.05" value="1" /></label>
       </section>
-      <section>
+      <section id="p-pulse-row">
         <label>Pulse <input type="checkbox" id="p-pulse" /></label>
+        <label>Reverse <input type="checkbox" id="p-pulse-reverse" /></label>
         <label>Pulse grootte <input type="range" id="p-pulse-size" min="1.05" max="5" step="0.05" value="2.5" /></label>
+        <label>Pulse snelheid <input type="range" id="p-pulse-speed" min="0.25" max="3" step="0.05" value="1" /></label>
         <label>Pulse kleur <input type="color" id="p-pulse-color" value="#c4a7ff" /></label>
+      </section>
+      <section id="p-aura-row">
+        <label>Aura <input type="checkbox" id="p-aura" /></label>
+        <label>Aura grootte <input type="range" id="p-aura-size" min="1.1" max="4" step="0.1" value="1.8" /></label>
+        <label>Aura kleur <input type="color" id="p-aura-color" value="#c4a7ff" /></label>
+        <label>Aura dekking <input type="range" id="p-aura-opacity" min="0.05" max="0.8" step="0.05" value="0.25" /></label>
       </section>
       <section id="p-fill-row" hidden>
         <label>Achtergrondkleur <input type="color" id="p-fill" value="#ffffff" /></label>
         <label>Achtergrond dekking <input type="range" id="p-fill-opacity" min="0" max="1" step="0.05" value="1" /></label>
+      </section>
+      <section id="p-cone-row" hidden>
+        <label>Kegelbreedte <input type="range" id="p-cone-width" min="15" max="180" step="5" value="60" /></label>
+      </section>
+      <section id="p-mob-label-row" hidden>
+        <label>Naam <input type="text" id="p-mob-label" /></label>
+        <label>Tekstkleur <input type="color" id="p-mob-label-color" value="#12141a" /></label>
       </section>
       <section id="p-stroke-row" hidden>
         <label>Randkleur <input type="color" id="p-stroke" value="#ffffff" /></label>
@@ -117,6 +154,16 @@ const raidIcons = ['star', 'circle', 'diamond', 'triangle', 'moon', 'square', 'c
       <section id="p-image-row" hidden>
         <label>Afbeelding <input type="file" id="p-image" accept="image/*" /></label>
         <button type="button" id="p-image-remove">Verwijder afbeelding</button>
+      </section>
+      <section id="p-upload-image-row" hidden>
+        <button type="button" id="p-upload-image-remove">Verwijder afbeelding</button>
+      </section>
+      <section id="p-boss-row" hidden>
+        <label>Boss afbeelding</label>
+        <select id="p-boss-select">
+          <option value="">Geen afbeelding</option>
+          {bossPortraits.map((boss) => <option value={boss.src}>{boss.name}</option>)}
+        </select>
       </section>
       <section id="p-text-row" hidden>
         <label>Tekst <input type="text" id="p-text" /></label>
@@ -134,6 +181,7 @@ const raidIcons = ['star', 'circle', 'diamond', 'triangle', 'moon', 'square', 'c
   const root = document.querySelector<HTMLElement>('.tactics')!;
   const maps: { name: string; src: string }[] = JSON.parse(root.dataset.maps!);
   const iconNames: string[] = JSON.parse(root.dataset.icons!);
+  const bossPortraits: { name: string; src: string }[] = JSON.parse(root.dataset.bosses!);
   const svg = document.getElementById('t-svg') as unknown as SVGSVGElement;
   const layer = document.getElementById('t-layer')!;
   const shapes = document.getElementById('t-shapes')!;
@@ -154,6 +202,30 @@ const raidIcons = ['star', 'circle', 'diamond', 'triangle', 'moon', 'square', 'c
 
   const view = { x: 0, y: 0, w: 1000, h: 700 };
   const applyView = () => svg.setAttribute('viewBox', `${view.x} ${view.y} ${view.w} ${view.h}`);
+  let shiftDown = false;
+  let spaceDown = false;
+  const updatePanCursor = () => svg.toggleAttribute('data-pan-mode', shiftDown || spaceDown);
+  const isEditable = (target: EventTarget | null) =>
+    target instanceof HTMLElement && (target.isContentEditable || /^(INPUT|TEXTAREA|SELECT|BUTTON)$/.test(target.tagName));
+  window.addEventListener('keydown', (e) => {
+    if (e.key === 'Shift') shiftDown = true;
+    if (e.code === 'Space' && !isEditable(e.target)) {
+      spaceDown = true;
+      if (document.activeElement === svg || svg.matches(':hover')) e.preventDefault();
+    }
+    updatePanCursor();
+  });
+  window.addEventListener('keyup', (e) => {
+    if (e.key === 'Shift') shiftDown = false;
+    if (e.code === 'Space') spaceDown = false;
+    updatePanCursor();
+  });
+  window.addEventListener('blur', () => {
+    shiftDown = false;
+    spaceDown = false;
+    svg.removeAttribute('data-panning');
+    updatePanCursor();
+  });
   const toWorld = (e: { clientX: number; clientY: number }) => {
     const p = new DOMPoint(e.clientX, e.clientY).matrixTransform(svg.getScreenCTM()!.inverse());
     return { x: p.x, y: p.y };
@@ -161,14 +233,23 @@ const raidIcons = ['star', 'circle', 'diamond', 'triangle', 'moon', 'square', 'c
 
   let tool = 'select';
   let selected: SVGGElement | null = null;
+  const selectedItems = new Set<SVGGElement>();
   let uid = 0;
+  const specs = new WeakMap<Element, any>();
 
   const f = (id: string) => $<HTMLInputElement>(id);
-  const propEls = { scale: f('p-scale'), rotate: f('p-rotate'), opacity: f('p-opacity'), pulse: f('p-pulse'), pulseSize: f('p-pulse-size'), pulseColor: f('p-pulse-color'), fill: f('p-fill'), fillOpacity: f('p-fill-opacity'), stroke: f('p-stroke'), image: f('p-image'), text: f('p-text'), textSize: f('p-text-size'), textFont: $<HTMLSelectElement>('p-text-font'), textBold: f('p-text-bold'), textColor: f('p-text-color') };
+  const propEls = { scale: f('p-scale'), rotate: f('p-rotate'), opacity: f('p-opacity'), pulse: f('p-pulse'), pulseReverse: f('p-pulse-reverse'), pulseSize: f('p-pulse-size'), pulseSpeed: f('p-pulse-speed'), pulseColor: f('p-pulse-color'), aura: f('p-aura'), auraSize: f('p-aura-size'), auraColor: f('p-aura-color'), auraOpacity: f('p-aura-opacity'), fill: f('p-fill'), fillOpacity: f('p-fill-opacity'), coneWidth: f('p-cone-width'), stroke: f('p-stroke'), image: f('p-image'), bossSelect: $<HTMLSelectElement>('p-boss-select'), mobLabel: f('p-mob-label'), mobLabelColor: f('p-mob-label-color'), text: f('p-text'), textSize: f('p-text-size'), textFont: $<HTMLSelectElement>('p-text-font'), textBold: f('p-text-bold'), textColor: f('p-text-color') };
   const propsPanel = $('t-props');
+  const isBossToken = (g: SVGGElement) => g.dataset.mob === '1' && specs.get(g)?.label === 'Boss';
+  const syncBossPicker = (image?: string) => {
+    propEls.bossSelect.value = bossPortraits.some((boss) => boss.src === image) ? image! : '';
+  };
   const num = (g: SVGGElement, k: string, d: number) => (g.dataset[k] !== undefined ? parseFloat(g.dataset[k]!) : d);
   const toolShape = (g: SVGGElement) => g.querySelector<SVGElement>(':scope > .body > .content > :is(circle, rect, path)') ?? null;
   const isTool = (g: SVGGElement) => g.parentNode === shapes;
+  const mobCircle = (g: SVGGElement) => (g.dataset.mob === '1' ? g.querySelector<SVGCircleElement>(':scope > .body > .content > circle') : null);
+  const mobLabel = (g: SVGGElement) => (g.dataset.mob === '1' ? g.querySelector<SVGTextElement>(':scope > .body > .content > text') : null);
+  const fillTarget = (g: SVGGElement) => (isTool(g) ? toolShape(g) : mobCircle(g));
 
   // item > .body (rotate/scale around its center) > pulse background and content
   const ensureBody = (g: SVGGElement) => {
@@ -183,6 +264,8 @@ const raidIcons = ['star', 'circle', 'diamond', 'triangle', 'moon', 'square', 'c
     g.dataset.cx = String(b.x + b.width / 2);
     g.dataset.cy = String(b.y + b.height / 2);
     const pulse = el('ellipse', { class: 'pulse', cx: b.x + b.width / 2, cy: b.y + b.height / 2, rx: Math.max(b.width / 2, 4), ry: Math.max(b.height / 2, 4), 'pointer-events': 'none' });
+    const aura = el('ellipse', { class: 'aura', cx: b.x + b.width / 2, cy: b.y + b.height / 2, rx: Math.max(b.width / 2, 4), ry: Math.max(b.height / 2, 4), 'pointer-events': 'none' });
+    body.prepend(aura);
     body.prepend(pulse);
     return body;
   };
@@ -192,25 +275,59 @@ const raidIcons = ['star', 'circle', 'diamond', 'triangle', 'moon', 'square', 'c
     const cy = num(g, 'cy', 0);
     body.setAttribute('transform', `translate(${cx} ${cy}) rotate(${num(g, 'rotate', 0)}) scale(${num(g, 'scale', 1)}) translate(${-cx} ${-cy})`);
     body.setAttribute('opacity', String(num(g, 'opacity', 1)));
-    const pulse = body.firstElementChild as SVGElement;
+    const pulse = body.querySelector<SVGElement>(':scope > .pulse')!;
     pulse.classList.toggle('pulsing', g.dataset.pulse === '1');
+    pulse.classList.toggle('reverse', g.dataset.pulseReverse === '1');
     pulse.style.setProperty('--pulse-scale', String(num(g, 'pulseSize', 2.5)));
+    pulse.style.setProperty('--pulse-duration', `${1.2 / Math.min(3, Math.max(0.25, num(g, 'pulseSpeed', 1)))}s`);
     pulse.setAttribute('fill', g.dataset.pulseColor ?? '#c4a7ff');
+    const aura = body.querySelector<SVGEllipseElement>(':scope > .aura')!;
+    const auraSize = num(g, 'auraSize', 1.8);
+    aura.setAttribute('transform', `translate(${cx} ${cy}) scale(${auraSize}) translate(${-cx} ${-cy})`);
+    aura.setAttribute('fill', g.dataset.auraColor ?? '#c4a7ff');
+    aura.setAttribute('fill-opacity', String(num(g, 'auraOpacity', 0.25)));
+    if (g.dataset.aura === '1') aura.removeAttribute('display');
+    else aura.setAttribute('display', 'none');
   };
   const syncPanel = () => {
-    propsPanel.hidden = !selected;
+    propsPanel.querySelectorAll<HTMLElement>(':scope > h1, :scope > section').forEach((element) => {
+      element.hidden = !selected;
+    });
     if (!selected) return;
     propEls.scale.value = String(num(selected, 'scale', 1));
     propEls.rotate.value = String(num(selected, 'rotate', 0));
     propEls.opacity.value = String(num(selected, 'opacity', 1));
     propEls.pulse.checked = selected.dataset.pulse === '1';
+    propEls.pulseReverse.checked = selected.dataset.pulseReverse === '1';
     propEls.pulseSize.value = String(num(selected, 'pulseSize', 2.5));
+    propEls.pulseSpeed.value = String(num(selected, 'pulseSpeed', 1));
     propEls.pulseColor.value = selected.dataset.pulseColor ?? '#c4a7ff';
+    propEls.aura.checked = selected.dataset.aura === '1';
+    propEls.auraSize.value = String(num(selected, 'auraSize', 1.8));
+    propEls.auraColor.value = selected.dataset.auraColor ?? '#c4a7ff';
+    propEls.auraOpacity.value = String(num(selected, 'auraOpacity', 0.25));
     const shape = isTool(selected) ? toolShape(selected) : null;
-    const fillable = shape && (shape.tagName === 'circle' || shape.tagName === 'rect');
+    const mob = mobCircle(selected);
+    const fillable = mob || (shape && (shape.tagName === 'circle' || shape.tagName === 'rect' || (shape.tagName === 'path' && selected.dataset.shapeType === 'cone')));
+    const cone = selected.dataset.shapeType === 'cone' ? shape : null;
+    const hideEffects = selected.dataset.text === '1' || shape?.tagName === 'path';
+    $('p-pulse-row').hidden = hideEffects;
+    $('p-aura-row').hidden = hideEffects;
     $('p-fill-row').hidden = !fillable;
+    $('p-cone-row').hidden = !cone;
+    if (cone) propEls.coneWidth.value = selected.dataset.coneWidth ?? '60';
+    const label = mobLabel(selected);
+    $('p-mob-label-row').hidden = !label;
+    if (label) {
+      propEls.mobLabel.value = selected.dataset.mobLabel ?? label.textContent ?? '';
+      propEls.mobLabelColor.value = label.getAttribute('fill') ?? '#12141a';
+    }
     $('p-stroke-row').hidden = !shape;
     $('p-image-row').hidden = selected.dataset.mob !== '1';
+    $('p-upload-image-row').hidden = selected.dataset.uploadImage !== '1';
+    const isBoss = isBossToken(selected);
+    $('p-boss-row').hidden = !isBoss;
+    if (isBoss) syncBossPicker(selected.querySelector('.portrait')?.getAttribute('href') ?? undefined);
     const text = selected.querySelector<SVGTextElement>(':scope > .body > .content > .text-object');
     $('p-text-row').hidden = !text;
     if (text) {
@@ -222,21 +339,28 @@ const raidIcons = ['star', 'circle', 'diamond', 'triangle', 'moon', 'square', 'c
     }
     propEls.image.value = '';
     if (shape) propEls.stroke.value = shape.getAttribute('stroke') ?? '#ffffff';
-    if (shape && fillable) {
-      propEls.fill.value = shape.getAttribute('fill')!;
-      propEls.fillOpacity.value = shape.getAttribute('fill-opacity') ?? '1';
+    const target = mob ?? shape;
+    if (target && fillable) {
+      propEls.fill.value = target.getAttribute('fill')!;
+      propEls.fillOpacity.value = target.getAttribute('fill-opacity') ?? '1';
     }
   };
-  const bind = (k: 'scale' | 'rotate' | 'opacity' | 'pulseSize') =>
+  syncPanel();
+  const bind = (k: 'scale' | 'rotate' | 'opacity' | 'pulseSize' | 'pulseSpeed') =>
     propEls[k].addEventListener('input', () => {
       if (!selected) return;
       selected.dataset[k] = propEls[k].value;
       applyProps(selected);
     });
-  (['scale', 'rotate', 'opacity', 'pulseSize'] as const).forEach(bind);
+  (['scale', 'rotate', 'opacity', 'pulseSize', 'pulseSpeed'] as const).forEach(bind);
   propEls.pulse.addEventListener('change', () => {
     if (!selected) return;
     selected.dataset.pulse = propEls.pulse.checked ? '1' : '0';
+    applyProps(selected);
+  });
+  propEls.pulseReverse.addEventListener('change', () => {
+    if (!selected) return;
+    selected.dataset.pulseReverse = propEls.pulseReverse.checked ? '1' : '0';
     applyProps(selected);
   });
   propEls.pulseColor.addEventListener('input', () => {
@@ -244,16 +368,69 @@ const raidIcons = ['star', 'circle', 'diamond', 'triangle', 'moon', 'square', 'c
     selected.dataset.pulseColor = propEls.pulseColor.value;
     applyProps(selected);
   });
-  propEls.fill.addEventListener('input', () => selected && toolShape(selected)?.setAttribute('fill', propEls.fill.value));
-  propEls.fillOpacity.addEventListener('input', () => selected && toolShape(selected)?.setAttribute('fill-opacity', propEls.fillOpacity.value));
+  propEls.aura.addEventListener('change', () => {
+    if (!selected) return;
+    selected.dataset.aura = propEls.aura.checked ? '1' : '0';
+    applyProps(selected);
+  });
+  propEls.auraColor.addEventListener('input', () => {
+    if (!selected) return;
+    selected.dataset.auraColor = propEls.auraColor.value;
+    applyProps(selected);
+  });
+  (['auraSize', 'auraOpacity'] as const).forEach((key) =>
+    propEls[key].addEventListener('input', () => {
+      if (!selected) return;
+      selected.dataset[key] = propEls[key].value;
+      applyProps(selected);
+    }),
+  );
+  propEls.fill.addEventListener('input', () => selected && fillTarget(selected)?.setAttribute('fill', propEls.fill.value));
+  propEls.fillOpacity.addEventListener('input', () => selected && fillTarget(selected)?.setAttribute('fill-opacity', propEls.fillOpacity.value));
+  propEls.coneWidth.addEventListener('input', () => {
+    if (!selected || selected.dataset.shapeType !== 'cone') return;
+    selected.dataset.coneWidth = propEls.coneWidth.value;
+    const shape = toolShape(selected);
+    if (!shape) return;
+    const geometry = ['coneX', 'coneY', 'coneRadius', 'coneAngle'].map((key) => Number(selected!.dataset[key]));
+    if (geometry.every(Number.isFinite)) {
+      shape.setAttribute('d', conePath(geometry[0]!, geometry[1]!, geometry[2]!, geometry[3]!, Number(propEls.coneWidth.value)));
+    }
+  });
+  propEls.mobLabel.addEventListener('input', () => {
+    if (!selected) return;
+    const label = mobLabel(selected);
+    if (!label) return;
+    selected.dataset.mobLabel = propEls.mobLabel.value;
+    const circle = mobCircle(selected);
+    wrapMobLabel(label, propEls.mobLabel.value, Number(circle?.getAttribute('r') ?? 0));
+    const title = selected.querySelector(':scope > .body > .content > title');
+    if (title) title.textContent = propEls.mobLabel.value;
+  });
+  propEls.mobLabelColor.addEventListener('input', () => {
+    if (!selected) return;
+    mobLabel(selected)?.setAttribute('fill', propEls.mobLabelColor.value);
+  });
   propEls.stroke.addEventListener('input', () => selected && toolShape(selected)?.setAttribute('stroke', propEls.stroke.value));
 
-  const select = (g: SVGGElement | null) => {
-    selected?.classList.remove('selected');
-    selected = g;
-    selected?.classList.add('selected');
+  const setSelection = (items: Iterable<SVGGElement>) => {
+    selectedItems.forEach((item) => item.classList.remove('selected'));
+    selectedItems.clear();
+    for (const item of items) {
+      if (!item.isConnected) continue;
+      selectedItems.add(item);
+      item.classList.add('selected');
+    }
+    selected = selectedItems.size === 1 ? selectedItems.values().next().value ?? null : null;
     if (selected) applyProps(selected);
     syncPanel();
+  };
+  const select = (g: SVGGElement | null) => setSelection(g ? [g] : []);
+  const toggleSelection = (g: SVGGElement) => {
+    const next = new Set(selectedItems);
+    if (next.has(g)) next.delete(g);
+    else next.add(g);
+    setSelection(next);
   };
   const pos = (g: SVGGElement) => {
     const t = g.transform.baseVal.consolidate();
@@ -262,10 +439,77 @@ const raidIcons = ['star', 'circle', 'diamond', 'triangle', 'moon', 'square', 'c
   const place = (g: SVGGElement, x: number, y: number) => {
     g.setAttribute('transform', `translate(${x} ${y})`);
   };
+  const conePath = (x: number, y: number, radius: number, angle: number, width: number) => {
+    const half = Math.min(180, Math.max(15, width)) * Math.PI / 360;
+    const left = { x: x + radius * Math.cos(angle - half), y: y + radius * Math.sin(angle - half) };
+    const right = { x: x + radius * Math.cos(angle + half), y: y + radius * Math.sin(angle + half) };
+    return `M${x} ${y} L${left.x} ${left.y} A${radius} ${radius} 0 0 1 ${right.x} ${right.y} Z`;
+  };
+  const setConeGeometry = (g: SVGGElement, shape: SVGElement, x: number, y: number, radius: number, angle: number, width: number) => {
+    g.dataset.coneX = String(x);
+    g.dataset.coneY = String(y);
+    g.dataset.coneRadius = String(radius);
+    g.dataset.coneAngle = String(angle);
+    g.dataset.coneWidth = String(width);
+    shape.setAttribute('d', conePath(x, y, radius, angle, width));
+  };
+  const coneGeometryFromPath = (d: string) => {
+    const n = '(-?(?:\\d+(?:\\.\\d*)?|\\.\\d+)(?:[eE][+-]?\\d+)?)';
+    const match = new RegExp(`^M${n}\\s+${n}\\s+L${n}\\s+${n}\\s+A${n}\\s+${n}\\s+0\\s+0\\s+1\\s+${n}\\s+${n}\\s+Z$`).exec(d);
+    if (!match) return null;
+    const [, x, y, lx, ly, radius, , rx, ry] = match;
+    const values = [x, y, lx, ly, radius, rx, ry].map(Number);
+    if (!values.every(Number.isFinite)) return null;
+    const [originX, originY, leftX, leftY, r, rightX, rightY] = values as [number, number, number, number, number, number, number];
+    const angle = Math.atan2((leftY + rightY) / 2 - originY, (leftX + rightX) / 2 - originX);
+    const half = Math.atan2(leftY - originY, leftX - originX) - angle;
+    return { x: originX, y: originY, radius: r, angle, width: Math.min(180, Math.max(15, Math.abs(half * 360 / Math.PI))) };
+  };
   const el = <K extends keyof SVGElementTagNameMap>(tag: K, attrs: Record<string, string | number> = {}) => {
     const n = document.createElementNS(NS, tag);
     for (const [k, v] of Object.entries(attrs)) n.setAttribute(k, String(v));
     return n;
+  };
+  const wrapMobLabel = (text: SVGTextElement, label: string, r: number) => {
+    const display = text.getAttribute('display');
+    text.removeAttribute('display');
+    const maxWidth = r * 1.55;
+    const measure = (value: string) => {
+      text.textContent = value;
+      return text.getComputedTextLength();
+    };
+    const lines: string[] = [];
+    let line = '';
+    for (const word of label.trim().split(/\s+/).filter(Boolean)) {
+      const candidate = line ? `${line} ${word}` : word;
+      if (measure(candidate) <= maxWidth) {
+        line = candidate;
+        continue;
+      }
+      if (line) lines.push(line);
+      line = '';
+      let part = '';
+      const characters = Array.from(word);
+      while (characters.length) {
+        const character = characters[0]!;
+        if (part && measure(part + character) > maxWidth) {
+          lines.push(part);
+          part = '';
+          continue;
+        }
+        part += character;
+        characters.shift();
+      }
+      line = part;
+    }
+    if (line || !lines.length) lines.push(line);
+    const lineHeight = Number(text.getAttribute('font-size')) * 1.05;
+    text.replaceChildren(...lines.map((value, index) => {
+      const tspan = el('tspan', { x: 0, dy: index ? lineHeight : -((lines.length - 1) * lineHeight) / 2 });
+      tspan.textContent = value;
+      return tspan;
+    }));
+    if (display !== null) text.setAttribute('display', display);
   };
   const newItem = (x: number, y: number, parent: Element = layer) => {
     const g = el('g', { class: 'item', 'data-id': ++uid });
@@ -291,7 +535,11 @@ const raidIcons = ['star', 'circle', 'diamond', 'triangle', 'moon', 'square', 'c
     g.dataset.cx = String(cx);
     g.dataset.cy = String(cy);
     const pulse = body.querySelector<SVGEllipseElement>(':scope > .pulse')!;
-    for (const [key, value] of Object.entries({ cx, cy, rx: width / 2, ry: height / 2 })) pulse.setAttribute(key, String(value));
+    const aura = body.querySelector<SVGEllipseElement>(':scope > .aura')!;
+    for (const [key, value] of Object.entries({ cx, cy, rx: width / 2, ry: height / 2 })) {
+      pulse.setAttribute(key, String(value));
+      aura.setAttribute(key, String(value));
+    }
     applyProps(g);
   };
   const updateText = () => {
@@ -306,6 +554,17 @@ const raidIcons = ['star', 'circle', 'diamond', 'triangle', 'moon', 'square', 'c
   };
   [propEls.text, propEls.textSize, propEls.textFont, propEls.textBold, propEls.textColor].forEach((input) => input.addEventListener('input', updateText));
 
+  const addTextAt = (x: number, y: number, content: string, color: string, size = 32, font = 'sans-serif', bold = false) => {
+    const g = newItem(x, y);
+    g.dataset.text = '1';
+    const hit = el('rect', { class: 'text-hit', x: -10, y: -16, width: 20, height: 32, fill: 'transparent', 'stroke-dasharray': '4 3', 'pointer-events': 'all' });
+    const text = el('text', { class: 'text-object', 'text-anchor': 'middle', 'dominant-baseline': 'central', 'font-size': size, 'font-family': font, 'font-weight': bold ? 'bold' : 'normal', fill: color });
+    text.textContent = content;
+    g.append(hit, text);
+    updateTextGeometry(g);
+    return g;
+  };
+
   const spawnPoint = () => ({ x: view.x + view.w / 2 + (Math.random() - 0.5) * 120, y: view.y + view.h / 2 + (Math.random() - 0.5) * 120 });
 
   function addToken(label: string, color: string, r: number, icon?: string, image?: string) {
@@ -314,6 +573,8 @@ const raidIcons = ['star', 'circle', 'diamond', 'triangle', 'moon', 'square', 'c
   }
   function addTokenAt(x: number, y: number, label: string, color: string, r: number, icon?: string, image?: string) {
     const g = newItem(x, y);
+    specs.set(g, { k: 'tok', label, color, r, icon, image });
+    g.dataset.mobLabel = label;
     g.append(el('circle', { r, fill: color, stroke: '#fff', 'stroke-width': 2, 'fill-opacity': image ? 0.2 : 1 }));
     if (image) {
       const clip = `clip-${uid}`;
@@ -327,12 +588,30 @@ const raidIcons = ['star', 'circle', 'diamond', 'triangle', 'moon', 'square', 'c
     }
     if (!icon) {
       const t = el('text', { 'text-anchor': 'middle', 'dominant-baseline': 'central', 'font-size': Math.max(10, r * 0.38), fill: '#12141a', 'font-weight': 700, 'pointer-events': 'none' });
-      t.textContent = label;
       if (image) t.setAttribute('display', 'none');
       g.append(t);
+      wrapMobLabel(t, label, r);
     }
     const title = el('title');
     title.textContent = label;
+    g.append(title);
+    return g;
+  }
+
+  function addRaidIcon(x: number, y: number, name: string) {
+    const g = newItem(x, y);
+    specs.set(g, { k: 'ico', name });
+    g.append(el('image', { href: `/raid-icons/${name}.png`, x: -20, y: -20, width: 40, height: 40, filter: `url(#t-glow-${name})` }));
+    return g;
+  }
+
+  function addUploadedImageAt(x: number, y: number, src: string, name = 'Afbeelding') {
+    const g = newItem(x, y);
+    g.dataset.uploadImage = '1';
+    specs.set(g, { k: 'img', name, src, w: 180, h: 130 });
+    g.append(el('image', { href: src, x: -90, y: -65, width: 180, height: 130, preserveAspectRatio: 'xMidYMid meet' }));
+    const title = el('title');
+    title.textContent = name;
     g.append(title);
     return g;
   }
@@ -361,15 +640,26 @@ const raidIcons = ['star', 'circle', 'diamond', 'triangle', 'moon', 'square', 'c
     portraitReads.set(g, version);
     const reader = new FileReader();
     reader.onload = () => {
-      if (g.isConnected && portraitReads.get(g) === version && typeof reader.result === 'string') setPortrait(g, reader.result);
+      if (g.isConnected && portraitReads.get(g) === version && typeof reader.result === 'string') {
+        setPortrait(g, reader.result);
+        if (selected === g && isBossToken(g)) syncBossPicker();
+      }
     };
     reader.readAsDataURL(file);
     propEls.image.value = '';
+  });
+  propEls.bossSelect.addEventListener('change', () => {
+    if (!selected || !isBossToken(selected)) return;
+    const image = propEls.bossSelect.value;
+    portraitReads.set(selected, (portraitReads.get(selected) ?? 0) + 1);
+    setPortrait(selected, image || undefined);
+    syncBossPicker(image);
   });
   $('p-image-remove').addEventListener('click', () => {
     if (selected?.dataset.mob !== '1') return;
     portraitReads.set(selected, (portraitReads.get(selected) ?? 0) + 1);
     setPortrait(selected);
+    if (isBossToken(selected)) syncBossPicker();
   });
 
   // Raid setup
@@ -405,6 +695,21 @@ const raidIcons = ['star', 'circle', 'diamond', 'triangle', 'moon', 'square', 'c
     }
   });
 
+  $<HTMLInputElement>('t-image-upload').addEventListener('change', (e) => {
+    const file = (e.target as HTMLInputElement).files?.[0];
+    if (!file) return;
+    const reader = new FileReader();
+    reader.onload = () => {
+      if (typeof reader.result !== 'string') return;
+      select(addUploadedImageAt(view.x + view.w / 2, view.y + view.h / 2, reader.result, file.name));
+    };
+    reader.readAsDataURL(file);
+    (e.target as HTMLInputElement).value = '';
+  });
+  $('p-upload-image-remove').addEventListener('click', () => {
+    if (selected?.dataset.uploadImage === '1') remove(selected);
+  });
+
   // Mobs
   fetch('/tactics/tokens.json')
     .then((r) => r.json())
@@ -422,18 +727,6 @@ const raidIcons = ['star', 'circle', 'diamond', 'triangle', 'moon', 'square', 'c
         $('t-mobs').append(b);
       }
     });
-  $<HTMLInputElement>('t-upload').addEventListener('change', (e) => {
-    const f = (e.target as HTMLInputElement).files?.[0];
-    if (!f) return;
-    const reader = new FileReader();
-    reader.onload = () => {
-      const g = addToken(f.name, '#8b93a7', 30, undefined, reader.result as string);
-      g.dataset.mob = '1';
-      select(g);
-    };
-    reader.readAsDataURL(f);
-  });
-
   // Raid icons
   for (const name of iconNames) {
     const b = document.createElement('button');
@@ -443,9 +736,7 @@ const raidIcons = ['star', 'circle', 'diamond', 'triangle', 'moon', 'square', 'c
     b.innerHTML = `<img src="/raid-icons/${name}.png" alt="${name}" width="32" height="32" />`;
     b.addEventListener('click', () => {
       const { x, y } = spawnPoint();
-      const g = newItem(x, y);
-      g.append(el('image', { href: `/raid-icons/${name}.png`, x: -20, y: -20, width: 40, height: 40, filter: `url(#t-glow-${name})` }));
-      select(g);
+      select(addRaidIcon(x, y, name));
     });
     $('t-icons').append(b);
   }
@@ -462,26 +753,46 @@ const raidIcons = ['star', 'circle', 'diamond', 'triangle', 'moon', 'square', 'c
   });
   const remove = (g: Element | null) => {
     g?.remove();
-    if (g && g === selected) select(null);
+    if (g instanceof SVGGElement && selectedItems.has(g)) setSelection([...selectedItems].filter((item) => item !== g));
   };
-  $('t-delete').addEventListener('click', () => remove(selected));
+  $('t-delete').addEventListener('click', () => [...selectedItems].forEach(remove));
   $('t-clear').addEventListener('click', () => {
     layer.replaceChildren();
     shapes.replaceChildren();
     select(null);
   });
   svg.addEventListener('keydown', (e) => {
-    if ((e.key === 'Delete' || e.key === 'Backspace') && selected) {
+    if ((e.key === 'Delete' || e.key === 'Backspace') && selectedItems.size) {
       e.preventDefault();
-      remove(selected);
+      [...selectedItems].forEach(remove);
     }
   });
 
   // Background
   const bgMap = document.getElementById('t-bg-map')!;
-  const mapSel = $<HTMLSelectElement>('t-map');
-  maps.forEach((m) => mapSel.append(new Option(m.name, m.src)));
-  mapSel.addEventListener('change', () => (mapSel.value ? bgMap.setAttribute('href', mapSel.value) : bgMap.removeAttribute('href')));
+  const bgWidth = $<HTMLInputElement>('t-bg-width');
+  const bgHeight = $<HTMLInputElement>('t-bg-height');
+  const bgFit = $<HTMLSelectElement>('t-bg-fit');
+  const applyBackgroundFormat = () => {
+    bgMap.setAttribute('width', String(Math.min(8000, Math.max(100, Number(bgWidth.value) || 1000))));
+    bgMap.setAttribute('height', String(Math.min(8000, Math.max(100, Number(bgHeight.value) || 700))));
+    bgMap.setAttribute('preserveAspectRatio', ['xMidYMid meet', 'xMidYMid slice', 'none'].includes(bgFit.value) ? bgFit.value : 'xMidYMid meet');
+  };
+  [bgWidth, bgHeight].forEach((input) => input.addEventListener('input', applyBackgroundFormat));
+  bgFit.addEventListener('change', applyBackgroundFormat);
+  $<HTMLInputElement>('t-bg-upload').addEventListener('change', (e) => {
+    const file = (e.target as HTMLInputElement).files?.[0];
+    if (!file) return;
+    const reader = new FileReader();
+    reader.onload = () => {
+      if (typeof reader.result === 'string') bgMap.setAttribute('href', reader.result);
+    };
+    reader.readAsDataURL(file);
+  });
+  $('t-bg-remove').addEventListener('click', () => {
+    bgMap.removeAttribute('href');
+    $<HTMLInputElement>('t-bg-upload').value = '';
+  });
   $('t-reset').addEventListener('click', () => {
     Object.assign(view, { x: 0, y: 0, w: 1000, h: 700 });
     applyView();
@@ -502,7 +813,18 @@ const raidIcons = ['star', 'circle', 'diamond', 'triangle', 'moon', 'square', 'c
   }, { passive: false });
 
   // Pointer interaction
-  let drag: null | { kind: 'move' | 'pan' | 'draw'; g?: SVGGElement; start: { x: number; y: number }; origin: { x: number; y: number }; shape?: SVGElement; d?: string; sx?: number; sy?: number } = null;
+  let drag: null | {
+    kind: 'move' | 'pan' | 'shift' | 'marquee' | 'draw';
+    start: { x: number; y: number };
+    origin: { x: number; y: number };
+    startClient?: { x: number; y: number };
+    target?: SVGGElement | null;
+    origins?: { g: SVGGElement; x: number; y: number }[];
+    rect?: SVGRectElement;
+    g?: SVGGElement;
+    shape?: SVGElement;
+    d?: string;
+  } = null;
 
   svg.addEventListener('pointerdown', (e) => {
     if (e.button !== 0 && e.button !== 1) return;
@@ -511,9 +833,17 @@ const raidIcons = ['star', 'circle', 'diamond', 'triangle', 'moon', 'square', 'c
     const target = (e.target as Element).closest<SVGGElement>('.item');
     svg.setPointerCapture(e.pointerId);
 
-    if (e.button === 1 || (tool === 'select' && !target)) {
-      if (tool === 'select') select(null);
+    if (e.button === 1) {
       drag = { kind: 'pan', start: { x: e.clientX, y: e.clientY }, origin: { x: view.x, y: view.y } };
+      return;
+    }
+    if (tool === 'select' && e.shiftKey) {
+      drag = { kind: 'shift', start: p, startClient: { x: e.clientX, y: e.clientY }, origin: { x: view.x, y: view.y }, target };
+      return;
+    }
+    if (spaceDown) {
+      drag = { kind: 'pan', start: { x: e.clientX, y: e.clientY }, origin: { x: view.x, y: view.y } };
+      svg.setAttribute('data-panning', '');
       return;
     }
     if (tool === 'eraser') {
@@ -522,19 +852,20 @@ const raidIcons = ['star', 'circle', 'diamond', 'triangle', 'moon', 'square', 'c
       return;
     }
     if (tool === 'select' && target) {
-      select(target);
-      drag = { kind: 'move', g: target, start: p, origin: pos(target) };
+      if (!selectedItems.has(target)) select(target);
+      drag = { kind: 'move', start: p, origin: p, origins: [...selectedItems].map((g) => ({ g, ...pos(g) })) };
+      return;
+    }
+    if (tool === 'select') {
+      select(null);
+      const rect = el('rect', { class: 'selection-marquee', x: p.x, y: p.y, width: 0, height: 0, 'pointer-events': 'none' });
+      svg.append(rect);
+      drag = { kind: 'marquee', start: p, origin: p, startClient: { x: e.clientX, y: e.clientY }, rect };
       return;
     }
     if (tool === 'text') {
       e.preventDefault();
-      const g = newItem(p.x, p.y);
-      g.dataset.text = '1';
-      const hit = el('rect', { class: 'text-hit', x: -10, y: -16, width: 20, height: 32, fill: 'transparent', 'stroke-dasharray': '4 3', 'pointer-events': 'all' });
-      const text = el('text', { class: 'text-object', 'text-anchor': 'middle', 'dominant-baseline': 'central', 'font-size': 32, 'font-family': 'sans-serif', 'font-weight': 'normal', fill: colorEl.value });
-      text.textContent = 'Tekst';
-      g.append(hit, text);
-      updateTextGeometry(g);
+      const g = addTextAt(p.x, p.y, 'Tekst', colorEl.value);
       document.querySelector<HTMLButtonElement>('#t-tools button[data-tool=select]')!.click();
       select(g);
       propEls.text.focus();
@@ -547,6 +878,11 @@ const raidIcons = ['star', 'circle', 'diamond', 'triangle', 'moon', 'square', 'c
     if (tool === 'pencil') {
       shape = el('path', { ...common, fill: 'none', d: `M${p.x} ${p.y}`, 'stroke-linecap': 'round', 'stroke-linejoin': 'round' });
       drag = { kind: 'draw', g, shape, start: p, origin: p, d: `M${p.x} ${p.y}` };
+    } else if (tool === 'cone') {
+      shape = el('path', { ...common, d: `M${p.x} ${p.y} L${p.x} ${p.y} A0 0 0 0 1 ${p.x} ${p.y} Z`, 'stroke-linecap': 'round', 'stroke-linejoin': 'round' });
+      g.dataset.shapeType = 'cone';
+      g.dataset.coneWidth = '60';
+      drag = { kind: 'draw', g, shape, start: p, origin: p };
     } else if (tool === 'arrow') {
       shape = el('path', { ...common, fill: 'none', 'stroke-linecap': 'round', 'stroke-linejoin': 'round', d: '' });
       drag = { kind: 'draw', g, shape, start: p, origin: p };
@@ -559,6 +895,14 @@ const raidIcons = ['star', 'circle', 'diamond', 'triangle', 'moon', 'square', 'c
 
   svg.addEventListener('pointermove', (e) => {
     if (!drag) return;
+    if (drag.kind === 'shift') {
+      const startClient = drag.startClient!;
+      if (Math.hypot(e.clientX - startClient.x, e.clientY - startClient.y) < 3) return;
+      drag.kind = 'pan';
+      drag.start = startClient;
+      drag.origin = { x: view.x, y: view.y };
+      svg.setAttribute('data-panning', '');
+    }
     if (drag.kind === 'pan') {
       const s = svg.getBoundingClientRect();
       view.x = drag.origin.x - ((e.clientX - drag.start.x) * view.w) / s.width;
@@ -566,9 +910,19 @@ const raidIcons = ['star', 'circle', 'diamond', 'triangle', 'moon', 'square', 'c
       applyView();
       return;
     }
+    if (drag.kind === 'marquee' && drag.rect) {
+      const x = Math.min(drag.start.x, toWorld(e).x);
+      const y = Math.min(drag.start.y, toWorld(e).y);
+      const p = toWorld(e);
+      drag.rect.setAttribute('x', String(x));
+      drag.rect.setAttribute('y', String(y));
+      drag.rect.setAttribute('width', String(Math.abs(p.x - drag.start.x)));
+      drag.rect.setAttribute('height', String(Math.abs(p.y - drag.start.y)));
+      return;
+    }
     const p = toWorld(e);
-    if (drag.kind === 'move' && drag.g) {
-      place(drag.g, drag.origin.x + p.x - drag.start.x, drag.origin.y + p.y - drag.start.y);
+    if (drag.kind === 'move' && drag.origins) {
+      for (const item of drag.origins) place(item.g, item.x + p.x - drag.start.x, item.y + p.y - drag.start.y);
     } else if (tool === 'eraser') {
       remove((document.elementFromPoint(e.clientX, e.clientY) as Element | null)?.closest('.item') ?? null);
     } else if (drag.shape) {
@@ -582,6 +936,13 @@ const raidIcons = ['star', 'circle', 'diamond', 'triangle', 'moon', 'square', 'c
         const hx = (d: number) => p.x - h * Math.cos(a + d);
         const hy = (d: number) => p.y - h * Math.sin(a + d);
         drag.shape.setAttribute('d', `M${x1} ${y1} L${p.x} ${p.y} M${hx(0.45)} ${hy(0.45)} L${p.x} ${p.y} L${hx(-0.45)} ${hy(-0.45)}`);
+      } else if (tool === 'cone') {
+        const { x: x1, y: y1 } = drag.start;
+        const dx = p.x - x1;
+        const dy = p.y - y1;
+        const radius = Math.max(1, Math.hypot(dx, dy));
+        const angle = Math.atan2(dy, dx);
+        setConeGeometry(drag.g!, drag.shape, x1, y1, radius, angle, Number(drag.g!.dataset.coneWidth ?? 60));
       } else if (tool === 'circle') {
         drag.shape.setAttribute('r', String(Math.hypot(p.x - drag.start.x, p.y - drag.start.y)));
       } else {
@@ -592,16 +953,312 @@ const raidIcons = ['star', 'circle', 'diamond', 'triangle', 'moon', 'square', 'c
       }
     }
   });
-  const end = () => {
+  const end = (e: PointerEvent) => {
+    if (drag?.kind === 'shift' && drag.target) toggleSelection(drag.target);
+    if (drag?.kind === 'marquee' && drag.rect) {
+      const start = drag.startClient!;
+      const endX = e.clientX;
+      const endY = e.clientY;
+      const bounds = {
+        left: Math.min(start.x, endX),
+        right: Math.max(start.x, endX),
+        top: Math.min(start.y, endY),
+        bottom: Math.max(start.y, endY),
+      };
+      const items = [...shapes.children, ...layer.children] as SVGGElement[];
+      const hits = items.filter((item) => {
+        const box = item.getBoundingClientRect();
+        return box.right >= bounds.left && box.left <= bounds.right && box.bottom >= bounds.top && box.top <= bounds.bottom;
+      });
+      drag.rect.remove();
+      if (Math.hypot(endX - start.x, endY - start.y) >= 3) setSelection(hits);
+    }
     if (drag?.kind === 'draw' && drag.g && drag.shape) {
       const b = (drag.g as unknown as SVGGraphicsElement).getBBox();
       if (b.width + b.height < 4) drag.g.remove();
     }
     drag = null;
+    svg.removeAttribute('data-panning');
   };
   svg.addEventListener('pointerup', end);
   svg.addEventListener('pointercancel', end);
   svg.dataset.tool = tool;
+
+  // Sharing: state is serialized to plain data, deflated and stored in the URL hash.
+  // Loaded data is strictly validated since the hash is untrusted input.
+  const COLOR = /^#[0-9a-f]{6}$/i;
+  const PATH = /^[MLAZ0-9eE.,\s-]*$/;
+  const ROLE_ICON = /^\/role-icons\/(tank|healer|melee|ranged)\.svg$/;
+  const safeUrl = (u: unknown) => (typeof u === 'string' && u.startsWith('/') && !u.startsWith('//') ? u : undefined);
+  const safeImageUrl = (u: unknown) =>
+    typeof u === 'string'
+      && u.length <= 5_000_000
+      && ((u.startsWith('/') && !u.startsWith('//')) || /^data:image\/[a-zA-Z0-9.+-]+;base64,[A-Za-z0-9+/=_-]+$/.test(u))
+      ? u
+      : undefined;
+  const r1 = (n: number) => Math.round(n * 10) / 10;
+  const fin = (v: unknown, d = 0) => (Number.isFinite(Number(v)) ? Number(v) : d);
+  const SHAPE_ATTRS: Record<string, string[]> = { circle: ['cx', 'cy', 'r'], rect: ['x', 'y', 'width', 'height'], path: ['d'] };
+
+  // Per-item properties from the properties panel, stored only when they differ from the default.
+  const PROPS: [string, string, number | string][] = [['scale', 's', 1], ['rotate', 'ro', 0], ['opacity', 'o', 1], ['pulse', 'pu', '0'], ['pulseReverse', 'pr', '0'], ['pulseSize', 'ps', 2.5], ['pulseSpeed', 'psp', 1], ['pulseColor', 'pc', '#c4a7ff'], ['aura', 'au', '0'], ['auraSize', 'as', 1.8], ['auraColor', 'ac', '#c4a7ff'], ['auraOpacity', 'ao', 0.25]];
+  const FONTS = ['sans-serif', 'serif', 'monospace', 'Arial', 'Georgia'];
+  const shapeOf = (g: Element) => g.querySelector<SVGElement>('circle, rect, path');
+  const portraitOf = (g: Element) => g.querySelector('.portrait')?.getAttribute('href') ?? undefined;
+
+  const serialize = () => {
+    const items: any[] = [];
+    const collect = (parent: Element) => {
+      for (const g of Array.from(parent.children) as SVGGElement[]) {
+        const { x, y } = pos(g);
+        const it: any = { x: r1(x), y: r1(y) };
+        for (const [key, short, def] of PROPS) {
+          const v = g.dataset[key];
+          if (v !== undefined && v !== String(def)) it[short] = key.endsWith('Color') || key === 'pulse' || key === 'pulseReverse' || key === 'aura' ? v : Number(v);
+        }
+        if (parent === shapes) {
+          const shape = shapeOf(g);
+          if (!shape) continue;
+          const tag = shape.tagName.toLowerCase();
+          const a: Record<string, string | number> = {};
+          for (const k of SHAPE_ATTRS[tag]) {
+            const v = shape.getAttribute(k) ?? '';
+            a[k] = k === 'd' ? v.replace(/-?\d+\.\d+/g, (n) => String(r1(+n))) : r1(+v);
+          }
+          Object.assign(it, { k: 'shp', tag, a, c: shape.getAttribute('stroke'), st: g.dataset.shapeType });
+          Object.assign(it, { f: shape.getAttribute('fill'), fo: Number(shape.getAttribute('fill-opacity') ?? 1) });
+          if (g.dataset.shapeType === 'cone') {
+            Object.assign(it, {
+              cone: {
+                x: Number(g.dataset.coneX),
+                y: Number(g.dataset.coneY),
+                radius: Number(g.dataset.coneRadius),
+                angle: Number(g.dataset.coneAngle),
+                width: Number(g.dataset.coneWidth ?? 60),
+              },
+            });
+          }
+        } else if (g.dataset.uploadImage === '1') {
+          const spec = specs.get(g);
+          const image = g.querySelector('image');
+          Object.assign(it, { k: 'img', name: spec?.name ?? 'Afbeelding', src: safeImageUrl(image?.getAttribute('href')), w: Number(image?.getAttribute('width') ?? 180), h: Number(image?.getAttribute('height') ?? 130) });
+        } else if (g.dataset.text === '1') {
+          const t = g.querySelector('.text-object')!;
+          Object.assign(it, { k: 'txt', text: t.textContent, size: Number(t.getAttribute('font-size')), font: t.getAttribute('font-family'), bold: t.getAttribute('font-weight') === 'bold' ? 1 : undefined, fill: t.getAttribute('fill') });
+        } else {
+          const spec = specs.get(g);
+          if (!spec) continue;
+          // Uploaded (data:) images are too large for a URL, so they fall back to a plain token.
+          Object.assign(it, spec, { image: safeUrl(portraitOf(g)), raid: g.dataset.raid ? 1 : undefined, mob: g.dataset.mob ? 1 : undefined });
+          if (g.dataset.mob === '1') {
+            const circle = g.querySelector('circle');
+            const label = g.querySelector('text');
+            Object.assign(it, { labelText: g.dataset.mobLabel, color: circle?.getAttribute('fill'), fillOpacity: circle?.getAttribute('fill-opacity'), labelColor: label?.getAttribute('fill') });
+          }
+        }
+        items.push(it);
+      }
+    };
+    collect(shapes);
+    collect(layer);
+    return {
+      v: 2,
+      view: { x: r1(view.x), y: r1(view.y), w: r1(view.w), h: r1(view.h) },
+      background: {
+        src: safeImageUrl(bgMap.getAttribute('href')),
+        w: Number(bgMap.getAttribute('width') ?? 1000),
+        h: Number(bgMap.getAttribute('height') ?? 700),
+        fit: bgMap.getAttribute('preserveAspectRatio') ?? 'xMidYMid meet',
+      },
+      items,
+    };
+  };
+
+  const toB64 = (buf: ArrayBuffer) => {
+    let bin = '';
+    new Uint8Array(buf).forEach((b) => (bin += String.fromCharCode(b)));
+    return btoa(bin).replace(/\+/g, '-').replace(/\//g, '_').replace(/=+$/, '');
+  };
+  const fromB64 = (s: string) => Uint8Array.from(atob(s.replace(/-/g, '+').replace(/_/g, '/')), (c) => c.charCodeAt(0));
+  const pipe = async (data: BlobPart, stream: CompressionStream | DecompressionStream) =>
+    new Response(new Blob([data]).stream().pipeThrough(stream)).arrayBuffer();
+
+  const encode = async () => toB64(await pipe(JSON.stringify(serialize()), new CompressionStream('deflate-raw')));
+  const decode = async (s: string) => JSON.parse(new TextDecoder().decode(await pipe(fromB64(s), new DecompressionStream('deflate-raw'))));
+
+  const restore = (data: any) => {
+    layer.replaceChildren();
+    shapes.replaceChildren();
+    select(null);
+    if (data?.view) {
+      const w = Math.min(8000, Math.max(100, fin(data.view.w, 1000)));
+      Object.assign(view, { x: fin(data.view.x), y: fin(data.view.y), w, h: Math.min(8000, Math.max(70, fin(data.view.h, 700))) });
+      applyView();
+    }
+    const clamp = (v: unknown, lo: number, hi: number, d: number) => Math.min(hi, Math.max(lo, fin(v, d)));
+    const background = data?.background;
+    if (background && safeImageUrl(background.src)) bgMap.setAttribute('href', background.src);
+    else {
+      const legacyMap = typeof data?.map === 'string' ? maps.find((m) => m.name === data.map) : undefined;
+      if (legacyMap) bgMap.setAttribute('href', legacyMap.src);
+      else bgMap.removeAttribute('href');
+    }
+    bgWidth.value = String(clamp(background?.w, 100, 8000, 1000));
+    bgHeight.value = String(clamp(background?.h, 100, 8000, 700));
+    bgFit.value = ['xMidYMid meet', 'xMidYMid slice', 'none'].includes(background?.fit) ? background.fit : 'xMidYMid meet';
+    applyBackgroundFormat();
+    for (const it of Array.isArray(data?.items) ? data.items.slice(0, 600) : []) {
+      let g: SVGGElement | undefined;
+      if (it.k === 'tok') {
+        const color = COLOR.test(it.color) ? it.color : '#8b93a7';
+        const icon = typeof it.icon === 'string' && ROLE_ICON.test(it.icon) ? it.icon : undefined;
+        g = addTokenAt(fin(it.x), fin(it.y), String(it.label ?? '').slice(0, 60), color, clamp(it.r, 4, 200, 20), icon, safeUrl(it.image));
+        if (it.raid) g.dataset.raid = '1';
+        if (it.mob) {
+          g.dataset.mob = '1';
+          const label = g.querySelector('text');
+          const circle = g.querySelector('circle');
+          if (typeof it.labelText === 'string' && label) {
+            g.dataset.mobLabel = it.labelText.slice(0, 200);
+            wrapMobLabel(label, g.dataset.mobLabel, Number(circle?.getAttribute('r') ?? 0));
+            const title = g.querySelector('title');
+            if (title) title.textContent = g.dataset.mobLabel;
+          }
+          if (label && COLOR.test(it.labelColor)) label.setAttribute('fill', it.labelColor);
+          if (circle && it.fillOpacity !== undefined) circle.setAttribute('fill-opacity', String(clamp(it.fillOpacity, 0, 1, 1)));
+        }
+      } else if (it.k === 'ico' && iconNames.includes(it.name)) {
+        g = addRaidIcon(fin(it.x), fin(it.y), it.name);
+      } else if (it.k === 'img') {
+        const src = safeImageUrl(it.src);
+        if (src) g = addUploadedImageAt(fin(it.x), fin(it.y), src, String(it.name ?? 'Afbeelding').slice(0, 100));
+        if (g) {
+          const image = g.querySelector('image')!;
+          const w = clamp(it.w, 20, 2000, 180);
+          const h = clamp(it.h, 20, 2000, 130);
+          image.setAttribute('x', String(-w / 2));
+          image.setAttribute('y', String(-h / 2));
+          image.setAttribute('width', String(w));
+          image.setAttribute('height', String(h));
+          specs.set(g, { k: 'img', name: String(it.name ?? 'Afbeelding').slice(0, 100), src, w, h });
+        }
+      } else if (it.k === 'txt') {
+        const color = COLOR.test(it.fill) ? it.fill : '#ffffff';
+        g = addTextAt(fin(it.x), fin(it.y), String(it.text ?? '').slice(0, 200), color, clamp(it.size, 8, 144, 32), FONTS.includes(it.font) ? it.font : 'sans-serif', !!it.bold);
+      } else if (it.k === 'shp' && SHAPE_ATTRS[it.tag]) {
+        const stroke = COLOR.test(it.c) ? it.c : '#ffffff';
+        const attrs: Record<string, string | number> = { stroke, 'stroke-width': 4 };
+        if (it.tag === 'path') {
+          Object.assign(attrs, {
+            fill: it.st === 'cone' ? (COLOR.test(it.f) ? it.f : stroke) : 'none',
+            'fill-opacity': it.st === 'cone' ? clamp(it.fo, 0, 1, 1) : 1,
+            'stroke-linecap': 'round',
+            'stroke-linejoin': 'round',
+            d: PATH.test(it.a?.d) ? it.a.d : '',
+          });
+        } else {
+          Object.assign(attrs, { fill: COLOR.test(it.f) ? it.f : stroke, 'fill-opacity': clamp(it.fo, 0, 1, 1) });
+          for (const k of SHAPE_ATTRS[it.tag]) attrs[k] = fin(it.a?.[k]);
+        }
+        g = newItem(0, 0, shapes);
+        g.append(el(it.tag, attrs));
+        if (it.st === 'cone') {
+          g.dataset.shapeType = 'cone';
+          const previousGeometry = coneGeometryFromPath(String(attrs.d));
+          const x = clamp(it.cone?.x, -1000000, 1000000, previousGeometry?.x ?? 0);
+          const y = clamp(it.cone?.y, -1000000, 1000000, previousGeometry?.y ?? 0);
+          const radius = clamp(it.cone?.radius, 1, 8000, previousGeometry?.radius ?? 1);
+          const angle = clamp(it.cone?.angle, -Math.PI * 2, Math.PI * 2, previousGeometry?.angle ?? 0);
+          const width = clamp(it.cone?.width, 15, 180, previousGeometry?.width ?? 60);
+          setConeGeometry(g, g.querySelector('path')!, x, y, radius, angle, width);
+        }
+      }
+      if (!g) continue;
+      place(g, fin(it.x), fin(it.y));
+      let custom = false;
+      for (const [key, short] of PROPS) {
+        if (it[short] === undefined) continue;
+        custom = true;
+        g.dataset[key] =
+          key.endsWith('Color') ? (COLOR.test(it[short]) ? it[short] : '#c4a7ff')
+          : key === 'pulse' || key === 'pulseReverse' || key === 'aura' ? (it[short] === '1' ? '1' : '0')
+          : String(clamp(it[short], key === 'rotate' ? -180 : key === 'auraSize' ? 1.1 : key === 'auraOpacity' ? 0.05 : key === 'pulseSize' ? 1.05 : key === 'pulseSpeed' ? 0.25 : 0, key === 'rotate' ? 180 : key === 'auraSize' ? 4 : key === 'auraOpacity' ? 0.8 : key === 'pulseSize' ? 5 : key === 'pulseSpeed' ? 3 : 5, key === 'rotate' ? 0 : key === 'auraSize' ? 1.8 : key === 'auraOpacity' ? 0.25 : key === 'pulseSize' ? 2.5 : 1));
+      }
+      if (custom) applyProps(g);
+    }
+  };
+
+  const msg = (t: string) => {
+    $('t-share-msg').textContent = t;
+  };
+  $('t-share').addEventListener('click', async () => {
+    try {
+      const url = `${location.origin}${location.pathname}#s=${await encode()}`;
+      history.replaceState(null, '', url);
+      await navigator.clipboard.writeText(url);
+      const uploads = bgMap.getAttribute('href')?.startsWith('data:') ||
+        Array.from(layer.children).some((g) => portraitOf(g)?.startsWith('data:') || g.querySelector('image')?.getAttribute('href')?.startsWith('data:'));
+      msg(uploads ? 'Link gekopieerd met geüploade afbeeldingen.' : 'Link gekopieerd!');
+    } catch {
+      msg('Kopiëren mislukt, kopieer de link uit de adresbalk.');
+    }
+  });
+
+  const exportSvg = async () => {
+    const clone = svg.cloneNode(true) as SVGSVGElement;
+    clone.removeAttribute('tabindex');
+    clone.querySelectorAll('.selected').forEach((n) => n.classList.remove('selected'));
+    // The pulse animation and text hit areas are editor-only; render pulsing items as a static halo.
+    clone.querySelectorAll<SVGElement>('.text-hit').forEach((n) => n.remove());
+    clone.querySelectorAll<SVGElement>('.pulse').forEach((n) => {
+      if (!n.classList.contains('pulsing')) return n.remove();
+      for (const k of ['rx', 'ry']) n.setAttribute(k, String(Number(n.getAttribute(k)) * 1.6));
+      n.setAttribute('fill-opacity', '0.3');
+    });
+    const w = 1600;
+    const h = Math.round((w * view.h) / view.w);
+    clone.setAttribute('xmlns', NS);
+    clone.setAttribute('width', String(w));
+    clone.setAttribute('height', String(h));
+    clone.setAttribute('viewBox', `${view.x} ${view.y} ${view.w} ${view.h}`);
+    clone.insertBefore(el('rect', { x: -5000, y: -5000, width: 10000, height: 10000, fill: '#12141a' }), clone.querySelector('defs')!.nextSibling);
+    const toDataUrl = (href: string) =>
+      fetch(href).then((r) => r.blob()).then((b) => new Promise<string>((res) => {
+        const fr = new FileReader();
+        fr.onload = () => res(fr.result as string);
+        fr.readAsDataURL(b);
+      }));
+    await Promise.all(
+      Array.from(clone.querySelectorAll('image')).map(async (img) => {
+        const href = img.getAttribute('href');
+        if (href && !href.startsWith('data:')) img.setAttribute('href', await toDataUrl(href));
+      }),
+    );
+    return { text: new XMLSerializer().serializeToString(clone), w, h };
+  };
+  const download = (blob: Blob, name: string) => {
+    const a = document.createElement('a');
+    a.href = URL.createObjectURL(blob);
+    a.download = name;
+    a.click();
+    setTimeout(() => URL.revokeObjectURL(a.href), 1000);
+  };
+  $('t-png').addEventListener('click', async () => {
+    const { text, w, h } = await exportSvg();
+    const img = new Image();
+    img.onload = () => {
+      const c = document.createElement('canvas');
+      c.width = w;
+      c.height = h;
+      c.getContext('2d')!.drawImage(img, 0, 0, w, h);
+      c.toBlob((b) => b && download(b, 'tactic.png'));
+    };
+    img.src = `data:image/svg+xml;charset=utf-8,${encodeURIComponent(text)}`;
+  });
+
+  const hash = location.hash.match(/^#s=([\w-]+)$/);
+  if (hash) decode(hash[1]).then(restore).catch(() => msg('Kon de gedeelde tactic niet laden.'));
+
   document.addEventListener('keydown', (e) => {
     if (e.key.toLowerCase() !== 'v' || e.metaKey || e.ctrlKey || e.altKey) return;
     const t = e.target as HTMLElement;
