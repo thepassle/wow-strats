@@ -81,7 +81,7 @@ const raidIcons = ['star', 'circle', 'diamond', 'triangle', 'moon', 'square', 'c
           </select>
         </label>
         <button type="button" id="t-bg-remove">Verwijder achtergrond</button>
-        <div class="t-hint">Scroll = zoom, sleep op leeg vlak = pannen, Delete = selectie verwijderen.</div>
+        <div class="t-hint">Scroll = zoom, Shift + sleep = pannen, sleep op leeg vlak = meerdere selecteren, Delete = selectie verwijderen.</div>
         <button type="button" id="t-reset">Reset zoom</button>
       </section>
     </aside>
@@ -204,6 +204,7 @@ const raidIcons = ['star', 'circle', 'diamond', 'triangle', 'moon', 'square', 'c
 
   let tool = 'select';
   let selected: SVGGElement | null = null;
+  const selectedItems = new Set<SVGGElement>();
   let uid = 0;
   const specs = new WeakMap<Element, any>();
 
@@ -275,7 +276,9 @@ const raidIcons = ['star', 'circle', 'diamond', 'triangle', 'moon', 'square', 'c
     const shape = isTool(selected) ? toolShape(selected) : null;
     const mob = mobCircle(selected);
     const fillable = mob || (shape && (shape.tagName === 'circle' || shape.tagName === 'rect' || (shape.tagName === 'path' && selected.dataset.shapeType === 'cone')));
-    $('p-pulse-row').hidden = selected.dataset.text === '1';
+    const hideEffects = selected.dataset.text === '1' || shape?.tagName === 'path';
+    $('p-pulse-row').hidden = hideEffects;
+    $('p-aura-row').hidden = hideEffects;
     $('p-fill-row').hidden = !fillable;
     const label = mobLabel(selected);
     $('p-mob-label-row').hidden = !label;
@@ -359,12 +362,24 @@ const raidIcons = ['star', 'circle', 'diamond', 'triangle', 'moon', 'square', 'c
   });
   propEls.stroke.addEventListener('input', () => selected && toolShape(selected)?.setAttribute('stroke', propEls.stroke.value));
 
-  const select = (g: SVGGElement | null) => {
-    selected?.classList.remove('selected');
-    selected = g;
-    selected?.classList.add('selected');
+  const setSelection = (items: Iterable<SVGGElement>) => {
+    selectedItems.forEach((item) => item.classList.remove('selected'));
+    selectedItems.clear();
+    for (const item of items) {
+      if (!item.isConnected) continue;
+      selectedItems.add(item);
+      item.classList.add('selected');
+    }
+    selected = selectedItems.size === 1 ? selectedItems.values().next().value ?? null : null;
     if (selected) applyProps(selected);
     syncPanel();
+  };
+  const select = (g: SVGGElement | null) => setSelection(g ? [g] : []);
+  const toggleSelection = (g: SVGGElement) => {
+    const next = new Set(selectedItems);
+    if (next.has(g)) next.delete(g);
+    else next.add(g);
+    setSelection(next);
   };
   const pos = (g: SVGGElement) => {
     const t = g.transform.baseVal.consolidate();
@@ -661,18 +676,18 @@ const raidIcons = ['star', 'circle', 'diamond', 'triangle', 'moon', 'square', 'c
   });
   const remove = (g: Element | null) => {
     g?.remove();
-    if (g && g === selected) select(null);
+    if (g instanceof SVGGElement && selectedItems.has(g)) setSelection([...selectedItems].filter((item) => item !== g));
   };
-  $('t-delete').addEventListener('click', () => remove(selected));
+  $('t-delete').addEventListener('click', () => [...selectedItems].forEach(remove));
   $('t-clear').addEventListener('click', () => {
     layer.replaceChildren();
     shapes.replaceChildren();
     select(null);
   });
   svg.addEventListener('keydown', (e) => {
-    if ((e.key === 'Delete' || e.key === 'Backspace') && selected) {
+    if ((e.key === 'Delete' || e.key === 'Backspace') && selectedItems.size) {
       e.preventDefault();
-      remove(selected);
+      [...selectedItems].forEach(remove);
     }
   });
 
@@ -721,7 +736,18 @@ const raidIcons = ['star', 'circle', 'diamond', 'triangle', 'moon', 'square', 'c
   }, { passive: false });
 
   // Pointer interaction
-  let drag: null | { kind: 'move' | 'pan' | 'draw'; g?: SVGGElement; start: { x: number; y: number }; origin: { x: number; y: number }; shape?: SVGElement; d?: string; sx?: number; sy?: number } = null;
+  let drag: null | {
+    kind: 'move' | 'pan' | 'shift' | 'marquee' | 'draw';
+    start: { x: number; y: number };
+    origin: { x: number; y: number };
+    startClient?: { x: number; y: number };
+    target?: SVGGElement | null;
+    origins?: { g: SVGGElement; x: number; y: number }[];
+    rect?: SVGRectElement;
+    g?: SVGGElement;
+    shape?: SVGElement;
+    d?: string;
+  } = null;
 
   svg.addEventListener('pointerdown', (e) => {
     if (e.button !== 0 && e.button !== 1) return;
@@ -730,9 +756,12 @@ const raidIcons = ['star', 'circle', 'diamond', 'triangle', 'moon', 'square', 'c
     const target = (e.target as Element).closest<SVGGElement>('.item');
     svg.setPointerCapture(e.pointerId);
 
-    if (e.button === 1 || (tool === 'select' && !target)) {
-      if (tool === 'select') select(null);
+    if (e.button === 1) {
       drag = { kind: 'pan', start: { x: e.clientX, y: e.clientY }, origin: { x: view.x, y: view.y } };
+      return;
+    }
+    if (tool === 'select' && e.shiftKey) {
+      drag = { kind: 'shift', start: p, startClient: { x: e.clientX, y: e.clientY }, origin: { x: view.x, y: view.y }, target };
       return;
     }
     if (tool === 'eraser') {
@@ -741,8 +770,15 @@ const raidIcons = ['star', 'circle', 'diamond', 'triangle', 'moon', 'square', 'c
       return;
     }
     if (tool === 'select' && target) {
-      select(target);
-      drag = { kind: 'move', g: target, start: p, origin: pos(target) };
+      if (!selectedItems.has(target)) select(target);
+      drag = { kind: 'move', start: p, origin: p, origins: [...selectedItems].map((g) => ({ g, ...pos(g) })) };
+      return;
+    }
+    if (tool === 'select') {
+      select(null);
+      const rect = el('rect', { class: 'selection-marquee', x: p.x, y: p.y, width: 0, height: 0, 'pointer-events': 'none' });
+      svg.append(rect);
+      drag = { kind: 'marquee', start: p, origin: p, startClient: { x: e.clientX, y: e.clientY }, rect };
       return;
     }
     if (tool === 'text') {
@@ -776,6 +812,13 @@ const raidIcons = ['star', 'circle', 'diamond', 'triangle', 'moon', 'square', 'c
 
   svg.addEventListener('pointermove', (e) => {
     if (!drag) return;
+    if (drag.kind === 'shift') {
+      const startClient = drag.startClient!;
+      if (Math.hypot(e.clientX - startClient.x, e.clientY - startClient.y) < 3) return;
+      drag.kind = 'pan';
+      drag.start = startClient;
+      drag.origin = { x: view.x, y: view.y };
+    }
     if (drag.kind === 'pan') {
       const s = svg.getBoundingClientRect();
       view.x = drag.origin.x - ((e.clientX - drag.start.x) * view.w) / s.width;
@@ -783,9 +826,19 @@ const raidIcons = ['star', 'circle', 'diamond', 'triangle', 'moon', 'square', 'c
       applyView();
       return;
     }
+    if (drag.kind === 'marquee' && drag.rect) {
+      const x = Math.min(drag.start.x, toWorld(e).x);
+      const y = Math.min(drag.start.y, toWorld(e).y);
+      const p = toWorld(e);
+      drag.rect.setAttribute('x', String(x));
+      drag.rect.setAttribute('y', String(y));
+      drag.rect.setAttribute('width', String(Math.abs(p.x - drag.start.x)));
+      drag.rect.setAttribute('height', String(Math.abs(p.y - drag.start.y)));
+      return;
+    }
     const p = toWorld(e);
-    if (drag.kind === 'move' && drag.g) {
-      place(drag.g, drag.origin.x + p.x - drag.start.x, drag.origin.y + p.y - drag.start.y);
+    if (drag.kind === 'move' && drag.origins) {
+      for (const item of drag.origins) place(item.g, item.x + p.x - drag.start.x, item.y + p.y - drag.start.y);
     } else if (tool === 'eraser') {
       remove((document.elementFromPoint(e.clientX, e.clientY) as Element | null)?.closest('.item') ?? null);
     } else if (drag.shape) {
@@ -819,7 +872,26 @@ const raidIcons = ['star', 'circle', 'diamond', 'triangle', 'moon', 'square', 'c
       }
     }
   });
-  const end = () => {
+  const end = (e: PointerEvent) => {
+    if (drag?.kind === 'shift' && drag.target) toggleSelection(drag.target);
+    if (drag?.kind === 'marquee' && drag.rect) {
+      const start = drag.startClient!;
+      const endX = e.clientX;
+      const endY = e.clientY;
+      const bounds = {
+        left: Math.min(start.x, endX),
+        right: Math.max(start.x, endX),
+        top: Math.min(start.y, endY),
+        bottom: Math.max(start.y, endY),
+      };
+      const items = [...shapes.children, ...layer.children] as SVGGElement[];
+      const hits = items.filter((item) => {
+        const box = item.getBoundingClientRect();
+        return box.right >= bounds.left && box.left <= bounds.right && box.bottom >= bounds.top && box.top <= bounds.bottom;
+      });
+      drag.rect.remove();
+      if (Math.hypot(endX - start.x, endY - start.y) >= 3) setSelection(hits);
+    }
     if (drag?.kind === 'draw' && drag.g && drag.shape) {
       const b = (drag.g as unknown as SVGGraphicsElement).getBBox();
       if (b.width + b.height < 4) drag.g.remove();
@@ -833,7 +905,7 @@ const raidIcons = ['star', 'circle', 'diamond', 'triangle', 'moon', 'square', 'c
   // Sharing: state is serialized to plain data, deflated and stored in the URL hash.
   // Loaded data is strictly validated since the hash is untrusted input.
   const COLOR = /^#[0-9a-f]{6}$/i;
-  const PATH = /^[MLZ0-9eE.,\s-]*$/;
+  const PATH = /^[MLAZ0-9eE.,\s-]*$/;
   const ROLE_ICON = /^\/role-icons\/(tank|healer|melee|ranged)\.svg$/;
   const safeUrl = (u: unknown) => (typeof u === 'string' && u.startsWith('/') && !u.startsWith('//') ? u : undefined);
   const safeImageUrl = (u: unknown) =>
