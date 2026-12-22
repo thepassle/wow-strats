@@ -81,7 +81,7 @@ const raidIcons = ['star', 'circle', 'diamond', 'triangle', 'moon', 'square', 'c
           </select>
         </label>
         <button type="button" id="t-bg-remove">Verwijder achtergrond</button>
-        <div class="t-hint">Scroll = zoom, Shift + sleep = pannen, sleep op leeg vlak = meerdere selecteren, Delete = selectie verwijderen.</div>
+        <div class="t-hint">Scroll = zoom, Shift of spatie + sleep = pannen, sleep op leeg vlak = meerdere selecteren, Delete = selectie verwijderen.</div>
         <button type="button" id="t-reset">Reset zoom</button>
       </section>
     </aside>
@@ -197,6 +197,30 @@ const raidIcons = ['star', 'circle', 'diamond', 'triangle', 'moon', 'square', 'c
 
   const view = { x: 0, y: 0, w: 1000, h: 700 };
   const applyView = () => svg.setAttribute('viewBox', `${view.x} ${view.y} ${view.w} ${view.h}`);
+  let shiftDown = false;
+  let spaceDown = false;
+  const updatePanCursor = () => svg.toggleAttribute('data-pan-mode', shiftDown || spaceDown);
+  const isEditable = (target: EventTarget | null) =>
+    target instanceof HTMLElement && (target.isContentEditable || /^(INPUT|TEXTAREA|SELECT|BUTTON)$/.test(target.tagName));
+  window.addEventListener('keydown', (e) => {
+    if (e.key === 'Shift') shiftDown = true;
+    if (e.code === 'Space' && !isEditable(e.target)) {
+      spaceDown = true;
+      if (document.activeElement === svg || svg.matches(':hover')) e.preventDefault();
+    }
+    updatePanCursor();
+  });
+  window.addEventListener('keyup', (e) => {
+    if (e.key === 'Shift') shiftDown = false;
+    if (e.code === 'Space') spaceDown = false;
+    updatePanCursor();
+  });
+  window.addEventListener('blur', () => {
+    shiftDown = false;
+    spaceDown = false;
+    svg.removeAttribute('data-panning');
+    updatePanCursor();
+  });
   const toWorld = (e: { clientX: number; clientY: number }) => {
     const p = new DOMPoint(e.clientX, e.clientY).matrixTransform(svg.getScreenCTM()!.inverse());
     return { x: p.x, y: p.y };
@@ -764,6 +788,11 @@ const raidIcons = ['star', 'circle', 'diamond', 'triangle', 'moon', 'square', 'c
       drag = { kind: 'shift', start: p, startClient: { x: e.clientX, y: e.clientY }, origin: { x: view.x, y: view.y }, target };
       return;
     }
+    if (spaceDown) {
+      drag = { kind: 'pan', start: { x: e.clientX, y: e.clientY }, origin: { x: view.x, y: view.y } };
+      svg.setAttribute('data-panning', '');
+      return;
+    }
     if (tool === 'eraser') {
       remove(target);
       drag = { kind: 'draw', start: p, origin: p };
@@ -818,6 +847,7 @@ const raidIcons = ['star', 'circle', 'diamond', 'triangle', 'moon', 'square', 'c
       drag.kind = 'pan';
       drag.start = startClient;
       drag.origin = { x: view.x, y: view.y };
+      svg.setAttribute('data-panning', '');
     }
     if (drag.kind === 'pan') {
       const s = svg.getBoundingClientRect();
@@ -897,6 +927,7 @@ const raidIcons = ['star', 'circle', 'diamond', 'triangle', 'moon', 'square', 'c
       if (b.width + b.height < 4) drag.g.remove();
     }
     drag = null;
+    svg.removeAttribute('data-panning');
   };
   svg.addEventListener('pointerup', end);
   svg.addEventListener('pointercancel', end);

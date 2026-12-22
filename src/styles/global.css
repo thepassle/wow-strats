@@ -177,9 +177,13 @@ h2 { margin-top: 2.25rem; font-size: 1.25rem; }
 .t-grid .icon-btn { padding: 2px; line-height: 0; }
 .t-stage { min-width: 0; position: relative; }
 #t-svg { width: 100%; height: calc(100vh - 6rem); min-height: 420px; background: #0d0f14; border: 1px solid var(--border); border-radius: 10px; touch-action: none; user-select: none; outline: none; }
-#t-svg[data-tool=select] { cursor: grab; }
+#t-svg[data-tool=select] { cursor: default; }
+#t-svg[data-tool=select][data-pan-mode] { cursor: grab; }
+#t-svg[data-tool=select][data-panning] { cursor: grabbing; }
 #t-svg:not([data-tool=select]) { cursor: crosshair; }
 #t-svg[data-tool=select] .item { cursor: move; }
+#t-svg[data-tool=select][data-pan-mode] .item { cursor: grab; }
+#t-svg[data-tool=select][data-panning] .item { cursor: grabbing; }
 .t-canvas-actions { position: absolute; right: 1rem; bottom: 1rem; z-index: 1; display: flex; gap: 0.5rem; }
 .t-canvas-actions button { display: grid; place-items: center; width: 2.75rem; height: 2.75rem; padding: 0.55rem; color: var(--text); background: var(--panel); border: 1px solid var(--border); border-radius: 8px; cursor: pointer; box-shadow: 0 2px 8px #0008; }
 .t-canvas-actions button:hover, .t-canvas-actions button:focus-visible { border-color: var(--accent); }
