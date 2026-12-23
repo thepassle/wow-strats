@@ -2,6 +2,7 @@
 import { getCollection } from 'astro:content';
 import { getImage } from 'astro:assets';
 import Base from '../layouts/Base.astro';
+import { RAID_MARKERS } from '../components/raid-marker';
 
 const bosses = (await getCollection('bosses')).sort((a, b) => a.data.order - b.data.order);
 const maps = await Promise.all(
@@ -13,7 +14,7 @@ const bossPortraits = bosses.map((b) => ({
   name: b.data.name,
   src: `/bosses/${b.data.dungeon.id}/${b.id.split('/').pop()}.webp`,
 }));
-const raidIcons = ['star', 'circle', 'diamond', 'triangle', 'moon', 'square', 'cross', 'skull'];
+const raidIcons = RAID_MARKERS;
 ---
 
 <Base title="Tactics tool - WoW Forever Strats" description="Interactieve raid tactics">
@@ -93,14 +94,14 @@ const raidIcons = ['star', 'circle', 'diamond', 'triangle', 'moon', 'square', 'c
           <pattern id="t-grid" width="50" height="50" patternUnits="userSpaceOnUse">
             <path d="M50 0H0V50" fill="none" stroke="#2c3342" stroke-width="1" />
           </pattern>
-          <filter id="t-glow-star" x="-100%" y="-100%" width="300%" height="300%"><feDropShadow dx="0" dy="0" stdDeviation="9" flood-color="#ffd23c" flood-opacity="1" /></filter>
-          <filter id="t-glow-circle" x="-100%" y="-100%" width="300%" height="300%"><feDropShadow dx="0" dy="0" stdDeviation="9" flood-color="#ff8a1f" flood-opacity="1" /></filter>
-          <filter id="t-glow-diamond" x="-100%" y="-100%" width="300%" height="300%"><feDropShadow dx="0" dy="0" stdDeviation="9" flood-color="#b05cff" flood-opacity="1" /></filter>
-          <filter id="t-glow-triangle" x="-100%" y="-100%" width="300%" height="300%"><feDropShadow dx="0" dy="0" stdDeviation="9" flood-color="#3ecf6e" flood-opacity="1" /></filter>
-          <filter id="t-glow-moon" x="-100%" y="-100%" width="300%" height="300%"><feDropShadow dx="0" dy="0" stdDeviation="9" flood-color="#9ec8ff" flood-opacity="1" /></filter>
-          <filter id="t-glow-square" x="-100%" y="-100%" width="300%" height="300%"><feDropShadow dx="0" dy="0" stdDeviation="9" flood-color="#2f8cff" flood-opacity="1" /></filter>
-          <filter id="t-glow-cross" x="-100%" y="-100%" width="300%" height="300%"><feDropShadow dx="0" dy="0" stdDeviation="9" flood-color="#ff3b30" flood-opacity="1" /></filter>
-          <filter id="t-glow-skull" x="-100%" y="-100%" width="300%" height="300%"><feDropShadow dx="0" dy="0" stdDeviation="9" flood-color="#ffffff" flood-opacity="0.9" /></filter>
+          <filter id="t-glow-star" x="-150%" y="-150%" width="400%" height="400%"><feDropShadow dx="0" dy="0" stdDeviation="14" flood-color="#ffd23c" flood-opacity="1" /></filter>
+          <filter id="t-glow-circle" x="-150%" y="-150%" width="400%" height="400%"><feDropShadow dx="0" dy="0" stdDeviation="14" flood-color="#ff8a1f" flood-opacity="1" /></filter>
+          <filter id="t-glow-diamond" x="-150%" y="-150%" width="400%" height="400%"><feDropShadow dx="0" dy="0" stdDeviation="14" flood-color="#b05cff" flood-opacity="1" /></filter>
+          <filter id="t-glow-triangle" x="-150%" y="-150%" width="400%" height="400%"><feDropShadow dx="0" dy="0" stdDeviation="14" flood-color="#3ecf6e" flood-opacity="1" /></filter>
+          <filter id="t-glow-moon" x="-150%" y="-150%" width="400%" height="400%"><feDropShadow dx="0" dy="0" stdDeviation="14" flood-color="#9ec8ff" flood-opacity="1" /></filter>
+          <filter id="t-glow-square" x="-150%" y="-150%" width="400%" height="400%"><feDropShadow dx="0" dy="0" stdDeviation="14" flood-color="#2f8cff" flood-opacity="1" /></filter>
+          <filter id="t-glow-cross" x="-150%" y="-150%" width="400%" height="400%"><feDropShadow dx="0" dy="0" stdDeviation="14" flood-color="#ff3b30" flood-opacity="1" /></filter>
+          <filter id="t-glow-skull" x="-150%" y="-150%" width="400%" height="400%"><feDropShadow dx="0" dy="0" stdDeviation="14" flood-color="#ffffff" flood-opacity="0.9" /></filter>
         </defs>
         <rect id="t-bg-grid" x="-5000" y="-5000" width="10000" height="10000" fill="url(#t-grid)" />
         <image id="t-bg-map" x="0" y="0" width="1000" height="700" preserveAspectRatio="xMidYMid meet" opacity="0.85" />
@@ -149,6 +150,14 @@ const raidIcons = ['star', 'circle', 'diamond', 'triangle', 'moon', 'square', 'c
         <label>Naam <input type="text" id="p-mob-label" /></label>
         <label>Tekstkleur <input type="color" id="p-mob-label-color" value="#12141a" /></label>
       </section>
+      <section id="p-raid-marker-row" hidden>
+        <label>Raid icon
+          <select id="p-raid-marker">
+            <option value="">Geen</option>
+            {raidIcons.map((name) => <option value={name}>{name}</option>)}
+          </select>
+        </label>
+      </section>
       <section id="p-stroke-row" hidden>
         <label>Randkleur <input type="color" id="p-stroke" value="#ffffff" /></label>
       </section>
@@ -178,6 +187,7 @@ const raidIcons = ['star', 'circle', 'diamond', 'triangle', 'moon', 'square', 'c
 </Base>
 
 <script>
+  import { setRaidMarker } from '../components/raid-marker';
   const NS = 'http://www.w3.org/2000/svg';
   const root = document.querySelector<HTMLElement>('.tactics')!;
   const maps: { name: string; src: string }[] = JSON.parse(root.dataset.maps!);
@@ -289,6 +299,9 @@ const raidIcons = ['star', 'circle', 'diamond', 'triangle', 'moon', 'square', 'c
     aura.setAttribute('fill-opacity', String(num(g, 'auraOpacity', 0.25)));
     if (g.dataset.aura === '1') aura.removeAttribute('display');
     else aura.setAttribute('display', 'none');
+    if (specs.get(g)?.k === 'tok') {
+      setRaidMarker(g, g.dataset.raidMarker, specs.get(g).r, num(g, 'scale', 1), num(g, 'opacity', 1));
+    }
   };
   const syncPanel = () => {
     propsPanel.querySelectorAll<HTMLElement>(':scope > h1, :scope > section').forEach((element) => {
@@ -318,6 +331,8 @@ const raidIcons = ['star', 'circle', 'diamond', 'triangle', 'moon', 'square', 'c
     $('p-cone-row').hidden = !cone;
     if (cone) propEls.coneWidth.value = selected.dataset.coneWidth ?? '60';
     const label = mobLabel(selected);
+    $('p-raid-marker-row').hidden = specs.get(selected)?.k !== 'tok';
+    $<HTMLSelectElement>('p-raid-marker').value = selected.dataset.raidMarker ?? '';
     $('p-mob-label-row').hidden = !label;
     if (label) {
       propEls.mobLabel.value = selected.dataset.mobLabel ?? label.textContent ?? '';
@@ -413,6 +428,11 @@ const raidIcons = ['star', 'circle', 'diamond', 'triangle', 'moon', 'square', 'c
     mobLabel(selected)?.setAttribute('fill', propEls.mobLabelColor.value);
   });
   propEls.stroke.addEventListener('input', () => selected && toolShape(selected)?.setAttribute('stroke', propEls.stroke.value));
+  $<HTMLSelectElement>('p-raid-marker').addEventListener('change', (event) => {
+    if (!selected || specs.get(selected)?.k !== 'tok') return;
+    selected.dataset.raidMarker = (event.target as HTMLSelectElement).value;
+    applyProps(selected);
+  });
 
   const setSelection = (items: Iterable<SVGGElement>) => {
     selectedItems.forEach((item) => item.classList.remove('selected'));
@@ -1054,6 +1074,7 @@ const raidIcons = ['star', 'circle', 'diamond', 'triangle', 'moon', 'square', 'c
           const spec = specs.get(g);
           if (!spec) continue;
           Object.assign(it, spec, { image: safeImageUrl(portraitOf(g)), raid: g.dataset.raid ? 1 : undefined, mob: g.dataset.mob ? 1 : undefined });
+          if (spec.k === 'tok' && iconNames.includes(g.dataset.raidMarker ?? '')) it.marker = g.dataset.raidMarker;
           if (g.dataset.mob === '1') {
             const circle = g.querySelector('circle');
             const label = g.querySelector('text');
@@ -1121,6 +1142,7 @@ const raidIcons = ['star', 'circle', 'diamond', 'triangle', 'moon', 'square', 'c
         const icon = typeof it.icon === 'string' && ROLE_ICON.test(it.icon) ? it.icon : undefined;
         g = addTokenAt(fin(it.x), fin(it.y), String(it.label ?? '').slice(0, 60), color, clamp(it.r, 4, 200, 20), icon, safeImageUrl(it.image));
         if (it.raid) g.dataset.raid = '1';
+        if (typeof it.marker === 'string' && iconNames.includes(it.marker)) g.dataset.raidMarker = it.marker;
         if (it.mob) {
           g.dataset.mob = '1';
           const label = g.querySelector('text');
@@ -1192,7 +1214,7 @@ const raidIcons = ['star', 'circle', 'diamond', 'triangle', 'moon', 'square', 'c
           : key === 'pulse' || key === 'pulseReverse' || key === 'aura' ? (it[short] === '1' ? '1' : '0')
           : String(clamp(it[short], key === 'rotate' ? -180 : key === 'auraSize' ? 1.1 : key === 'auraOpacity' ? 0.05 : key === 'pulseSize' ? 1.05 : key === 'pulseSpeed' ? 0.25 : 0, key === 'rotate' ? 180 : key === 'auraSize' ? 4 : key === 'auraOpacity' ? 0.8 : key === 'pulseSize' ? 5 : key === 'pulseSpeed' ? 3 : 5, key === 'rotate' ? 0 : key === 'auraSize' ? 1.8 : key === 'auraOpacity' ? 0.25 : key === 'pulseSize' ? 2.5 : 1));
       }
-      if (custom) applyProps(g);
+      if (custom || g.dataset.raidMarker) applyProps(g);
     }
   };
 

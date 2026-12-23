@@ -4,6 +4,8 @@
 // The optional `tactic-label` attribute displays a label above the tactic.
 // Tokens can be dragged around; the pencil button opens the full editor with the current positions.
 // Multi-step tactics include a timeline and play each step for three seconds, with a shorter initial delay.
+import { setRaidMarker } from './raid-marker';
+
 const NS = 'http://www.w3.org/2000/svg';
 const COLOR = /^#[0-9a-f]{6}$/i;
 const PATH = /^[MLAZ0-9eE.,\s-]*$/;
@@ -218,8 +220,8 @@ class TacticViewer extends HTMLElement {
     svg.style.aspectRatio = `${v.w} / ${v.h}`;
     const defs = el('defs');
     for (const [name, [color, opacity]] of Object.entries(GLOW)) {
-      const filter = el('filter', { id: `glow-${name}`, x: '-100%', y: '-100%', width: '300%', height: '300%' });
-      filter.append(el('feDropShadow', { dx: 0, dy: 0, stdDeviation: 9, 'flood-color': color, 'flood-opacity': opacity }));
+      const filter = el('filter', { id: `glow-${name}`, x: '-150%', y: '-150%', width: '400%', height: '400%' });
+      filter.append(el('feDropShadow', { dx: 0, dy: 0, stdDeviation: 14, 'flood-color': color, 'flood-opacity': opacity }));
       defs.append(filter);
     }
     const pattern = el('pattern', { id: 'grid', width: 50, height: 50, patternUnits: 'userSpaceOnUse' });
@@ -433,6 +435,7 @@ class TacticViewer extends HTMLElement {
     pulse.style.setProperty('--pulse-duration', `${1.2 / p.pulseSpeed}s`);
     pulse.setAttribute('fill', p.pulseColor);
     body.prepend(aura, pulse);
+    if (it.k === 'tok') setRaidMarker(g, it.marker, clamp(it.r, 4, 200, 20), p.scale, p.opacity);
 
     if (movable) this.#makeDraggable(g, it);
     return g;
