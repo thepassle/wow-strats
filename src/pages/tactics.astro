@@ -1229,8 +1229,12 @@ const raidIcons = ['star', 'circle', 'diamond', 'triangle', 'moon', 'square', 'c
     container.append(add);
     const remove = document.createElement('button');
     remove.type = 'button';
-    remove.textContent = '−';
+    remove.className = 't-step-remove';
     remove.setAttribute('aria-label', 'Huidige stap verwijderen');
+    remove.title = 'Huidige stap verwijderen';
+    const trash = el('svg', { viewBox: '0 0 24 24', 'aria-hidden': 'true' });
+    trash.append(el('path', { d: 'M3 6h18M8 6V4h8v2m3 0-1 14H6L5 6m5 4v6m4-6v6' }));
+    remove.append(trash);
     remove.disabled = steps.length <= 1;
     remove.addEventListener('click', () => {
       if (steps.length <= 1) return;

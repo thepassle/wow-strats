@@ -3,7 +3,7 @@
 // The optional `size` attribute is `small`, `medium`, or `large` (the default).
 // The optional `tactic-label` attribute displays a label above the tactic.
 // Tokens can be dragged around; the pencil button opens the full editor with the current positions.
-// Multi-step tactics include a timeline and play each step for three seconds.
+// Multi-step tactics include a timeline and play each step for three seconds, with a shorter initial delay.
 const NS = 'http://www.w3.org/2000/svg';
 const COLOR = /^#[0-9a-f]{6}$/i;
 const PATH = /^[MLAZ0-9eE.,\s-]*$/;
@@ -105,10 +105,13 @@ const STYLE = `
   .controls { display: flex; align-items: center; gap: 0.75rem; padding: 0.6rem 1rem; background: var(--panel, #1b1f29); }
   .controls button { cursor: pointer; color: var(--text, #e6e8ee); background: transparent; border: 1px solid var(--border, #2c3342); border-radius: 4px; }
   .controls button:focus-visible { outline: 2px solid var(--accent, #f0b43c); outline-offset: 2px; }
-  .timeline { flex: 1; display: flex; align-items: center; justify-content: space-between; position: relative; }
-  .timeline::before { content: ''; position: absolute; left: 0; right: 0; height: 2px; background: var(--border, #2c3342); }
-  .timeline button { position: relative; width: 1.5rem; height: 1.5rem; padding: 0; border-radius: 50%; background: var(--panel, #1b1f29); }
+  .controls > button { display: grid; place-items: center; flex: none; width: 2.25rem; height: 2.25rem; padding: 0; border-color: var(--accent, #f0b43c); border-radius: 50%; color: #12141a; background: var(--accent, #f0b43c); font-size: 1rem; line-height: 1; }
+  .controls > button:hover { filter: brightness(1.15); }
+  .timeline { flex: 1; min-width: 0; display: flex; align-items: center; justify-content: space-between; gap: 0.35rem; padding: 4px; overflow-x: auto; background: linear-gradient(var(--border, #2c3342), var(--border, #2c3342)) center / 100% 2px no-repeat; }
+  .timeline button { position: relative; flex: none; width: 1.65rem; height: 1.65rem; padding: 0; border-radius: 50%; background: var(--panel, #1b1f29); font-size: 0.7rem; font-weight: 600; line-height: 1; }
+  .timeline button:hover { border-color: var(--accent, #f0b43c); color: var(--accent, #f0b43c); }
   .timeline button[aria-current="step"] { background: var(--accent, #f0b43c); color: #12141a; }
+  .timeline button[aria-current="step"]:hover { filter: brightness(1.15); }
   .error { padding: 1rem; color: var(--muted, #9aa3b5); font-size: 0.9rem; }
 `;
 
@@ -276,7 +279,7 @@ class TacticViewer extends HTMLElement {
         this.#playing = true;
         if (this.#step === this.#data.steps.length - 1) this.#goTo(0);
         else this.#render(this.#data);
-        this.#schedule();
+        this.#schedule(this.#step === 0 ? 2000 : 3000);
       }
     });
     const timeline = document.createElement('div');
@@ -285,6 +288,7 @@ class TacticViewer extends HTMLElement {
     this.#data.steps.forEach((_: unknown, index: number) => {
       const dot = document.createElement('button');
       dot.type = 'button';
+      dot.textContent = String(index + 1);
       dot.setAttribute('aria-label', `Stap ${index + 1}`);
       if (index === this.#step) dot.setAttribute('aria-current', 'step');
       dot.addEventListener('click', () => {
@@ -303,7 +307,7 @@ class TacticViewer extends HTMLElement {
     this.#playing = false;
   }
 
-  #schedule() {
+  #schedule(delay = 3000) {
     this.#timer = setTimeout(() => {
       if (!this.isConnected || !this.#playing) return;
       this.#goTo(this.#step + 1);
@@ -315,7 +319,7 @@ class TacticViewer extends HTMLElement {
           play.setAttribute('aria-label', 'Afspelen');
         }
       } else this.#schedule();
-    }, 3000);
+    }, delay);
   }
 
   #goTo(index: number) {
