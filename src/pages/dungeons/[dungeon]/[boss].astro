@@ -64,6 +64,10 @@ const youtubeEmbedUrl = (videoUrl: string) => {
   <h2>Strategie</h2>
   <div class="prose"><Content /></div>
 
+  <script>
+    import '../../../components/tactic-viewer';
+  </script>
+
   <script define:vars={{ abilities: boss.data.abilities, icons }}>
     if (abilities.length) {
       const normalizeName = (name) => name.toLowerCase().replace(/[‘’]/g, "'");
