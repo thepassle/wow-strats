@@ -48,6 +48,12 @@ const el = (tag: string, attrs: Record<string, string | number> = {}) => {
   for (const [k, v] of Object.entries(attrs)) n.setAttribute(k, String(v));
   return n;
 };
+const playIcon = (playing: boolean) => {
+  const icon = el('svg', { viewBox: '0 0 24 24', 'aria-hidden': 'true' });
+  if (playing) icon.append(el('rect', { x: 6, y: 5, width: 4, height: 14 }), el('rect', { x: 14, y: 5, width: 4, height: 14 }));
+  else icon.append(el('path', { d: 'M8 5v14l11-7z' }));
+  return icon;
+};
 
 const wrapLabel = (text: SVGTextElement, label: string, r: number) => {
   const maxWidth = r * 1.55;
@@ -105,10 +111,12 @@ const STYLE = `
   .controls { display: flex; align-items: center; gap: 0.75rem; padding: 0.6rem 1rem; background: var(--panel, #1b1f29); }
   .controls button { cursor: pointer; color: var(--text, #e6e8ee); background: transparent; border: 1px solid var(--border, #2c3342); border-radius: 4px; }
   .controls button:focus-visible { outline: 2px solid var(--accent, #f0b43c); outline-offset: 2px; }
-  .controls > button { display: grid; place-items: center; flex: none; width: 2.25rem; height: 2.25rem; padding: 0; border-color: var(--accent, #f0b43c); border-radius: 50%; color: #12141a; background: var(--accent, #f0b43c); font-size: 1rem; line-height: 1; }
+  .controls > button { display: grid; place-items: center; flex: none; width: 2.25rem; height: 2.25rem; padding: 0; border-color: var(--accent, #f0b43c); border-radius: 6px; color: #12141a; background: var(--accent, #f0b43c); }
   .controls > button:hover { filter: brightness(1.15); }
-  .timeline { flex: 1; min-width: 0; display: flex; align-items: center; justify-content: space-between; gap: 0.35rem; padding: 4px; overflow-x: auto; background: linear-gradient(var(--border, #2c3342), var(--border, #2c3342)) center / 100% 2px no-repeat; }
-  .timeline button { position: relative; flex: none; width: 1.65rem; height: 1.65rem; padding: 0; border-radius: 50%; background: var(--panel, #1b1f29); font-size: 0.7rem; font-weight: 600; line-height: 1; }
+  .controls > button svg { display: block; width: 1.15rem; height: 1.15rem; fill: currentColor; }
+  .timeline { position: relative; flex: 1; min-width: 0; display: flex; align-items: center; justify-content: space-between; gap: 0.35rem; padding: 4px; overflow-x: auto; }
+  .timeline::before { content: ''; position: absolute; z-index: 0; left: calc(4px + 0.825rem); right: calc(4px + 0.825rem); height: 2px; background: var(--border, #2c3342); }
+  .timeline button { position: relative; z-index: 1; flex: none; width: 1.65rem; height: 1.65rem; padding: 0; border-radius: 50%; background: var(--panel, #1b1f29); font-size: 0.7rem; font-weight: 600; line-height: 1; }
   .timeline button:hover { border-color: var(--accent, #f0b43c); color: var(--accent, #f0b43c); }
   .timeline button[aria-current="step"] { background: var(--accent, #f0b43c); color: #12141a; }
   .timeline button[aria-current="step"]:hover { filter: brightness(1.15); }
@@ -269,7 +277,7 @@ class TacticViewer extends HTMLElement {
     controls.className = 'controls';
     const play = document.createElement('button');
     play.type = 'button';
-    play.textContent = this.#playing ? '❚❚' : '▶';
+    play.append(playIcon(this.#playing));
     play.setAttribute('aria-label', this.#playing ? 'Pauzeren' : 'Afspelen');
     play.addEventListener('click', () => {
       if (this.#playing) {
@@ -279,7 +287,7 @@ class TacticViewer extends HTMLElement {
         this.#playing = true;
         if (this.#step === this.#data.steps.length - 1) this.#goTo(0);
         else this.#render(this.#data);
-        this.#schedule(this.#step === 0 ? 2000 : 3000);
+        this.#schedule(this.#step === 0 ? 1000 : 3000);
       }
     });
     const timeline = document.createElement('div');
@@ -315,7 +323,7 @@ class TacticViewer extends HTMLElement {
         this.#pause();
         const play = this.#root.querySelector<HTMLButtonElement>('.controls > button');
         if (play) {
-          play.textContent = '▶';
+          play.replaceChildren(playIcon(false));
           play.setAttribute('aria-label', 'Afspelen');
         }
       } else this.#schedule();
@@ -438,7 +446,7 @@ class TacticViewer extends HTMLElement {
         this.#pause();
         const play = this.#root.querySelector<HTMLButtonElement>('.controls > button');
         if (play) {
-          play.textContent = '▶';
+          play.replaceChildren(playIcon(false));
           play.setAttribute('aria-label', 'Afspelen');
         }
       }
