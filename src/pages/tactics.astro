@@ -87,6 +87,7 @@ const raidIcons = ['star', 'circle', 'diamond', 'triangle', 'moon', 'square', 'c
     </aside>
 
     <div class="t-stage">
+      <div id="t-steps" class="t-steps" aria-label="Stappen"></div>
       <svg id="t-svg" viewBox="0 0 1000 700" tabindex="0" aria-label="Tactics canvas">
         <defs>
           <pattern id="t-grid" width="50" height="50" patternUnits="userSpaceOnUse">
@@ -513,6 +514,7 @@ const raidIcons = ['star', 'circle', 'diamond', 'triangle', 'moon', 'square', 'c
   };
   const newItem = (x: number, y: number, parent: Element = layer) => {
     const g = el('g', { class: 'item', 'data-id': ++uid });
+    g.dataset.stepId = String(uid);
     place(g, x, y);
     parent.append(g);
     return g;
@@ -1006,12 +1008,15 @@ const raidIcons = ['star', 'circle', 'diamond', 'triangle', 'moon', 'square', 'c
   const shapeOf = (g: Element) => g.querySelector<SVGElement>('circle, rect, path');
   const portraitOf = (g: Element) => g.querySelector('.portrait')?.getAttribute('href') ?? undefined;
 
+  let steps: any[][] = [[]];
+  let currentStep = 0;
+
   const serialize = () => {
     const items: any[] = [];
     const collect = (parent: Element) => {
       for (const g of Array.from(parent.children) as SVGGElement[]) {
         const { x, y } = pos(g);
-        const it: any = { x: r1(x), y: r1(y) };
+        const it: any = { id: g.dataset.stepId, x: r1(x), y: r1(y) };
         for (const [key, short, def] of PROPS) {
           const v = g.dataset[key];
           if (v !== undefined && v !== String(def)) it[short] = key.endsWith('Color') || key === 'pulse' || key === 'pulseReverse' || key === 'aura' ? v : Number(v);
@@ -1048,8 +1053,7 @@ const raidIcons = ['star', 'circle', 'diamond', 'triangle', 'moon', 'square', 'c
         } else {
           const spec = specs.get(g);
           if (!spec) continue;
-          // Uploaded (data:) images are too large for a URL, so they fall back to a plain token.
-          Object.assign(it, spec, { image: safeUrl(portraitOf(g)), raid: g.dataset.raid ? 1 : undefined, mob: g.dataset.mob ? 1 : undefined });
+          Object.assign(it, spec, { image: safeImageUrl(portraitOf(g)), raid: g.dataset.raid ? 1 : undefined, mob: g.dataset.mob ? 1 : undefined });
           if (g.dataset.mob === '1') {
             const circle = g.querySelector('circle');
             const label = g.querySelector('text');
@@ -1061,8 +1065,9 @@ const raidIcons = ['star', 'circle', 'diamond', 'triangle', 'moon', 'square', 'c
     };
     collect(shapes);
     collect(layer);
+    steps[currentStep] = items;
     return {
-      v: 2,
+      v: 3,
       view: { x: r1(view.x), y: r1(view.y), w: r1(view.w), h: r1(view.h) },
       background: {
         src: safeImageUrl(bgMap.getAttribute('href')),
@@ -1070,7 +1075,8 @@ const raidIcons = ['star', 'circle', 'diamond', 'triangle', 'moon', 'square', 'c
         h: Number(bgMap.getAttribute('height') ?? 700),
         fit: bgMap.getAttribute('preserveAspectRatio') ?? 'xMidYMid meet',
       },
-      items,
+      steps,
+      step: currentStep,
     };
   };
 
@@ -1086,7 +1092,7 @@ const raidIcons = ['star', 'circle', 'diamond', 'triangle', 'moon', 'square', 'c
   const encode = async () => toB64(await pipe(JSON.stringify(serialize()), new CompressionStream('deflate-raw')));
   const decode = async (s: string) => JSON.parse(new TextDecoder().decode(await pipe(fromB64(s), new DecompressionStream('deflate-raw'))));
 
-  const restore = (data: any) => {
+  const restoreScene = (data: any) => {
     layer.replaceChildren();
     shapes.replaceChildren();
     select(null);
@@ -1108,11 +1114,12 @@ const raidIcons = ['star', 'circle', 'diamond', 'triangle', 'moon', 'square', 'c
     bgFit.value = ['xMidYMid meet', 'xMidYMid slice', 'none'].includes(background?.fit) ? background.fit : 'xMidYMid meet';
     applyBackgroundFormat();
     for (const it of Array.isArray(data?.items) ? data.items.slice(0, 600) : []) {
+      if (!it || typeof it !== 'object') continue;
       let g: SVGGElement | undefined;
       if (it.k === 'tok') {
         const color = COLOR.test(it.color) ? it.color : '#8b93a7';
         const icon = typeof it.icon === 'string' && ROLE_ICON.test(it.icon) ? it.icon : undefined;
-        g = addTokenAt(fin(it.x), fin(it.y), String(it.label ?? '').slice(0, 60), color, clamp(it.r, 4, 200, 20), icon, safeUrl(it.image));
+        g = addTokenAt(fin(it.x), fin(it.y), String(it.label ?? '').slice(0, 60), color, clamp(it.r, 4, 200, 20), icon, safeImageUrl(it.image));
         if (it.raid) g.dataset.raid = '1';
         if (it.mob) {
           g.dataset.mob = '1';
@@ -1174,6 +1181,7 @@ const raidIcons = ['star', 'circle', 'diamond', 'triangle', 'moon', 'square', 'c
         }
       }
       if (!g) continue;
+      if (typeof it.id === 'string' && /^\d{1,15}$/.test(it.id)) g.dataset.stepId = it.id;
       place(g, fin(it.x), fin(it.y));
       let custom = false;
       for (const [key, short] of PROPS) {
@@ -1187,6 +1195,51 @@ const raidIcons = ['star', 'circle', 'diamond', 'triangle', 'moon', 'square', 'c
       if (custom) applyProps(g);
     }
   };
+
+  const renderSteps = () => {
+    const container = $('t-steps');
+    container.replaceChildren();
+    steps.forEach((_, index) => {
+      const button = document.createElement('button');
+      button.type = 'button';
+      button.textContent = String(index + 1);
+      button.setAttribute('aria-label', `Stap ${index + 1}`);
+      if (index === currentStep) button.setAttribute('aria-current', 'step');
+      button.addEventListener('click', () => {
+        if (index === currentStep) return;
+        const data = serialize();
+        currentStep = index;
+        restoreScene({ ...data, items: steps[index] });
+        renderSteps();
+      });
+      container.append(button);
+    });
+    const add = document.createElement('button');
+    add.type = 'button';
+    add.textContent = '+';
+    add.setAttribute('aria-label', 'Stap toevoegen');
+    add.disabled = steps.length >= 100;
+    add.addEventListener('click', () => {
+      const data = serialize();
+      steps.push(structuredClone(steps[currentStep]));
+      currentStep = steps.length - 1;
+      restoreScene({ ...data, items: steps[currentStep] });
+      renderSteps();
+    });
+    container.append(add);
+  };
+  const restore = (data: any) => {
+    steps = Array.isArray(data?.steps) && data.steps.length
+      ? data.steps.slice(0, 100).map((items: unknown) => Array.isArray(items) ? items.slice(0, 600) : [])
+      : [Array.isArray(data?.items) ? data.items.slice(0, 600) : []];
+    for (const items of steps) for (const item of items) {
+      if (typeof item?.id === 'string' && /^\d{1,15}$/.test(item.id)) uid = Math.max(uid, Number(item.id));
+    }
+    currentStep = Math.min(steps.length - 1, Math.max(0, Math.floor(fin(data?.step))));
+    restoreScene({ ...data, items: steps[currentStep] });
+    renderSteps();
+  };
+  renderSteps();
 
   const msg = (t: string) => {
     $('t-share-msg').textContent = t;
