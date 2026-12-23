@@ -3,6 +3,7 @@
 // The optional `size` attribute is `small`, `medium`, or `large` (the default).
 // The optional `tactic-label` attribute displays a label above the tactic.
 // Tokens can be dragged around; the pencil button opens the full editor with the current positions.
+// Multi-step tactics include a timeline and play each step for three seconds, with a shorter initial delay.
 const NS = 'http://www.w3.org/2000/svg';
 const COLOR = /^#[0-9a-f]{6}$/i;
 const PATH = /^[MLAZ0-9eE.,\s-]*$/;
@@ -46,6 +47,12 @@ const el = (tag: string, attrs: Record<string, string | number> = {}) => {
   const n = document.createElementNS(NS, tag);
   for (const [k, v] of Object.entries(attrs)) n.setAttribute(k, String(v));
   return n;
+};
+const playIcon = (playing: boolean) => {
+  const icon = el('svg', { viewBox: '0 0 24 24', 'aria-hidden': 'true' });
+  if (playing) icon.append(el('rect', { x: 6, y: 5, width: 4, height: 14 }), el('rect', { x: 14, y: 5, width: 4, height: 14 }));
+  else icon.append(el('path', { d: 'M8 5v14l11-7z' }));
+  return icon;
 };
 
 const wrapLabel = (text: SVGTextElement, label: string, r: number) => {
@@ -101,6 +108,18 @@ const STYLE = `
   .edit { position: absolute; top: 8px; right: 8px; display: grid; place-items: center; width: 34px; height: 34px; border-radius: 6px; border: 1px solid var(--border, #2c3342); background: rgba(27, 31, 41, 0.9); color: var(--text, #e6e8ee); }
   .edit:hover, .edit:focus-visible { color: var(--accent, #f0b43c); border-color: var(--accent, #f0b43c); }
   .edit svg { width: 18px; height: 18px; fill: none; stroke: currentColor; stroke-width: 2; stroke-linecap: round; stroke-linejoin: round; }
+  .controls { display: flex; align-items: center; gap: 0.75rem; padding: 0.6rem 1rem; background: var(--panel, #1b1f29); }
+  .controls button { cursor: pointer; color: var(--text, #e6e8ee); background: transparent; border: 1px solid var(--border, #2c3342); border-radius: 4px; }
+  .controls button:focus-visible { outline: 2px solid var(--accent, #f0b43c); outline-offset: 2px; }
+  .controls > button { display: grid; place-items: center; flex: none; width: 2.25rem; height: 2.25rem; padding: 0; border-color: var(--accent, #f0b43c); border-radius: 6px; color: #12141a; background: var(--accent, #f0b43c); }
+  .controls > button:hover { filter: brightness(1.15); }
+  .controls > button svg { display: block; width: 1.15rem; height: 1.15rem; fill: currentColor; }
+  .timeline { position: relative; flex: 1; min-width: 0; display: flex; align-items: center; justify-content: space-between; gap: 0.35rem; padding: 4px; overflow-x: auto; }
+  .timeline::before { content: ''; position: absolute; z-index: 0; left: calc(4px + 0.825rem); right: calc(4px + 0.825rem); height: 2px; background: var(--border, #2c3342); }
+  .timeline button { position: relative; z-index: 1; flex: none; width: 1.65rem; height: 1.65rem; padding: 0; border-radius: 50%; background: var(--panel, #1b1f29); font-size: 0.7rem; font-weight: 600; line-height: 1; }
+  .timeline button:hover { border-color: var(--accent, #f0b43c); color: var(--accent, #f0b43c); }
+  .timeline button[aria-current="step"] { background: var(--accent, #f0b43c); color: #12141a; }
+  .timeline button[aria-current="step"]:hover { filter: brightness(1.15); }
   .error { padding: 1rem; color: var(--muted, #9aa3b5); font-size: 0.9rem; }
 `;
 
@@ -112,9 +131,18 @@ class TacticViewer extends HTMLElement {
   #root = this.attachShadow({ mode: 'open' });
   #id = ++instances;
   #version = 0;
+  #linkVersion = 0;
+  #step = 0;
+  #timer: ReturnType<typeof setTimeout> | undefined;
+  #playing = false;
 
   connectedCallback() {
     this.#load();
+  }
+
+  disconnectedCallback() {
+    this.#pause();
+    ++this.#version;
   }
 
   attributeChangedCallback(name: string) {
@@ -146,12 +174,19 @@ class TacticViewer extends HTMLElement {
 
   async #load() {
     const version = ++this.#version;
+    this.#pause();
     const style = document.createElement('style');
     style.textContent = STYLE;
     try {
       if (!this.#code) throw new Error('empty');
       const data = await decode(this.#code);
       if (version !== this.#version) return;
+      if (!data || typeof data !== 'object') throw new Error('invalid tactic');
+      data.steps = Array.isArray(data.steps) && data.steps.length
+        ? data.steps.slice(0, 100).map((items: unknown) => Array.isArray(items) ? items.slice(0, 600) : [])
+        : [Array.isArray(data.items) ? data.items.slice(0, 600) : []];
+      delete data.items;
+      this.#step = 0;
       this.#data = data;
       this.#root.replaceChildren(style);
       this.#updateLabel();
@@ -166,7 +201,13 @@ class TacticViewer extends HTMLElement {
     }
   }
 
-  #render(data: any) {
+  #render(data: any, previous: any[] = []) {
+    const focused = this.#root.activeElement;
+    const focusControl = focused?.closest('.controls')
+      ? focused.closest('.timeline') ? 'step' : 'play'
+      : null;
+    this.#root.querySelector('.canvas')?.remove();
+    this.#root.querySelector('.controls')?.remove();
     const v = {
       x: fin(data?.view?.x),
       y: fin(data?.view?.y),
@@ -208,14 +249,91 @@ class TacticViewer extends HTMLElement {
     canvas.append(svg, edit);
     this.#root.append(canvas);
 
-    const items = Array.isArray(data?.items) ? data.items.slice(0, 600) : [];
-    data.items = items;
+    const items: any[] = data.steps[this.#step];
+    const previousById = new Map(previous.filter((it) => it && typeof it.id === 'string').map((it) => [it.id, it]));
     items.forEach((it: any, index: number) => {
+      if (!it || typeof it !== 'object') return;
       const g = this.#item(svg, it, index);
-      if (g) svg.append(g);
+      if (g) {
+        svg.append(g);
+        const from = previousById.get(it.id);
+        if (from && (fin(from.x) !== fin(it.x) || fin(from.y) !== fin(it.y)) && !matchMedia('(prefers-reduced-motion: reduce)').matches) {
+          g.animate([
+            { transform: `translate(${fin(from.x)}px, ${fin(from.y)}px)` },
+            { transform: `translate(${fin(it.x)}px, ${fin(it.y)}px)` },
+          ], { duration: 700, easing: 'ease-in-out' });
+        }
+      }
     });
 
+    if (data.steps.length > 1) this.#renderControls();
+    if (focusControl === 'step') this.#root.querySelector<HTMLButtonElement>('.timeline [aria-current]')?.focus();
+    else if (focusControl === 'play') this.#root.querySelector<HTMLButtonElement>('.controls > button')?.focus();
     this.#syncLink(edit);
+  }
+
+  #renderControls() {
+    const controls = document.createElement('div');
+    controls.className = 'controls';
+    const play = document.createElement('button');
+    play.type = 'button';
+    play.append(playIcon(this.#playing));
+    play.setAttribute('aria-label', this.#playing ? 'Pauzeren' : 'Afspelen');
+    play.addEventListener('click', () => {
+      if (this.#playing) {
+        this.#pause();
+        this.#render(this.#data);
+      } else {
+        this.#playing = true;
+        if (this.#step === this.#data.steps.length - 1) this.#goTo(0);
+        else this.#render(this.#data);
+        this.#schedule(this.#step === 0 ? 1000 : 3000);
+      }
+    });
+    const timeline = document.createElement('div');
+    timeline.className = 'timeline';
+    timeline.setAttribute('aria-label', 'Stappen');
+    this.#data.steps.forEach((_: unknown, index: number) => {
+      const dot = document.createElement('button');
+      dot.type = 'button';
+      dot.textContent = String(index + 1);
+      dot.setAttribute('aria-label', `Stap ${index + 1}`);
+      if (index === this.#step) dot.setAttribute('aria-current', 'step');
+      dot.addEventListener('click', () => {
+        this.#pause();
+        this.#goTo(index);
+      });
+      timeline.append(dot);
+    });
+    controls.append(play, timeline);
+    this.#root.append(controls);
+  }
+
+  #pause() {
+    clearTimeout(this.#timer);
+    this.#timer = undefined;
+    this.#playing = false;
+  }
+
+  #schedule(delay = 3000) {
+    this.#timer = setTimeout(() => {
+      if (!this.isConnected || !this.#playing) return;
+      this.#goTo(this.#step + 1);
+      if (this.#step === this.#data.steps.length - 1) {
+        this.#pause();
+        const play = this.#root.querySelector<HTMLButtonElement>('.controls > button');
+        if (play) {
+          play.replaceChildren(playIcon(false));
+          play.setAttribute('aria-label', 'Afspelen');
+        }
+      } else this.#schedule();
+    }, delay);
+  }
+
+  #goTo(index: number) {
+    const previous = this.#data.steps[this.#step];
+    this.#step = index;
+    this.#render(this.#data, previous);
   }
 
   #item(svg: SVGSVGElement, it: any, index: number) {
@@ -232,7 +350,7 @@ class TacticViewer extends HTMLElement {
     if (it.k === 'tok') {
       const r = clamp(it.r, 4, 200, 20);
       const color = COLOR.test(it.color) ? it.color : '#8b93a7';
-      const image = safeUrl(it.image);
+      const image = safeImageUrl(it.image);
       const icon = typeof it.icon === 'string' && ROLE_ICON.test(it.icon) ? it.icon : undefined;
       const label = String(it.mob && typeof it.labelText === 'string' ? it.labelText : it.label ?? '').slice(0, 200);
       const opacity = it.mob && it.fillOpacity !== undefined ? clamp(it.fillOpacity, 0, 1, 1) : image ? 0.2 : 1;
@@ -324,6 +442,14 @@ class TacticViewer extends HTMLElement {
     g.classList.add('movable');
     g.addEventListener('pointerdown', (e) => {
       if (e.button !== 0) return;
+      if (this.#playing) {
+        this.#pause();
+        const play = this.#root.querySelector<HTMLButtonElement>('.controls > button');
+        if (play) {
+          play.replaceChildren(playIcon(false));
+          play.setAttribute('aria-label', 'Afspelen');
+        }
+      }
       const svg = g.ownerSVGElement!;
       const toWorld = (ev: PointerEvent) => new DOMPoint(ev.clientX, ev.clientY).matrixTransform(svg.getScreenCTM()!.inverse());
       const start = toWorld(e);
@@ -344,7 +470,7 @@ class TacticViewer extends HTMLElement {
         g.removeEventListener('pointerup', end);
         g.removeEventListener('pointercancel', end);
         // mirror the new stacking order in the data so the editor shows the same thing
-        const items: any[] = this.#data.items;
+        const items: any[] = this.#data.steps[this.#step];
         const i = items.indexOf(it);
         if (i >= 0) items.push(...items.splice(i, 1));
         const edit = this.#root.querySelector<HTMLAnchorElement>('.edit');
@@ -359,11 +485,13 @@ class TacticViewer extends HTMLElement {
   async #syncLink(edit: HTMLAnchorElement) {
     const base = this.getAttribute('editor') || '/tactics';
     const data = this.#data;
+    data.step = this.#step;
+    const version = ++this.#linkVersion;
     try {
       const code = await encode(data);
-      if (data === this.#data) edit.href = `${base}#s=${code}`;
+      if (data === this.#data && version === this.#linkVersion) edit.href = `${base}#s=${code}`;
     } catch {
-      edit.href = base;
+      if (version === this.#linkVersion) edit.href = base;
     }
   }
 }
