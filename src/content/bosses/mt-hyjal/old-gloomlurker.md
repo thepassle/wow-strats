@@ -3,38 +3,38 @@ name: Old Gloomlurker
 dungeon: mt-hyjal
 order: 5
 image: ../../../assets/mt-hyjal/old-gloomlurker.png
-imageAlt: Raid opstelling Old Gloomlurker in het water met fog
+imageAlt: Raid setup for Old Gloomlurker in water with fog
 summary:
-  - { role: all, text: "Blijf in het water, anders reset de fight" }
-  - { role: raidlead, text: "Plaats raid world icons door de ruimte om de Horror in de fog aan te wijzen" }
-  - { role: dps, text: "Mist-Forgotten Horror snel neerdpsen (Writhing Agony)" }
-  - { role: ranged, text: "Hunters: Track Elements om de horrors te vinden en te pingen" }
-  - { role: tank, text: "Boss weg van de horror; rug tegen een boom bij Mournful Blow" }
-  - { role: tank, text: "Offtank pakt de Foglurker (niemand hit hem), en taunt na Mournful Blow" }
-  - { role: healer, text: "2 healers bij de tank; raid boven 50-60% bij Gruesome Wail" }
+  - { role: all, text: "Stay in the water, or the fight resets" }
+  - { role: raidlead, text: "Place raid world markers around the room to locate Horrors in the fog" }
+  - { role: dps, text: "Quickly DPS Mist-Forgotten Horrors (Writhing Agony)" }
+  - { role: ranged, text: "Hunters: use Track Elements to find and ping the Horrors" }
+  - { role: tank, text: "Keep the boss away from Horrors; back against a tree for Mournful Blow" }
+  - { role: tank, text: "Off-tank picks up the Foglurker (do not attack it), and taunts after Mournful Blow" }
+  - { role: healer, text: "2 healers stay near the tank; keep the raid above 50-60% for Gruesome Wail" }
 abilities:
   - names: [Mist-Forgotten Horror, Horror]
-    description: "Spawnt elke paar seconden ergens in de fog. Beweegt niet en healt als Gloomlurker te dichtbij is. Snel vinden en neerdpsen."
+    description: "Spawns every few seconds somewhere in the fog. It does not move and heals if Gloomlurker gets too close. Find and DPS it quickly."
   - names: [Writhing Agony]
-    description: "Raid-wide schade van de horror. Hoe sneller de horror dood is, hoe beter."
+    description: "Raid-wide damage from the Horror. The faster the Horror dies, the better."
   - names: [Track Elements]
-    description: "Hunter-ability waarmee je de horrors in de fog kunt vinden."
+    description: "Hunter ability that reveals Horrors in the fog."
   - names: [Foglurker]
     description: "Extra mob die de offtank oppakt. Niemand valt hem verder aan."
   - names: [Mournful Blow]
-    description: "Knockback op de tank en wist threat. Rug tegen een boom; offtank taunt erna."
+    description: "Knocks back the tank and clears threat. Keep your back against a tree; the off-tank taunts afterward."
   - names: [Gruesome Wail]
-    description: "Raid-wide AoE-schade. Gewoon doorheen healen."
+    description: "Raid-wide AoE damage. Heal through it."
 videos:
   - { label: Strats video, url: "https://youtu.be/le5mWqVDjjs?si=UWqWGunxMVsbinjn&t=228" }
-  - { label: Voorbeeld, url: "https://youtu.be/Xh1lietY5h4?si=Q1Q8Hdzp9DMywkC0&t=229" }
+  - { label: Example, url: "https://youtu.be/Xh1lietY5h4?si=Q1Q8Hdzp9DMywkC0&t=229" }
 ---
 
-- Blijf in het water; als je het water verlaat reset de fight
-- De kamer is gevuld met fog, plaats wat raid world icons door de ruimte: elke x seconden spawned er een **Mist-Forgotten Horror** ergens in de fog. De markers helpen communiceren waar de Horror is, en de horror moet snel neergeDPS'd worden
-- **Writhing Agony:** de horror doet raid-wide dmg, dus snel vinden en neerdpsen
-- De horror zelf beweegt niet, en healt als Gloomlurker te dichtbij in de buurt is, dus **TANK:** move boss weg van de horror. Houd 2 healers in de buurt vd tank
-- Hunters gebruik **Track Elements** om de horrors te vinden en ping ze dan
-- Er is ook een **Foglurker**. Offtank pakt deze op, en niemand hit de foglurker verder
-- **Mournful Blow:** knockback op tank, en wipes threat. Probeer met je rug tegen een boom te staan. Offtank taunt na Mournful Blow
-- **Gruesome Wail:** raid AoE dmg, gewoon doorheen healen, healers: houd de raid boven 50-60%
+- Stay in the water. Leaving the water resets the encounter.
+- The room is filled with fog. Place raid world markers around the room. Every few seconds, a **Mist-Forgotten Horror** spawns somewhere in the fog. The markers help indicate its location, and the Horror must be DPSed down quickly.
+- **Writhing Agony:** The Horror deals raid-wide damage, so find and kill it quickly.
+- The Horror does not move and heals if Gloomlurker is nearby. **TANK:** Move the boss away from the Horror and keep 2 healers near the tank.
+- Hunters use **Track Elements** to find Horrors and ping their locations.
+- A **Foglurker** also appears. The off-tank picks it up, and no one attacks it further.
+- **Mournful Blow:** Knocks back the tank and clears threat. Try to keep your back against a tree. The off-tank taunts after Mournful Blow.
+- **Gruesome Wail:** Deals raid AoE damage. Heal through it and keep the raid above 50-60%.

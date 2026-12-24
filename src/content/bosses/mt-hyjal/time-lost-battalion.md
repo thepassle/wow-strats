@@ -3,58 +3,58 @@ name: Time-lost Battalion
 dungeon: mt-hyjal
 order: 3
 image: ../../../assets/mt-hyjal/time-lost-battalion.png
-imageAlt: Raid opstelling Time-lost Battalion, drie bosses
+imageAlt: Raid setup for Time-lost Battalion, three bosses
 summary:
-  - { role: all, text: "3 bosses in 1, in de eind phase alle 3 tegelijk" }
-  - { role: all, text: "Vaelorian: 10 yd spread, dispel fire" }
-  - { role: tank, text: "Vaelorian kiten door de kamer (Fel Fires op de grond)" }
-  - { role: tank, text: "Basaltus: offtank brengt adds naar Basaltus" }
-  - { role: tank, text: "Astraea: Phasic Rend, swap bij 2 stacks" }
-  - { role: tank, text: "Alle 3 terug: Vaelorian meteen taunten (gaat op healers)" }
-  - { role: healer, text: "Avalanche Wave: raid topped-up; Curse of the Mountain removen" }
-  - { role: dps, text: "Blijf Vaelorian dpsen tot hij weggaat" }
-  - { role: gtfo, text: "Vaelorian: blijf uit Fel Fires; ontwijk de lijn van Boulder Toss" }
-  - { role: gtfo, text: "Arcane Bloom: ga uit de raid; ontwijk de orbs van Prismatic Aegis" }
+  - { role: all, text: "Three bosses combined; all 3 appear together in the final phase" }
+  - { role: all, text: "Vaelorian: spread 10 yards, cleanse fire" }
+  - { role: tank, text: "Kite Vaelorian through the room (Fel Fires on the ground)" }
+  - { role: tank, text: "Basaltus: off-tank brings adds to Basaltus" }
+  - { role: tank, text: "Astraea: Phasic Rend, swap at 2 stacks" }
+  - { role: tank, text: "When all 3 return: taunt Vaelorian immediately (he targets healers)" }
+  - { role: healer, text: "Avalanche Wave: keep the raid topped up; remove Curse of the Mountain" }
+  - { role: dps, text: "Keep DPSing Vaelorian until he leaves" }
+  - { role: gtfo, text: "Vaelorian: stay out of Fel Fires and avoid the Boulder Toss line" }
+  - { role: gtfo, text: "Arcane Bloom: move out of the raid; avoid Prismatic Aegis orbs" }
 abilities:
   - names: [Fel Fires]
-    description: "Vaelorian dropt vuur op de grond. Houd de boss in beweging zodat de raid er niet in staat."
+    description: "Vaelorian drops fire on the ground. Keep the boss moving so the raid does not stand in it."
   - names: [Boulder Toss]
-    description: "Basaltus gooit een boulder in een line op een speler. Beweeg uit die line."
+    description: "Basaltus throws a boulder in a straight line at a player. Move out of the line."
   - names: [Curse of the Mountain]
-    description: "Curse die spelers vastroot. Remove de curse."
+    description: "A curse that roots players. Remove the curse."
   - names: [Avalanche Wave]
-    description: "Raid-wide AoE-schade. Healers houden de raid topped-up."
+    description: "Raid-wide AoE damage. Healers keep the raid topped up."
   - names: [Arcane Bloom]
-    description: "Debuff op een speler. Ren weg van de raid en laat je dispellen."
+    description: "A debuff on a player. Move away from the raid and get dispelled."
   - names: [Prismatic Aegis]
-    description: "Astraea krijgt een shield en orbs spawnen op de grond. Ontwijk de orbs en dps het shield kapot."
+    description: "Astraea gains a shield and orbs spawn on the ground. Avoid the orbs and DPS the shield down."
   - names: [Phasic Rend]
-    description: "Stackende tank-debuff die na 10 seconden ontploft voor veel schade. Tankswap bij 2 stacks."
+    description: "A stacking tank debuff that explodes after 10 seconds for heavy damage. Swap tanks at 2 stacks."
 videos:
   - { label: Strats video, url: "https://youtu.be/le5mWqVDjjs?si=GSUT1QaazzaENCBo&t=112" }
-  - { label: Voorbeeld, url: "https://youtu.be/Xh1lietY5h4?si=ZS_RltH0nwkANO9K&t=1017" }
+  - { label: Example, url: "https://youtu.be/Xh1lietY5h4?si=ZS_RltH0nwkANO9K&t=1017" }
 ---
 
-3 bosses in 1, eind phase alle 3 tegelijk
+Three bosses combined, with all 3 active together in the final phase.
 
 **Vaelorian:**
 
-- Spelers 10 yds spread out van elkaar
-- Dispel fire
-- Tank kite hem door de kamer, want hij dropt **Fel Fires** op de grond
-- Op half health, komt Basaltus erbij. Blijf Vaelorian dpsen tot Vaelorian weggaat
+- Players spread 10 yards apart.
+- Cleanse fire.
+- The tank kites him through the room because he drops **Fel Fires** on the ground.
+- At half health, Basaltus joins. Keep DPSing Vaelorian until he leaves.
 
 **Basaltus:**
 
-- Adds spawnen. Offtank brengt ze naar Basaltus, kill ze daar
-- **Boulder Toss:** hij gooit een boulder in een line op een speler, iedereen moet weg bewegen uit die line
-- **Curse of the Mountain:** roots players; remove curse
-- **Avalanche Wave:** healers, zorg dat de raid topped-up is; hele raid AoE dmg
+- Adds spawn. The off-tank brings them to Basaltus and the raid kills them there.
+- **Boulder Toss:** Basaltus throws a boulder in a straight line at a player. Everyone moves out of the line.
+- **Curse of the Mountain:** Roots players; remove the curse.
+- **Avalanche Wave:** Healers keep the raid topped up; it deals raid-wide AoE damage.
 
 **Astraea:**
 
-- **Arcane Bloom:** een speler krijgt Arcane Bloom, ren weg van de raid, en word dan gedispelled
-- **Prismatic Aegis:** ze krijgt een shield om zich heen, en orbs spawnen op de grond. Avoid de orbs, en dps het shield kapot
-- **Phasic Rend:** wederom tankswap mechanic. Swap bij 2 stacks (stacking tank debuff die na 10 seconden ontploft, en veel dmg doet)
+- **Arcane Bloom:** A player receives Arcane Bloom, runs away from the raid, and gets dispelled.
+- **Prismatic Aegis:** Astraea gains a shield and orbs spawn on the ground. Avoid the orbs and DPS the shield down.
+- **Phasic Rend:** Another tank-swapping mechanic. Swap at 2 stacks; the stacking tank debuff explodes after 10 seconds for heavy damage.
 
-Wanneer alle 3 bosses terug komen, zal Vaelorian meteen healers targetten, dus moet meteen getaunt worden door tanks.
+When all 3 bosses return, Vaelorian immediately targets healers. Tanks must taunt him immediately.

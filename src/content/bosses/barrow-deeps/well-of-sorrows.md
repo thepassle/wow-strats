@@ -3,39 +3,39 @@ name: Well of Sorrows
 dungeon: barrow-deeps
 order: 5
 image: ../../../assets/barrow-deeps/well-of-sorrows.png
-imageAlt: Raid opstelling Well of Sorrows, tank links, ranged en healers verspreid
+imageAlt: Raid setup for Well of Sorrows, with the tank on the left and ranged and healers spread out
 summary:
-  - { role: all, text: "DPS race: 4 minuten hard enrage" }
-  - { role: tank, text: "Links staan, nooit melee range verlaten" }
-  - { role: all, text: "Range 8yds uit elkaar (Power Overwhelming pulse)" }
-  - { role: dps, text: "Cleanse op de puddle van een dode Tear bij 20-25 stacks" }
-  - { role: dps, text: "Kill de Tears niet tegelijk: 1 puddle per Tear" }
-  - { role: healer, text: "Infinite mana met de debuff: blast heals" }
-  - { role: all, text: "Op 30%: stop met cleansen, alle CDs en full burn" }
+  - { role: all, text: "DPS race: 4-minute hard enrage" }
+  - { role: tank, text: "Stay left and never leave melee range" }
+  - { role: all, text: "Spread 8 yards apart (Power Overwhelming pulses)" }
+  - { role: dps, text: "Cleanse at the puddle of a dead Tear at 20-25 stacks" }
+  - { role: dps, text: "Do not kill the Tears together: create one puddle per Tear" }
+  - { role: healer, text: "The debuff grants infinite mana: use strong raid heals" }
+  - { role: all, text: "At 30%: stop cleansing and use every cooldown for a full burn" }
 abilities:
   - names: [Power Overwhelming, debuff, debuffs]
-    description: "Stapelend effect met meer haste, schade en onbeperkte mana, maar ook steeds meer schade aan spelers in de buurt."
+    description: "A stacking effect that grants more haste, damage, and unlimited mana, but also increasingly damages nearby players."
   - names: [Merciless Flood]
-    description: "Een cast van twee seconden die frost-schade doet aan de hele raid."
+    description: "A two-second cast that deals frost damage to the entire raid."
   - names: [Hydraulic Press]
-    description: "Een zware frost-aanval op de tank."
+    description: "A heavy frost attack on the tank."
 videos:
   - { label: Strats, url: "https://youtu.be/rjgiGq1GTy8?si=WjWbtsCMw68wouHs&t=672" }
-  - { label: Voorbeeld, url: "https://youtu.be/ewwdGWM1tT8?si=FgvFBnqZGeeBXNM8&t=6681" }
+  - { label: Example, url: "https://youtu.be/ewwdGWM1tT8?si=FgvFBnqZGeeBXNM8&t=6681" }
 ---
 
-- **DPS race**, 4 minuten hard enrage timer
-- **Tank** aan de linker kant, nooit melee range leaven (dan doet ie een zieke AoE dmg, als hij niemand kan bereiken om te melee hitten)
-- **Range 8yds apart**
-- **2 tanks -> 1 tank voor de adds**
+- **DPS race** with a 4-minute hard-enrage timer.
+- **Tank** stays on the left and never leaves melee range. Otherwise, the boss uses heavy AoE damage because no one is in melee range.
+- **Ranged players stay 8 yards apart.**
+- **Two tanks:** one tank is assigned to the adds.
 
-- **Power overwhelming:** Stacking “debuff”; meer haste/dmg en infinite mana! Maar je **pulse**’d ook damage op je collega’s in range (**dus spread**), en deze dmg wordt steeds erger, hoe meer stacks je heb.
-  - De boss summoned op een gegeven moment 3 “Tears” (adds), die moeten neergeDPS’d worden, en laten als ze dood zijn een puddletje (groen cirkeltje vloeistof) achter; als je hier in gaat staan, wordt je debuff gecleansed, en de puddle verdwijnt (1 time use puddle dus)
-  - Als je **melee bent en je de debuff heb**, ren je **niet** naar de tears om ze te DPSen
-  - **Kill dus niet alle Tears boven op elkaar, want dan heb je maar 1 cleanse**
-  - Je wilt cleansen als je tussen 20-25 stacks zit, of als je healers de damage niet meer bij kunnen benen
-  - **Healers:** met de “debuff” heb je dus infinite mana, dus blast heals op de raid, go nuts
+- **Power Overwhelming:** A stacking debuff grants haste, damage, and infinite mana, but it pulses damage onto nearby allies (**so spread**). The damage worsens as your stacks increase.
+  - The boss periodically summons three Tears (adds). DPS them down. When one dies, it leaves a puddle (a green circle). Standing in the puddle cleanses the debuff and consumes the puddle.
+  - If you are **melee** and have the debuff, do **not** run to the Tears just to DPS them.
+  - **Do not kill all Tears at the same position, or they create only one cleansing puddle.**
+  - Cleanse at 20-25 stacks, or when healers can no longer keep up with the damage.
+  - **Healers:** The debuff grants infinite mana, so use strong raid heals.
 
-- **Merciless flood:** 2 second cast, AoE frost dmg op de hele raid, zorg dat de raid vol hp is
-- **Hydraulic press:** grote frost hit op de tank
-- **Op 30%; stop debuffs clearen en vol de boss pompen, gebruik cds, alles wat je hebt**
+- **Merciless Flood:** 2-second cast; deals AoE frost damage to the entire raid. Keep the raid at full health.
+- **Hydraulic Press:** A heavy frost hit on the tank.
+- **At 30%:** Stop cleansing debuffs and burn the boss. Use every cooldown and all remaining resources.

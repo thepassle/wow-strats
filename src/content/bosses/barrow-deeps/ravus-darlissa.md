@@ -3,29 +3,29 @@ name: Ravus & Darlissa
 dungeon: barrow-deeps
 order: 7
 image: ../../../assets/barrow-deeps/ravus-darlissa.png
-imageAlt: Raid opstelling Ravus en Darlissa, twee tanks aan weerszijden, Passion Nova 30yd cirkels
+imageAlt: Raid setup for Ravus and Darlissa, with tanks on opposite sides and Passion Nova 30-yard circles
 summary:
-  - { role: tank, text: "Tank ze zo ver mogelijk uit elkaar (anders buffen ze elkaar)" }
-  - { role: all, text: "Passion Nova: ren naar de spot van de raid lead" }
-  - { role: all, text: "Charm: DPS de gecharmde speler tot minimaal 50% hp" }
-  - { role: all, text: "Gecharmde speler te dicht bij de andere boss = wipe" }
-  - { role: gtfo, text: "Passion Nova: ga met de orb naar de aangewezen plek, weg van de raid" }
+  - { role: tank, text: "Keep them as far apart as possible (otherwise they buff each other)" }
+  - { role: all, text: "Passion Nova: run to the raid lead's marked spot" }
+  - { role: all, text: "Charm: DPS the charmed player down to at least 50% HP" }
+  - { role: all, text: "If a charmed player reaches the other boss, the raid wipes" }
+  - { role: gtfo, text: "Passion Nova: take the orb to the marked spot, away from the raid" }
 abilities:
   - names: [Passion Nova]
-    description: "Een speler krijgt een orb en laat een grote schadelijke roze cirkel op de grond achter."
+    description: "A player receives an orb and leaves a large, harmful pink circle on the ground."
   - names: [Charm, gecharmde]
-    description: "Twee spelers lopen naar de andere boss; breng ze tot minstens 50% HP en houd ze tegen."
+    description: "Two players walk toward the other boss; reduce them to at least 50% HP and control them."
   - names: [frost nova]
-    description: "Een frost-spell die vijanden kan vastzetten; gebruik deze om gecharmde spelers tegen te houden."
+    description: "A frost spell that immobilizes enemies; use it to hold charmed players back."
 videos: []
 ---
 
-- **2 tank fight, tank ze zo ver mogelijk uit elkaar want als ze in de buurt staan van elkaar buffen ze elkaar**
-  - **Passion nova:** Random player krijgt een roze/paarse orb om zich heen. Ren weg vd raid, naar een designated spot vd raid lead (die halve cirkels onder aan de kamer bv), laten een redelijk grote roze cirkel op de grond achter waar je niet in mag staan
-    - **Dit is dus een room-real estate issue; je hebt op een gegeven moment geen ruimte meer**
+- **Two-tank fight:** Keep the bosses as far apart as possible, because standing near each other buffs them.
+  - **Passion Nova:** A random player receives a pink/purple orb. Move away from the raid to a spot designated by the raid lead, leaving a large pink circle on the ground that no one may enter.
+    - **This becomes a room-availability issue: there will eventually be no safe space left.**
 
 - **Charm**
-  - Twee spelers krijgen een hartje boven zich, en beginnen richting de andere boss te lopen
-  - Als dit gebeurt, moet je deze spelers tot in ieder geval 50% hp DPSen
-  - Je kan deze spelers ook CC’en, rooten, frost nova, etc, maar ik geloof niet STUN. Doe dat.
-  - **Als de gecharmde speler te dichtbij de andere baas komt, is het gg voor je**
+  - Two players gain a heart above their heads and begin walking toward the other boss.
+  - DPS these players down to at least 50% HP.
+  - They can also be controlled with roots, Frost Nova, or other crowd control. Avoid stun.
+  - **If a charmed player gets too close to the other boss, the raid wipes.**

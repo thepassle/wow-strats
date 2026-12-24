@@ -7,7 +7,7 @@ const dungeons = (await getCollection('dungeons')).sort((a, b) => a.data.name.lo
 
 <Base title="WoW Forever Strats">
   <h1>Boss strats</h1>
-  <p class="lead">Kies een dungeon.</p>
+  <p class="lead">Choose a dungeon.</p>
   <ul class="card-list">
     {dungeons.map((d) => (
       <li>

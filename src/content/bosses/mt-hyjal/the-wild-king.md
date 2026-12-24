@@ -3,50 +3,50 @@ name: The Wild King
 dungeon: mt-hyjal
 order: 13
 summary:
-  - { role: all, text: "Spider: raid dicht achter de boss, DPS de webs neer en cleanse poison" }
-  - { role: tank, text: "Raven: direct tankswappen na Dire Laceration (50% minder healing)" }
-  - { role: all, text: "Raven: vang fear op met Tremor Totems en Fear Ward" }
-  - { role: ranged, text: "Thunderlizard: ranged en healers spread achter de boss vanwege charge en AoE stomp" }
-  - { role: all, text: "Wild Form begint op 40%; blijf uit de groene pools" }
-  - { role: ranged, text: "Vanaf 60% spawnen wisps aan de rand: blijf met ranged en healers weg van de rand en focus ze snel" }
-  - { role: all, text: "Getarget door een wisp? Kite hem door de boss zodat melee kan cleaven; laat hem je niet bereiken" }
-  - { role: gtfo, text: "Wild Form: sta niet in de groene pools; kite weg van wisps die je targeten" }
+  - { role: all, text: "Spider: stay close behind the boss, DPS the webs, and cleanse poison" }
+  - { role: tank, text: "Raven: swap tanks immediately after Dire Laceration (50% less healing)" }
+  - { role: all, text: "Raven: prevent fear with Tremor Totems and Fear Ward" }
+  - { role: ranged, text: "Thunderlizard: ranged and healers stay spread behind the boss because of charge and AoE stomp" }
+  - { role: all, text: "Wild Form begins at 40%; stay out of green pools" }
+  - { role: ranged, text: "From 60%, Wisps spawn at the edge: ranged and healers stay away from the edge and focus them quickly" }
+  - { role: all, text: "Targeted by a Wisp? Kite it through the boss so melee can cleave it; do not let it reach you" }
+  - { role: gtfo, text: "Wild Form: do not stand in green pools; kite away from targeting Wisps" }
 abilities:
   - names: [Dire Laceration]
-    description: "In Raven-vorm vermindert deze debuff de ontvangen healing met 50%. Tanks swappen direct."
+    description: "In Raven form, this debuff reduces healing received by 50%. Swap tanks immediately."
   - names: [Wild Form]
-    description: "Begint op 40% HP. Blijf uit de groene pools op de grond."
+    description: "Begins at 40% HP. Stay out of the green pools on the ground."
 videos:
   - { label: Strats video, url: "https://youtu.be/Xh1lietY5h4?si=db2L7v8DJrMxRi7C&t=2950" }
-  - { label: Voorbeeld, url: "https://youtu.be/Xh1lietY5h4?si=DrFM0Mpf4_tgP3KW&t=3035" }
+  - { label: Example, url: "https://youtu.be/Xh1lietY5h4?si=DrFM0Mpf4_tgP3KW&t=3035" }
 ---
 
-De boss heeft verschillende vormen:
+The boss has several forms:
 
 **Spider:**
 
-- De raid staat dicht bij elkaar, achter de boss.
-- Een aantal spelers wordt gewebbed: DPS de webs neer.
+- The raid stays close together behind the boss.
+- Several players become webbed: DPS the webs down.
 - Cleanse poison.
 
 **Raven:**
 
-- **Dire Laceration:** vermindert healing met 50%, dus meteen tankswappen.
-- Fear: gebruik Tremor Totems en Fear Ward.
+- **Dire Laceration:** Reduces healing received by 50%, so swap tanks immediately.
+- Fear: Use Tremor Totems and Fear Ward.
 
 **Thunderlizard:**
 
-- Ranged en healers staan spread achter de boss. Hij doet een charge en daarna een AoE stomp.
+- Ranged and healers stay spread behind the boss. It charges and then uses an AoE stomp.
 
 **Wild Form:**
 
-- Deze phase begint op 40%.
-- Groene pools op de grond: niet in staan.
+- This phase begins at 40%.
+- Green pools appear on the ground. Do not stand in them.
 
 **Wisps:**
 
-- Op 60% spawnen wisps die spelers targeten en neergeDPS't moeten worden.
-- De wisps spawnen aan de rand van de kamer: ranged en healers staan dus niet te dicht bij de rand.
-- **Ranged:** focus de wisps snel.
-- Als je getarget bent, probeer de wisp door de boss heen te kiten, zodat melee kan cleaven.
-- Als een wisp je bereikt, doet hij veel AoE damage en is het waarschijnlijk een wipe.
+- At 60%, Wisps spawn, target players, and must be DPSed down.
+- Wisps spawn around the edge of the room, so ranged and healers stay away from the edge.
+- **Ranged:** Focus the Wisps quickly.
+- If a Wisp targets you, kite it through the boss so melee can cleave it.
+- If a Wisp reaches you, it deals heavy AoE damage and will likely wipe the raid.

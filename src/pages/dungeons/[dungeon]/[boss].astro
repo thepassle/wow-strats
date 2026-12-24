@@ -24,7 +24,7 @@ const dungeon = (await getEntry(boss.data.dungeon))!;
 const { Content } = await render(boss);
 const icons = (assets.abilities as Record<string, Record<string, string>>)[boss.id] ?? {};
 const href = (b: typeof boss) => `/dungeons/${dungeon.id}/${bossSlug(b.id)}/`;
-const roleLabels = { all: 'Iedereen', tank: 'Tanks', healer: 'Healers', dps: 'DPS', ranged: 'Ranged', raidlead: 'Raid lead', gtfo: 'GTFO' };
+const roleLabels = { all: 'Everyone', tank: 'Tanks', healer: 'Healers', dps: 'DPS', ranged: 'Ranged', raidlead: 'Raid lead', gtfo: 'GTFO' };
 const youtubeEmbedUrl = (videoUrl: string) => {
   const url = new URL(videoUrl);
   const videoId = url.hostname === 'youtu.be'
@@ -51,7 +51,7 @@ const youtubeEmbedUrl = (videoUrl: string) => {
     <Image class="boss-map" src={extra.image} alt={extra.alt} widths={[480, 880]} sizes="(max-width: 880px) 100vw, 880px" />
   ))}
 
-  <h2>In het kort</h2>
+  <h2>At a glance</h2>
   <ul class="glance">
     {boss.data.summary.map((s) => (
       <li class={`role-${s.role}`}>
@@ -61,7 +61,7 @@ const youtubeEmbedUrl = (videoUrl: string) => {
     ))}
   </ul>
 
-  <h2>Strategie</h2>
+  <h2>Strategy</h2>
   <div class="prose"><Content /></div>
 
   <script>
@@ -175,7 +175,7 @@ const youtubeEmbedUrl = (videoUrl: string) => {
 
   {boss.data.videos.length > 0 && (
     <>
-      <h2>Video's</h2>
+      <h2>Videos</h2>
       <ul class="videos">
         {boss.data.videos.map((v) => (
           <li>
