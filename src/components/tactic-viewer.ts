@@ -210,7 +210,6 @@ class TacticViewer extends HTMLElement {
     const focusControl = focused?.closest('.controls')
       ? focused.closest('.timeline') ? 'step' : 'play'
       : null;
-    this.#root.querySelector('.canvas')?.remove();
     this.#root.querySelector('.controls')?.remove();
     const v = {
       x: fin(data?.view?.x),
@@ -218,40 +217,48 @@ class TacticViewer extends HTMLElement {
       w: clamp(data?.view?.w, 100, 8000, 1000),
       h: clamp(data?.view?.h, 70, 8000, 700),
     };
-    const svg = el('svg', { viewBox: `${v.x} ${v.y} ${v.w} ${v.h}`, role: 'img', 'aria-label': (this.getAttribute('tactic-label') ?? '').trim() || 'Tactic' }) as SVGSVGElement;
+    let svg = this.#root.querySelector<SVGSVGElement>('.canvas svg');
+    let edit = this.#root.querySelector<HTMLAnchorElement>('.canvas .edit');
+    if (!svg || !edit) {
+      svg = el('svg', { role: 'img' }) as SVGSVGElement;
+      const defs = el('defs');
+      for (const [name, [color, opacity]] of Object.entries(GLOW)) {
+        const filter = el('filter', { id: `glow-${name}`, x: '-150%', y: '-150%', width: '400%', height: '400%' });
+        filter.append(el('feDropShadow', { dx: 0, dy: 0, stdDeviation: 14, 'flood-color': color, 'flood-opacity': opacity }));
+        defs.append(filter);
+      }
+      const pattern = el('pattern', { id: 'grid', width: 50, height: 50, patternUnits: 'userSpaceOnUse' });
+      pattern.append(el('path', { d: 'M50 0H0V50', fill: 'none', stroke: '#2c3342', 'stroke-width': 1 }));
+      defs.append(pattern);
+      svg.append(defs, el('rect', { x: -5000, y: -5000, width: 10000, height: 10000, fill: 'url(#grid)' }));
+
+      const bg = data?.background;
+      const bgSrc = safeImageUrl(bg?.src);
+      if (bgSrc) {
+        svg.append(el('image', {
+          href: bgSrc, x: 0, y: 0, opacity: 0.85,
+          width: clamp(bg.w, 100, 8000, 1000),
+          height: clamp(bg.h, 100, 8000, 700),
+          preserveAspectRatio: ['xMidYMid meet', 'xMidYMid slice', 'none'].includes(bg.fit) ? bg.fit : 'xMidYMid meet',
+        }));
+      }
+
+      edit = document.createElement('a');
+      edit.className = 'edit';
+      edit.title = 'Open in editor';
+      edit.setAttribute('aria-label', 'Open in editor');
+      edit.innerHTML = '<svg viewBox="0 0 24 24" aria-hidden="true"><path d="M12 20h9M16.5 3.5a2.12 2.12 0 0 1 3 3L7 19l-4 1 1-4Z" /></svg>';
+      // The svg must be rendered before items can be measured (getBBox, getComputedTextLength).
+      const canvas = document.createElement('div');
+      canvas.className = 'canvas';
+      canvas.append(svg, edit);
+      this.#root.append(canvas);
+    } else {
+      svg.querySelectorAll(':scope > .item').forEach((item) => item.remove());
+    }
+    svg.setAttribute('viewBox', `${v.x} ${v.y} ${v.w} ${v.h}`);
+    svg.setAttribute('aria-label', (this.getAttribute('tactic-label') ?? '').trim() || 'Tactic');
     svg.style.aspectRatio = `${v.w} / ${v.h}`;
-    const defs = el('defs');
-    for (const [name, [color, opacity]] of Object.entries(GLOW)) {
-      const filter = el('filter', { id: `glow-${name}`, x: '-150%', y: '-150%', width: '400%', height: '400%' });
-      filter.append(el('feDropShadow', { dx: 0, dy: 0, stdDeviation: 14, 'flood-color': color, 'flood-opacity': opacity }));
-      defs.append(filter);
-    }
-    const pattern = el('pattern', { id: 'grid', width: 50, height: 50, patternUnits: 'userSpaceOnUse' });
-    pattern.append(el('path', { d: 'M50 0H0V50', fill: 'none', stroke: '#2c3342', 'stroke-width': 1 }));
-    defs.append(pattern);
-    svg.append(defs, el('rect', { x: -5000, y: -5000, width: 10000, height: 10000, fill: 'url(#grid)' }));
-
-    const bg = data?.background;
-    const bgSrc = safeImageUrl(bg?.src);
-    if (bgSrc) {
-      svg.append(el('image', {
-        href: bgSrc, x: 0, y: 0, opacity: 0.85,
-        width: clamp(bg.w, 100, 8000, 1000),
-        height: clamp(bg.h, 100, 8000, 700),
-        preserveAspectRatio: ['xMidYMid meet', 'xMidYMid slice', 'none'].includes(bg.fit) ? bg.fit : 'xMidYMid meet',
-      }));
-    }
-
-    const edit = document.createElement('a');
-    edit.className = 'edit';
-    edit.title = 'Open in editor';
-    edit.setAttribute('aria-label', 'Open in editor');
-    edit.innerHTML = '<svg viewBox="0 0 24 24" aria-hidden="true"><path d="M12 20h9M16.5 3.5a2.12 2.12 0 0 1 3 3L7 19l-4 1 1-4Z" /></svg>';
-    // The svg must be rendered before items can be measured (getBBox, getComputedTextLength).
-    const canvas = document.createElement('div');
-    canvas.className = 'canvas';
-    canvas.append(svg, edit);
-    this.#root.append(canvas);
 
     const items: any[] = data.steps[this.#step];
     const animationDuration = this.#playing ? Math.min(700, this.#stepDelay()) : 700;
