@@ -29,3 +29,5 @@ videos: []
   - DPS these players down to at least 50% HP.
   - They can also be controlled with roots, Frost Nova, or other crowd control. Avoid stun.
   - **If a charmed player gets too close to the other boss, the raid wipes.**
+
+<tactic-viewer tactic-label="Separate bosses and control charmed players" tactic="#s=tVRNj5swEP0r1uvV2ZgA2cTHqrduupV6qlZ7MDAEKwQj25uPRvnvlSHfbVQpUpFAxszMe_N44x1WkDHHStMacocNpODYds81ZCSE4Kggn4XYc2QqX8yt-WiKEHvznaPUHhKbmS5-znTBlkQeew7nqXWQb2876AISFalCN3NwLCDhNx484KaiR04mHJ42odRXopZlxjlyrFSWqVbZEO30L4KMA6RpQqBTjRs4sroER2bqAjIKfOoaEp_K7sKeHwiEikd0s-jRR0mPHgcWtcooZH7uA3NTGxsKUZnGqQCHhUwSDr1Uc4LEsOc4zJS1Zj0oiFo3tGr14QaFsrV2Tj2tKWvBsTQZZHSmEt3KcCIyFicdXhtiB9J966PRg60bX5G97f15_JfeX0PkEfWkQCbSvCx7BeLJH-346J6uo-iitlfN4rJqoibFseoo5tC5aYKs1tQ0CC9uGFKe3Cq4xqqAdQE6utfQfwTNK2WXt7jxUcjpBe6SaqJ7LroD3OXcQ1YHWFe1PexpYr2aQ6JVvgKHCjMaEmbxVLBwv4zH_WI2ThIWT6fnnZduZxKFec2vSDrTGcoFr3X2BkcJicY0oavSXHHzd6c6SU92_uFNyzoBqWBtrbZkHcuoNJaYr2jLLKm8CktmLl148H78oPcbs_qXdLm2eU1H8fJgpYngyLeQaSq6PzZOjxKdZuEgUXm1GYQRT9HkCn7Qm-JWo4Nt0vSs0RdrWvZdOadNw76ZlWJqrbastGbJOkc8fBS8v_dHMqTY_wY"></tactic-viewer>

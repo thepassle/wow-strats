@@ -40,3 +40,5 @@ videos:
 - **Lightning Aura:** Hits everything within 10 yards of the boss.
 - **Rain of Arrows:** Deals AoE damage. Simply move away.
 - **Charged Shot:** A 4-second cast on the tank that deals a heavy hit. The tank uses defensive cooldowns, and the other tank taunts afterward.
+
+<tactic-viewer tactic-label="Spread for Ricochet and Lightning Aura" tactic="#s=tZTNjtowFIVfJTrdGnD-GORdK1VdzWpW1WgWjnNDXEKMbPNXhNTX6Ov1SSpPQsrA0KoLsoiU5N77nWM754ANRMqw0bSFOGAHwRn2r_ctRMw5Z6ghHjg_MhRSLebWrNsy1F58Z6i0h8DuUZdfH3UZLYk8jgzO08pBPD8foEsI1CRL3c7BsICA33mwwM15R85mDJ52YdTTypIsI-mjhqTzUcyjvbSlA4PT3wkiDVTThlonWzdyZHUFhsI0JUQcJDUNBD5UrxeOrNdQGOdOAszirYA04QyNLCh0fuoKlWmMDYOoytOcg8FCZBmDXso5QWASJpKbLP2o3n-TzcTtmw05b7Ubb6lYgWFpCoh4kOBlu7glIUnPJPSFg4RMzsqq6iQkKYNWpg0KrGloFB7cJLSM3SassZWB9gfrvLHLS-5D-o71p1C5tVL7-hxf8Fyd8Onsypbxt4bf0ZSNL6HxrIdmZ1Ar2zmV51g5nRb_wHZNt8DJJTiZ9sf4vuD6ynH20IHz8z2sSTZkz8EpqWpKfwV3Tbccp1f7y98B38Hx1VLP8n6p07s6lmsre7SrVx16CEkv5xBQ2qomIGQIRnU69Or0S9mwSkcG1WVRmaQqZJjpMurNy8pA8HE8G_Ct8XQrK6dxPoTlR--lWkS-pihkUbTVvjZrH31u1i39-vHTRV-sVDRkZ5L9Z3a-vHRZDsGPvwE"></tactic-viewer>

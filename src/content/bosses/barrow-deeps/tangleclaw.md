@@ -37,3 +37,5 @@ videos:
   - **#4 EARTH:** Spawns adds (rumblers); the off-tank picks them up.
 
 - At **30%**, he drops all totems. Follow the same priority: FIRE, WATER, WIND, EARTH.
+
+<tactic-viewer tactic-label="Spread and totem priority" tactic="#s=vZRNj9MwEIb_ijVc3W2aj3bXhx5AcGIFEgeEVntw4klixYkt2_2i6n9HbtpuaMkiECKHSFFm5nneyJM9rIElFNYSN8D2sAUWUdgd7xtgsyiKKNTAFlF0oJDzoqmsXnUi1F69p1BKDwy2j1J8e5SCtIgeDhScR-OAPT3tQQpgUCMXsquAQgMM_NYDDdws6snpPQWP2zDqi7HIBSm1Je9qLjvyUVa17_pmJ78jsCRwdReqHe_cxKGVJVDItRLAZkFKKWDwpjxecKAni1w7d1bQzc8KSZiqeI6h821fWGilbRiEZZZkEVCwwNKUgmx5hcBgGiaim-bcWr2ZCETjpp53lcJC8c3dBnMDFFqdA5tdNDzvmjGNOB1onAovGim_F2XZa8QJBVnoLlhYrXASHo7w5s6tw8eyPNBesO3sGpqesz8MoC0qxLHwI9RjzwjW3mDjxSlrNsBa3lUohlw-n-e_Sds3jYHja_Ai-S_g-jbx_HzOB-AauUI7BCdYlHN8Fdw3jSVObhLHvwD_-8RmNrbZWZpdVvuzldpKv2Pkg7RIlsRbbgwKYhTfoSVL8lV2gizJe259fVn3OP3LdTfxqFU48CerT2U5CVtDjCwaR1aG2FWbK7TuxSD5Q4Pn5_4XCCw6_AA"></tactic-viewer>

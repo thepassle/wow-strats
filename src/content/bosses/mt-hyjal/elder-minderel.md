@@ -69,3 +69,5 @@ Adds, notably Huntresses and bears, spawn throughout both phases. When Ala'ro re
 - **Moonfire:** Hits the raid and applies a DoT. Heal through it; there are no other special mechanics.
 - **Frozen:** Elder Minderel freezes himself in ice and is weak to fire. Use fire damage.
 - **Healers:** Dispel Lucent Beam and cleanse Bloom.
+
+<tactic-viewer tactic-label="Huntresses and Ala’ro" tactic="#s=tVTNjtowEH4Va6qqF7M4CWGRe6KnXji1l2q1h0k8IS4mRrb5K0Lqa_T1-iSVCbBZtrmgNodIkWe-v8z4ABuQGYeNpi3IA-xACg7703sLMhFCcKhBPgpx5FBguZg7u25UrL0551DpABJ2M62-zbRiS6IARw4-0MqDfHo6gFYgoSZUupkDhwVICLsAPPLmomUeTTgE2kWor9gs2Od1Exx5T55V6Biu0IWPrCY0bGrw989fzgIHr38QyCyqsE3s9dj4gSenK-BQWKNAJlGiMSDhXXV64MjPmgrr_UWQXbwWlEwEB4MFxc5PbWFpjXURiKo8ywVwcCBHIw56iXMCCcOISH64DIN6_x3NkIwiN1jqRpEj87ClYgUclrYAmbySMWipetJJR_k1ntkZTLJVjZ5Yes0hTe_NgdD15ZB1c5ga_HAK_ppERmU1pjaJbPLGWvxh1Is9Gucv2NfSv2KnGQdd2iaG7KyhQfzww7bpwW_iYDmMnB3y5JY4vZjKO6Yuo9alLkReVlWvrdCLnD52kAM2iy7qCCfqgtpjKLb02UlvSSf_yk4v8n-009hAffOeR9rzvE8Dy8V7yXzAPUtStkenPMMt7hk2ivmtDmXNOq7Py5DduQxRV9onbJy8LOKXgC5clpBhFchd7yamPavWxpwkooqCHbHStIt257o-P7fXKkhx_AM"></tactic-viewer>

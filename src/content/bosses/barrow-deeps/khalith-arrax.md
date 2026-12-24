@@ -40,3 +40,5 @@ videos:
 
 - **Ruinous Blight:** Deals AoE damage and applies poison to the raid. **HEALERS:** Keep the raid topped up and cleanse poison.
 - **Dreadful Pierce:** A very heavy tank hit. When you see the cast, use defensives and cooldowns.
+
+<tactic-viewer tactic-label="Fixate: kite around Arrax" tactic="#s=7VbdbpswFH4V6-zWacyPIfWutovdNHmAqeqFgQNYoTay3YSuyrtPDi2kzaqp2zSt0nKBFPA538_hfOIBdiASCjuFexAPMIBgFO6P1z2IiDFGoQWRM3agUMhy21hzp6tw9sVzCrXyIGDYqOrrRlXkFtHDgYLz2DsQ19cPoCoQ0KKslG6AwhYE-MEDDbicjcjpioLHIbT6ZK0ciPPy3pEStbey-0hcZ_bkqpWd8i1QcOobgkgCvNGhyEntFg6tqoFCYboKRBS4dR0I-FAff3Cgj2QK49wTE7N9ziRJOYVOFhgqP48HS9MZGxphzRPOgIIFkaYU1K1sEAQsQ0d0y0Jaa_aLCrF3y-1IdyGDoIs9Fj1QuDUFiGhm4l91hPHnlkyy4_gXZXupt6_JjjM2y348OMlO5aqq61F2nFBQpdFBtTUdLsIftwwlF24XBmxlQJs1nmHmyZPEE8x5uBNswXj5BJuszrzz0jboz5pnY3N-2txK3WB12ltmWfETSWPRK6JqNbyc3ITM58l9UYP0WJG-k_dof3-EW-XxEde1_Yg77a6XDQjo5dFFGbY1lGzynJE042Sdx4zEGSObPIlJnCfznXUecRLnedjc8gSXgjNHPi5QPb7cQKEGAdroQKQ2p6ZoM7E7e5-zaHblCrEnlQzLQ3CHmhhNCuNbMq7RbFP6Rptu6Nvz5kp5JPIYcGTMnr3yrbnzpEClG1LKu6b1_0PnvYdO_APMPxU6GR-bR_nfDp0JOcj7h0InWzESXTKyTjkjEedkk2Y5idLL-c46zVISZdm7D52b8XMHBDt8Bw"></tactic-viewer>
