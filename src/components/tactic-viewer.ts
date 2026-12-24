@@ -3,6 +3,7 @@
 // The optional `size` attribute is `small`, `medium`, or `large` (the default).
 // The optional `tactic-label` attribute displays a label above the tactic.
 // The optional `speed` attribute sets the playback interval between steps in milliseconds.
+// The optional `preview` attribute disables token dragging and the editor link.
 // Tokens can be dragged around; the pencil button opens the full editor with the current positions.
 // Multi-step tactics include a timeline and play each step for three seconds, with a shorter initial delay.
 import { setRaidMarker } from './raid-marker';
@@ -112,6 +113,7 @@ const STYLE = `
   .edit { position: absolute; top: 8px; right: 8px; display: grid; place-items: center; width: 34px; height: 34px; border-radius: 6px; border: 1px solid var(--border, #2c3342); background: rgba(27, 31, 41, 0.9); color: var(--text, #e6e8ee); }
   .edit:hover, .edit:focus-visible { color: var(--accent, #f0b43c); border-color: var(--accent, #f0b43c); }
   .edit svg { width: 18px; height: 18px; fill: none; stroke: currentColor; stroke-width: 2; stroke-linecap: round; stroke-linejoin: round; }
+  :host([preview]) .edit { display: none; }
   .controls { display: flex; align-items: center; gap: 0.75rem; padding: 0.6rem 1rem; background: var(--panel, #1b1f29); }
   .controls button { cursor: pointer; color: var(--text, #e6e8ee); background: transparent; border: 1px solid var(--border, #2c3342); border-radius: 4px; }
   .controls button:focus-visible { outline: 2px solid var(--accent, #f0b43c); outline-offset: 2px; }
@@ -130,7 +132,7 @@ const STYLE = `
 let instances = 0;
 
 class TacticViewer extends HTMLElement {
-  static observedAttributes = ['tactic', 'editor', 'tactic-label'];
+  static observedAttributes = ['tactic', 'editor', 'tactic-label', 'speed'];
   #data: any;
   #root = this.attachShadow({ mode: 'open' });
   #id = ++instances;
@@ -155,6 +157,12 @@ class TacticViewer extends HTMLElement {
   attributeChangedCallback(name: string) {
     if (!this.isConnected) return;
     if (name === 'tactic-label') this.#updateLabel();
+    else if (name === 'speed') {
+      if (this.#playing) {
+        clearTimeout(this.#timer);
+        this.#schedule();
+      }
+    }
     else this.#load();
   }
 
@@ -536,7 +544,7 @@ class TacticViewer extends HTMLElement {
       setTokenStatus(g, it.poisoned === 1, it.cursed === 1, radius, p.scale, p.opacity);
     }
 
-    if (movable) this.#makeDraggable(g);
+    if (movable && !this.hasAttribute('preview')) this.#makeDraggable(g);
     return g;
   }
 
