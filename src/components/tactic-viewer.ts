@@ -254,6 +254,7 @@ class TacticViewer extends HTMLElement {
     this.#root.append(canvas);
 
     const items: any[] = data.steps[this.#step];
+    const animationDuration = this.#playing ? Math.min(700, this.#stepDelay()) : 700;
     const previousById = new Map(previous.filter((it) => it && typeof it.id === 'string').map((it) => [it.id, it]));
     items.forEach((it: any, index: number) => {
       if (!it || typeof it !== 'object') return;
@@ -265,7 +266,7 @@ class TacticViewer extends HTMLElement {
           g.animate([
             { transform: `translate(${fin(from.x)}px, ${fin(from.y)}px)` },
             { transform: `translate(${fin(it.x)}px, ${fin(it.y)}px)` },
-          ], { duration: 700, easing: 'ease-in-out' });
+          ], { duration: animationDuration, easing: 'ease-in-out' });
         }
       }
     });
