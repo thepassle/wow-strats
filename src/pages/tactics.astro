@@ -63,6 +63,9 @@ const raidIcons = RAID_MARKERS;
         </div>
         <label>Kleur <input type="color" id="t-color" value="#ffffff" /></label>
         <div class="t-tools">
+          <button type="button" id="t-copy">Kopieer selectie</button>
+          <button type="button" id="t-paste">Plak selectie</button>
+          <button type="button" id="t-undo">Ongedaan maken</button>
           <button type="button" id="t-delete">Verwijder selectie</button>
           <button type="button" id="t-clear">Alles wissen</button>
         </div>
@@ -82,7 +85,7 @@ const raidIcons = RAID_MARKERS;
           </select>
         </label>
         <button type="button" id="t-bg-remove">Verwijder achtergrond</button>
-        <div class="t-hint">Scroll = zoom, Shift of spatie + sleep = pannen, sleep op leeg vlak = meerdere selecteren, Delete = selectie verwijderen.</div>
+        <div class="t-hint">Scroll = zoom, Shift of spatie + sleep = pannen, sleep op leeg vlak = meerdere selecteren, Delete = verwijderen, Ctrl/Cmd+C en V = kopiëren en plakken binnen deze editor, Ctrl/Cmd+Z = ongedaan maken.</div>
         <button type="button" id="t-reset">Reset zoom</button>
       </section>
     </aside>
@@ -193,6 +196,7 @@ const raidIcons = RAID_MARKERS;
 <script>
   import { setRaidMarker } from '../components/raid-marker';
   import { setTokenStatus } from '../components/token-status';
+  import { createTacticHistory } from '../components/tactic-history';
   const NS = 'http://www.w3.org/2000/svg';
   const root = document.querySelector<HTMLElement>('.tactics')!;
   const maps: { name: string; src: string }[] = JSON.parse(root.dataset.maps!);
@@ -680,6 +684,7 @@ const raidIcons = RAID_MARKERS;
     const reader = new FileReader();
     reader.onload = () => {
       if (g.isConnected && portraitReads.get(g) === version && typeof reader.result === 'string') {
+        checkpoint();
         setPortrait(g, reader.result);
         if (selected === g && isBossToken(g)) syncBossPicker();
       }
@@ -740,6 +745,7 @@ const raidIcons = RAID_MARKERS;
     const reader = new FileReader();
     reader.onload = () => {
       if (typeof reader.result !== 'string') return;
+      checkpoint();
       select(addUploadedImageAt(view.x + view.w / 2, view.y + view.h / 2, reader.result, file.name));
     };
     reader.readAsDataURL(file);
@@ -824,7 +830,10 @@ const raidIcons = RAID_MARKERS;
     if (!file) return;
     const reader = new FileReader();
     reader.onload = () => {
-      if (typeof reader.result === 'string') bgMap.setAttribute('href', reader.result);
+      if (typeof reader.result === 'string') {
+        checkpoint();
+        bgMap.setAttribute('href', reader.result);
+      }
     };
     reader.readAsDataURL(file);
   });
@@ -1037,6 +1046,7 @@ const raidIcons = RAID_MARKERS;
       : undefined;
   const r1 = (n: number) => Math.round(n * 10) / 10;
   const fin = (v: unknown, d = 0) => (Number.isFinite(Number(v)) ? Number(v) : d);
+  const clamp = (v: unknown, lo: number, hi: number, d: number) => Math.min(hi, Math.max(lo, fin(v, d)));
   const SHAPE_ATTRS: Record<string, string[]> = { circle: ['cx', 'cy', 'r'], rect: ['x', 'y', 'width', 'height'], path: ['d'] };
 
   // Per-item properties from the properties panel, stored only when they differ from the default.
@@ -1141,7 +1151,6 @@ const raidIcons = RAID_MARKERS;
       Object.assign(view, { x: fin(data.view.x), y: fin(data.view.y), w, h: Math.min(8000, Math.max(70, fin(data.view.h, 700))) });
       applyView();
     }
-    const clamp = (v: unknown, lo: number, hi: number, d: number) => Math.min(hi, Math.max(lo, fin(v, d)));
     const background = data?.background;
     if (background && safeImageUrl(background.src)) bgMap.setAttribute('href', background.src);
     else {
@@ -1153,7 +1162,12 @@ const raidIcons = RAID_MARKERS;
     bgHeight.value = String(clamp(background?.h, 100, 8000, 700));
     bgFit.value = ['xMidYMid meet', 'xMidYMid slice', 'none'].includes(background?.fit) ? background.fit : 'xMidYMid meet';
     applyBackgroundFormat();
-    for (const it of Array.isArray(data?.items) ? data.items.slice(0, 600) : []) {
+    appendItems(Array.isArray(data?.items) ? data.items.slice(0, 600) : []);
+  };
+
+  const appendItems = (items: any[]) => {
+    const added: SVGGElement[] = [];
+    for (const it of items) {
       if (!it || typeof it !== 'object') continue;
       let g: SVGGElement | undefined;
       if (it.k === 'tok') {
@@ -1224,6 +1238,7 @@ const raidIcons = RAID_MARKERS;
         }
       }
       if (!g) continue;
+      added.push(g);
       if (typeof it.id === 'string' && /^\d{1,15}$/.test(it.id)) g.dataset.stepId = it.id;
       place(g, fin(it.x), fin(it.y));
       let custom = false;
@@ -1237,6 +1252,7 @@ const raidIcons = RAID_MARKERS;
       }
       if (custom || g.dataset.raidMarker || g.dataset.poisoned || g.dataset.cursed) applyProps(g);
     }
+    return added;
   };
 
   const renderSteps = () => {
@@ -1339,6 +1355,71 @@ const raidIcons = RAID_MARKERS;
   const msg = (t: string) => {
     $('t-share-msg').textContent = t;
   };
+
+  // Snapshots exclude selection and navigation from the change comparison.
+  let clipboard: any[] = [];
+  let copiedFromStep = 0;
+  let pasteOffset = 0;
+  const snapshot = () => {
+    const data = structuredClone(serialize());
+    return { data, content: JSON.stringify({ steps: data.steps, background: data.background }) };
+  };
+  const editHistory = createTacticHistory(snapshot, (previous, current) => {
+    restore({ ...previous, view: current.view });
+  });
+  const checkpoint = () => editHistory.checkpoint();
+  const undo = () => {
+    if (drag) return;
+    editHistory.undo();
+  };
+  const copySelection = () => {
+    if (!selectedItems.size) return;
+    const ids = new Set([...selectedItems].map((item) => item.dataset.stepId));
+    clipboard = structuredClone(serialize().steps[currentStep].filter((item: any) => ids.has(item.id)));
+    copiedFromStep = currentStep;
+    pasteOffset = 0;
+    if (clipboard.length) msg('Selectie gekopieerd.');
+  };
+  const pasteSelection = () => {
+    if (!clipboard.length) return;
+    const data = serialize();
+    if (data.steps[currentStep].length + clipboard.length > 600) {
+      msg('Deze stap kan maximaal 600 objecten bevatten.');
+      return;
+    }
+    checkpoint();
+    const offset = currentStep === copiedFromStep ? (pasteOffset += 20) : 0;
+    const items = structuredClone(clipboard).map(({ id, ...item }: any) => ({ ...item, x: item.x + offset, y: item.y + offset }));
+    setSelection(appendItems(items));
+    msg('Selectie geplakt.');
+  };
+  $('t-copy').addEventListener('click', copySelection);
+  $('t-paste').addEventListener('click', pasteSelection);
+  $('t-undo').addEventListener('click', undo);
+
+  for (const type of ['pointerdown', 'click', 'input', 'change', 'drop']) {
+    root.addEventListener(type, checkpoint, true);
+  }
+  document.addEventListener('keydown', (event) => {
+    if (!(event.ctrlKey || event.metaKey) || event.altKey || event.shiftKey) return;
+    const target = event.target;
+    if (target instanceof HTMLElement && (target.isContentEditable ||
+      target.closest('textarea, select, input:not([type=range]):not([type=color]):not([type=checkbox])'))) return;
+    const key = event.key.toLowerCase();
+    if (key === 'c' && selectedItems.size) {
+      event.preventDefault();
+      copySelection();
+    } else if (key === 'v' && clipboard.length) {
+      event.preventDefault();
+      pasteSelection();
+    } else if (key === 'z') {
+      event.preventDefault();
+      undo();
+    }
+  }, true);
+  svg.addEventListener('keydown', (event) => {
+    if (event.key === 'Delete' || event.key === 'Backspace') checkpoint();
+  }, true);
   $('t-share').addEventListener('click', async () => {
     try {
       const url = `${location.origin}${location.pathname}#s=${await encode()}`;
@@ -1405,7 +1486,10 @@ const raidIcons = RAID_MARKERS;
   });
 
   const hash = location.hash.match(/^#s=([\w-]+)$/);
-  if (hash) decode(hash[1]).then(restore).catch(() => msg('Kon de gedeelde tactic niet laden.'));
+  if (hash) decode(hash[1]).then((data) => {
+    restore(data);
+    editHistory.clear();
+  }).catch(() => msg('Kon de gedeelde tactic niet laden.'));
 
   document.addEventListener('keydown', (e) => {
     if (e.key.toLowerCase() !== 'v' || e.metaKey || e.ctrlKey || e.altKey) return;
