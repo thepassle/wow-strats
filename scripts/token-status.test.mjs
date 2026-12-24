@@ -44,7 +44,12 @@ test('token statuses display both SVG icons and prioritize the cursed outline', 
       return { x: Number(x), y: Number(y), size: Number(scale) * 24 };
     };
     const poison = position(badge.children[0]);
-    assert.ok(poison.x > 40 && poison.y + poison.size < -40);
+    assert.ok(poison.x < 40 && poison.y + poison.size > -40);
+    const clearance = (icon, radius, scale) => {
+      const { x, y, size } = position(icon);
+      return Math.hypot(x + size * 3.6 / 24, y + size * 19.4 / 24) - (radius + 2) * scale;
+    };
+    assert.ok(clearance(badge.children[0], 20, 2) > 0);
     assert.equal(badge.children[0].querySelector('path').getAttribute('fill'), '#53e052');
     assert.equal(badge.getAttribute('opacity'), '0.5');
     assert.equal(outline.getAttribute('stroke'), '#53e052');
@@ -55,6 +60,7 @@ test('token statuses display both SVG icons and prioritize the cursed outline', 
     assert.ok(curse.x > poison.x + poison.size);
     assert.equal(badge.children[1].querySelector('path').getAttribute('fill'), '#c35cff');
     assert.equal(badge.children[1].querySelector('path').getAttribute('stroke'), '#c35cff');
+    assert.equal(badge.children[1].querySelector('path').getAttribute('d').match(/M/gi).length, 1);
     assert.ok(badge.children.every((icon) => icon.children.length === 1 && icon.querySelector('path')));
     assert.equal(outline.getAttribute('stroke'), '#c35cff');
     setTokenStatus(token, true, false, 20, 1, 1);
@@ -63,6 +69,11 @@ test('token statuses display both SVG icons and prioritize the cursed outline', 
     setTokenStatus(token, false, true, 20, 1, 1);
     assert.deepEqual(badge.children.map((icon) => icon.getAttribute('data-status')), ['cursed']);
     assert.equal(outline.getAttribute('stroke'), '#c35cff');
+    for (const radius of [4, 20, 100]) {
+      setTokenStatus(token, false, true, radius, 1, 1);
+      assert.ok(clearance(badge.children[0], radius, 1) > 0);
+      assert.ok(clearance(badge.children[0], radius, 1) < 2);
+    }
     setTokenStatus(token, false, false, 20, 1, 1);
     assert.equal(token.querySelector('.status-badge'), null);
     assert.equal(body.querySelector('.status-outline'), null);
