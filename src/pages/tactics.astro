@@ -17,14 +17,14 @@ const bossPortraits = bosses.map((b) => ({
 const raidIcons = RAID_MARKERS;
 ---
 
-<Base title="Tactics tool - WoW Forever Strats" description="Interactieve raid tactics">
+<Base title="Tactics tool - WoW Forever Strats" description="Interactive raid tactics">
   <div class="tactics" data-maps={JSON.stringify(maps)} data-icons={JSON.stringify(raidIcons)} data-bosses={JSON.stringify(bossPortraits)}>
     <aside class="t-panel">
       <h1>Tactics</h1>
 
       <section>
         <h2>Raid</h2>
-        <label>Grootte
+        <label>Size
           <select id="t-size">
             <option>5</option><option selected>10</option><option>20</option><option>40</option>
           </select>
@@ -36,7 +36,7 @@ const raidIcons = RAID_MARKERS;
           <label><span><img src="/role-icons/ranged.svg" alt="" width="16" height="16" /> Ranged</span> <input type="number" min="0" id="t-ranged" /></label>
         </div>
         <div id="t-total" class="t-hint"></div>
-        <button type="button" id="t-place">Plaats raid</button>
+        <button type="button" id="t-place">Place raid</button>
       </section>
 
       <section>
@@ -52,48 +52,48 @@ const raidIcons = RAID_MARKERS;
       <section>
         <h2>Tools</h2>
         <div class="t-tools" id="t-tools">
-          <button type="button" data-tool="select" class="active">☝ Selecteer (V)</button>
-          <button type="button" data-tool="circle">◯ Cirkel</button>
-          <button type="button" data-tool="rect">▢ Vierkant</button>
-          <button type="button" data-tool="cone">△ Kegel</button>
-          <button type="button" data-tool="arrow">➜ Pijl</button>
-          <button type="button" data-tool="pencil">✏ Potlood</button>
-          <button type="button" data-tool="text">T Tekst</button>
-          <button type="button" data-tool="eraser">⌫ Gum</button>
+          <button type="button" data-tool="select" class="active">☝ Select (V)</button>
+          <button type="button" data-tool="circle">◯ Circle</button>
+          <button type="button" data-tool="rect">▢ Square</button>
+          <button type="button" data-tool="cone">△ Cone</button>
+          <button type="button" data-tool="arrow">➜ Arrow</button>
+          <button type="button" data-tool="pencil">✏ Pencil</button>
+          <button type="button" data-tool="text">T Text</button>
+          <button type="button" data-tool="eraser">⌫ Eraser</button>
         </div>
-        <label>Kleur <input type="color" id="t-color" value="#ffffff" /></label>
+        <label>Color <input type="color" id="t-color" value="#ffffff" /></label>
         <div class="t-tools">
-          <button type="button" id="t-copy">Kopieer selectie</button>
-          <button type="button" id="t-paste">Plak selectie</button>
-          <button type="button" id="t-undo">Ongedaan maken</button>
-          <button type="button" id="t-delete">Verwijder selectie</button>
-          <button type="button" id="t-clear">Alles wissen</button>
+          <button type="button" id="t-copy">Copy selection</button>
+          <button type="button" id="t-paste">Paste selection</button>
+          <button type="button" id="t-undo">Undo</button>
+          <button type="button" id="t-delete">Delete selection</button>
+          <button type="button" id="t-clear">Clear all</button>
         </div>
-        <label>Afbeelding <input type="file" accept="image/*" id="t-image-upload" /></label>
+        <label>Image <input type="file" accept="image/*" id="t-image-upload" /></label>
       </section>
 
       <section>
-        <h2>Achtergrond</h2>
-        <label>Achtergrondbestand <input type="file" accept="image/*" id="t-bg-upload" /></label>
-        <label>Breedte <input type="number" id="t-bg-width" min="100" max="8000" value="1000" /></label>
-        <label>Hoogte <input type="number" id="t-bg-height" min="100" max="8000" value="700" /></label>
-        <label>Passend
+        <h2>Background</h2>
+        <label>Background file <input type="file" accept="image/*" id="t-bg-upload" /></label>
+        <label>Width <input type="number" id="t-bg-width" min="100" max="8000" value="1000" /></label>
+        <label>Height <input type="number" id="t-bg-height" min="100" max="8000" value="700" /></label>
+        <label>Fit
           <select id="t-bg-fit">
-            <option value="xMidYMid meet">Binnenpassen</option>
-            <option value="xMidYMid slice">Bijsnijden</option>
-            <option value="none">Uitrekken</option>
+            <option value="xMidYMid meet">Contain</option>
+            <option value="xMidYMid slice">Crop</option>
+            <option value="none">Stretch</option>
           </select>
         </label>
-        <button type="button" id="t-bg-remove">Verwijder achtergrond</button>
-        <div class="t-hint">Scroll = zoom, Shift of spatie + sleep = pannen, sleep op leeg vlak = meerdere selecteren, Delete = verwijderen, Ctrl/Cmd+C en V = kopiëren en plakken binnen deze editor, Ctrl/Cmd+Z = ongedaan maken.</div>
+        <button type="button" id="t-bg-remove">Remove background</button>
+        <div class="t-hint">Scroll = zoom, Shift or space + drag = pan, drag on empty canvas = multi-select, Delete = remove, Ctrl/Cmd+C and V = copy and paste within this editor, Ctrl/Cmd+Z = undo.</div>
         <button type="button" id="t-reset">Reset zoom</button>
       </section>
     </aside>
 
     <div class="t-stage">
       <div class="t-step-bar">
-        <div id="t-steps" class="t-steps" aria-label="Stappen"></div>
-        <button type="button" id="t-preview" disabled>▶ Voorbeeld</button>
+        <div id="t-steps" class="t-steps" aria-label="Steps"></div>
+        <button type="button" id="t-preview" disabled>▶ Preview</button>
       </div>
       <svg id="t-svg" viewBox="0 0 1000 700" tabindex="0" aria-label="Tactics canvas">
         <defs>
@@ -114,53 +114,53 @@ const raidIcons = RAID_MARKERS;
         <g id="t-shapes"></g>
         <g id="t-layer"></g>
       </svg>
-      <div class="t-canvas-actions" aria-label="Canvas acties">
+      <div class="t-canvas-actions" aria-label="Canvas actions">
         <div id="t-share-msg" class="t-hint t-canvas-status" role="status" aria-live="polite"></div>
-        <button type="button" id="t-share" aria-label="Kopieer deelbare link" title="Kopieer deelbare link">
+        <button type="button" id="t-share" aria-label="Copy shareable link" title="Copy shareable link">
           <svg aria-hidden="true" viewBox="0 0 24 24"><path d="M10 13a5 5 0 0 0 7.07 0l3-3A5 5 0 0 0 13 2.93l-1.72 1.71M14 11a5 5 0 0 0-7.07 0l-3 3A5 5 0 0 0 11 21.07l1.71-1.71" /></svg>
         </button>
-        <button type="button" id="t-png" aria-label="Download afbeelding als PNG" title="Download afbeelding als PNG">
+        <button type="button" id="t-png" aria-label="Download image as PNG" title="Download image as PNG">
           <svg aria-hidden="true" viewBox="0 0 24 24"><path d="M12 3v12m0 0 4-4m-4 4-4-4M5 17v4h14v-4" /></svg>
         </button>
       </div>
     </div>
 
     <aside class="t-panel t-props" id="t-props">
-      <h1>Eigenschappen</h1>
+      <h1>Properties</h1>
       <section id="p-transform-row">
-        <label id="p-scale-label">Grootte <input type="range" id="p-scale" min="0.2" max="5" step="0.1" value="1" /></label>
-        <label>Rotatie <input type="range" id="p-rotate" min="-180" max="180" step="1" value="0" /></label>
-        <label id="p-opacity-label">Dekking <input type="range" id="p-opacity" min="0.05" max="1" step="0.05" value="1" /></label>
-        <small id="p-rotate-selection-hint" hidden>Rotatie ten opzichte van de selectie.</small>
+        <label id="p-scale-label">Size <input type="range" id="p-scale" min="0.2" max="5" step="0.1" value="1" /></label>
+        <label>Rotation <input type="range" id="p-rotate" min="-180" max="180" step="1" value="0" /></label>
+        <label id="p-opacity-label">Opacity <input type="range" id="p-opacity" min="0.05" max="1" step="0.05" value="1" /></label>
+        <small id="p-rotate-selection-hint" hidden>Rotation relative to the selection.</small>
       </section>
       <section id="p-pulse-row">
         <label>Pulse <input type="checkbox" id="p-pulse" /></label>
         <label>Reverse <input type="checkbox" id="p-pulse-reverse" /></label>
-        <label>Pulse grootte <input type="range" id="p-pulse-size" min="1.05" max="5" step="0.05" value="2.5" /></label>
-        <label>Pulse snelheid <input type="range" id="p-pulse-speed" min="0.25" max="3" step="0.05" value="1" /></label>
-        <label>Pulse kleur <input type="color" id="p-pulse-color" value="#c4a7ff" /></label>
+        <label>Pulse size <input type="range" id="p-pulse-size" min="1.05" max="5" step="0.05" value="2.5" /></label>
+        <label>Pulse speed <input type="range" id="p-pulse-speed" min="0.25" max="3" step="0.05" value="1" /></label>
+        <label>Pulse color <input type="color" id="p-pulse-color" value="#c4a7ff" /></label>
       </section>
       <section id="p-aura-row">
         <label>Aura <input type="checkbox" id="p-aura" /></label>
-        <label>Aura grootte <input type="range" id="p-aura-size" min="1.1" max="4" step="0.1" value="1.8" /></label>
-        <label>Aura kleur <input type="color" id="p-aura-color" value="#c4a7ff" /></label>
-        <label>Aura dekking <input type="range" id="p-aura-opacity" min="0.05" max="0.8" step="0.05" value="0.25" /></label>
+        <label>Aura size <input type="range" id="p-aura-size" min="1.1" max="4" step="0.1" value="1.8" /></label>
+        <label>Aura color <input type="color" id="p-aura-color" value="#c4a7ff" /></label>
+        <label>Aura opacity <input type="range" id="p-aura-opacity" min="0.05" max="0.8" step="0.05" value="0.25" /></label>
       </section>
       <section id="p-fill-row" hidden>
-        <label>Achtergrondkleur <input type="color" id="p-fill" value="#ffffff" /></label>
-        <label>Achtergrond dekking <input type="range" id="p-fill-opacity" min="0" max="1" step="0.05" value="1" /></label>
+        <label>Background color <input type="color" id="p-fill" value="#ffffff" /></label>
+        <label>Background opacity <input type="range" id="p-fill-opacity" min="0" max="1" step="0.05" value="1" /></label>
       </section>
       <section id="p-cone-row" hidden>
-        <label>Kegelbreedte <input type="range" id="p-cone-width" min="15" max="180" step="5" value="60" /></label>
+        <label>Cone width <input type="range" id="p-cone-width" min="15" max="180" step="5" value="60" /></label>
       </section>
       <section id="p-mob-label-row" hidden>
-        <label>Naam <input type="text" id="p-mob-label" /></label>
-        <label>Tekstkleur <input type="color" id="p-mob-label-color" value="#12141a" /></label>
+        <label>Name <input type="text" id="p-mob-label" /></label>
+        <label>Text color <input type="color" id="p-mob-label-color" value="#12141a" /></label>
       </section>
       <section id="p-raid-marker-row" hidden>
         <label>Raid icon
           <select id="p-raid-marker">
-            <option value="">Geen</option>
+            <option value="">None</option>
             {raidIcons.map((name) => <option value={name}>{name}</option>)}
           </select>
         </label>
@@ -170,43 +170,43 @@ const raidIcons = RAID_MARKERS;
         <label>Cursed <input type="checkbox" id="p-cursed" /></label>
       </section>
       <section id="p-stroke-row" hidden>
-        <label>Randkleur <input type="color" id="p-stroke" value="#ffffff" /></label>
-        <label>Transparante rand <input type="checkbox" id="p-stroke-transparent" /></label>
+        <label>Border color <input type="color" id="p-stroke" value="#ffffff" /></label>
+        <label>Transparent border <input type="checkbox" id="p-stroke-transparent" /></label>
       </section>
       <section id="p-image-row" hidden>
-        <label>Afbeelding <input type="file" id="p-image" accept="image/*" /></label>
-        <button type="button" id="p-image-remove">Verwijder afbeelding</button>
+        <label>Image <input type="file" id="p-image" accept="image/*" /></label>
+        <button type="button" id="p-image-remove">Remove image</button>
       </section>
       <section id="p-upload-image-row" hidden>
-        <button type="button" id="p-upload-image-remove">Verwijder afbeelding</button>
+        <button type="button" id="p-upload-image-remove">Remove image</button>
       </section>
       <section id="p-boss-row" hidden>
-        <label>Boss afbeelding</label>
+        <label>Boss image</label>
         <select id="p-boss-select">
-          <option value="">Geen afbeelding</option>
+          <option value="">No image</option>
           {bossPortraits.map((boss) => <option value={boss.src}>{boss.name}</option>)}
         </select>
       </section>
       <section id="p-text-row" hidden>
-        <label>Tekst <input type="text" id="p-text" /></label>
-        <label>Tekstgrootte <input type="range" id="p-text-size" min="8" max="144" step="1" value="32" /></label>
-        <label>Lettertype <select id="p-text-font"><option value="sans-serif">Sans-serif</option><option value="serif">Serif</option><option value="monospace">Monospace</option><option value="Arial">Arial</option><option value="Georgia">Georgia</option></select></label>
-        <label>Vet <input type="checkbox" id="p-text-bold" /></label>
-        <label>Tekstkleur <input type="color" id="p-text-color" value="#ffffff" /></label>
+        <label>Text <input type="text" id="p-text" /></label>
+        <label>Text size <input type="range" id="p-text-size" min="8" max="144" step="1" value="32" /></label>
+        <label>Font <select id="p-text-font"><option value="sans-serif">Sans-serif</option><option value="serif">Serif</option><option value="monospace">Monospace</option><option value="Arial">Arial</option><option value="Georgia">Georgia</option></select></label>
+        <label>Bold <input type="checkbox" id="p-text-bold" /></label>
+        <label>Text color <input type="color" id="p-text-color" value="#ffffff" /></label>
       </section>
     </aside>
     <dialog id="t-preview-dialog" class="t-preview-dialog" aria-labelledby="t-preview-title">
       <div class="t-preview-header">
-        <h2 id="t-preview-title">Voorbeeld</h2>
-        <button type="button" id="t-preview-close" aria-label="Voorbeeld sluiten">Sluiten</button>
+        <h2 id="t-preview-title">Preview</h2>
+        <button type="button" id="t-preview-close" aria-label="Close preview">Close</button>
       </div>
-      <label for="t-preview-speed">Tijd per stap
+      <label for="t-preview-speed">Time per step
         <select id="t-preview-speed">
-          <option value="1000">1 seconde</option>
-          <option value="2000">2 seconden</option>
-          <option value="3000" selected>3 seconden</option>
-          <option value="5000">5 seconden</option>
-          <option value="10000">10 seconden</option>
+          <option value="1000">1 second</option>
+          <option value="2000">2 seconds</option>
+          <option value="3000" selected>3 seconds</option>
+          <option value="5000">5 seconds</option>
+          <option value="10000">10 seconds</option>
         </select>
       </label>
       <div id="t-preview-content" aria-live="polite"></div>
@@ -713,7 +713,7 @@ const raidIcons = RAID_MARKERS;
     return g;
   }
 
-  function addUploadedImageAt(x: number, y: number, src: string, name = 'Afbeelding') {
+  function addUploadedImageAt(x: number, y: number, src: string, name = 'Image') {
     const g = newItem(x, y);
     g.dataset.uploadImage = '1';
     specs.set(g, { k: 'img', name, src, w: 180, h: 130 });
@@ -777,7 +777,7 @@ const raidIcons = RAID_MARKERS;
   const updateTotal = () => {
     const total = Object.values(inputs).reduce((n, i) => n + (parseInt(i.value) || 0), 0);
     const size = parseInt(sizeEl.value);
-    $('t-total').textContent = `${total} / ${size} spelers`;
+    $('t-total').textContent = `${total} / ${size} players`;
     $('t-total').classList.toggle('over', total > size);
   };
   const applyDefaults = () => {
@@ -982,7 +982,7 @@ const raidIcons = RAID_MARKERS;
     }
     if (tool === 'text') {
       e.preventDefault();
-      const g = addTextAt(p.x, p.y, 'Tekst', colorEl.value);
+      const g = addTextAt(p.x, p.y, 'Text', colorEl.value);
       document.querySelector<HTMLButtonElement>('#t-tools button[data-tool=select]')!.click();
       select(g);
       propEls.text.focus();
@@ -1162,7 +1162,7 @@ const raidIcons = RAID_MARKERS;
         } else if (g.dataset.uploadImage === '1') {
           const spec = specs.get(g);
           const image = g.querySelector('image');
-          Object.assign(it, { k: 'img', name: spec?.name ?? 'Afbeelding', src: safeImageUrl(image?.getAttribute('href')), w: Number(image?.getAttribute('width') ?? 180), h: Number(image?.getAttribute('height') ?? 130) });
+          Object.assign(it, { k: 'img', name: spec?.name ?? 'Image', src: safeImageUrl(image?.getAttribute('href')), w: Number(image?.getAttribute('width') ?? 180), h: Number(image?.getAttribute('height') ?? 130) });
         } else if (g.dataset.text === '1') {
           const t = g.querySelector('.text-object')!;
           Object.assign(it, { k: 'txt', text: t.textContent, size: Number(t.getAttribute('font-size')), font: t.getAttribute('font-family'), bold: t.getAttribute('font-weight') === 'bold' ? 1 : undefined, fill: t.getAttribute('fill') });
@@ -1264,7 +1264,7 @@ const raidIcons = RAID_MARKERS;
         g = addRaidIcon(fin(it.x), fin(it.y), it.name);
       } else if (it.k === 'img') {
         const src = safeImageUrl(it.src);
-        if (src) g = addUploadedImageAt(fin(it.x), fin(it.y), src, String(it.name ?? 'Afbeelding').slice(0, 100));
+        if (src) g = addUploadedImageAt(fin(it.x), fin(it.y), src, String(it.name ?? 'Image').slice(0, 100));
         if (g) {
           const image = g.querySelector('image')!;
           const w = clamp(it.w, 20, 2000, 180);
@@ -1273,7 +1273,7 @@ const raidIcons = RAID_MARKERS;
           image.setAttribute('y', String(-h / 2));
           image.setAttribute('width', String(w));
           image.setAttribute('height', String(h));
-          specs.set(g, { k: 'img', name: String(it.name ?? 'Afbeelding').slice(0, 100), src, w, h });
+          specs.set(g, { k: 'img', name: String(it.name ?? 'Image').slice(0, 100), src, w, h });
         }
       } else if (it.k === 'txt') {
         const color = COLOR.test(it.fill) ? it.fill : '#ffffff';
@@ -1333,8 +1333,8 @@ const raidIcons = RAID_MARKERS;
       button.type = 'button';
       button.draggable = true;
       button.textContent = String(index + 1);
-      button.setAttribute('aria-label', `Stap ${index + 1}`);
-      button.title = 'Sleep om stap te verplaatsen';
+      button.setAttribute('aria-label', `Step ${index + 1}`);
+      button.title = 'Drag to move step';
       if (index === currentStep) button.setAttribute('aria-current', 'step');
       button.addEventListener('dragstart', (event) => {
         if (!event.dataTransfer) return;
@@ -1380,7 +1380,7 @@ const raidIcons = RAID_MARKERS;
     const add = document.createElement('button');
     add.type = 'button';
     add.textContent = '+';
-    add.setAttribute('aria-label', 'Stap toevoegen');
+    add.setAttribute('aria-label', 'Add step');
     add.disabled = steps.length >= 100;
     add.addEventListener('click', () => {
       const data = serialize();
@@ -1393,8 +1393,8 @@ const raidIcons = RAID_MARKERS;
     const remove = document.createElement('button');
     remove.type = 'button';
     remove.className = 't-step-remove';
-    remove.setAttribute('aria-label', 'Huidige stap verwijderen');
-    remove.title = 'Huidige stap verwijderen';
+    remove.setAttribute('aria-label', 'Remove current step');
+    remove.title = 'Remove current step';
     const trash = el('svg', { viewBox: '0 0 24 24', 'aria-hidden': 'true' });
     trash.append(el('path', { d: 'M3 6h18M8 6V4h8v2m3 0-1 14H6L5 6m5 4v6m4-6v6' }));
     remove.append(trash);
@@ -1428,7 +1428,7 @@ const raidIcons = RAID_MARKERS;
   let previewVersion = 0;
   $('t-preview').addEventListener('click', async () => {
     const version = ++previewVersion;
-    previewContent.textContent = 'Voorbeeld laden…';
+    previewContent.textContent = 'Loading preview…';
     previewDialog.showModal();
     try {
       const code = await encode();
@@ -1439,7 +1439,7 @@ const raidIcons = RAID_MARKERS;
       viewer.setAttribute('tactic', code);
       previewContent.replaceChildren(viewer);
     } catch {
-      if (version === previewVersion) previewContent.textContent = 'Kon het voorbeeld niet laden.';
+      if (version === previewVersion) previewContent.textContent = 'Could not load the preview.';
     }
   });
   $('t-preview-close').addEventListener('click', () => previewDialog.close());
@@ -1477,20 +1477,20 @@ const raidIcons = RAID_MARKERS;
     clipboard = structuredClone(serialize().steps[currentStep].filter((item: any) => ids.has(item.id)));
     copiedFromStep = currentStep;
     pasteOffset = 0;
-    if (clipboard.length) msg('Selectie gekopieerd.');
+    if (clipboard.length) msg('Selection copied.');
   };
   const pasteSelection = () => {
     if (!clipboard.length) return;
     const data = serialize();
     if (data.steps[currentStep].length + clipboard.length > 600) {
-      msg('Deze stap kan maximaal 600 objecten bevatten.');
+      msg('This step can contain at most 600 objects.');
       return;
     }
     checkpoint();
     const offset = currentStep === copiedFromStep ? (pasteOffset += 20) : 0;
     const items = structuredClone(clipboard).map(({ id, ...item }: any) => ({ ...item, x: item.x + offset, y: item.y + offset }));
     setSelection(appendItems(items));
-    msg('Selectie geplakt.');
+    msg('Selection pasted.');
   };
   $('t-copy').addEventListener('click', copySelection);
   $('t-paste').addEventListener('click', pasteSelection);
@@ -1526,9 +1526,9 @@ const raidIcons = RAID_MARKERS;
       await navigator.clipboard.writeText(url);
       const uploads = bgMap.getAttribute('href')?.startsWith('data:') ||
         Array.from(layer.children).some((g) => portraitOf(g)?.startsWith('data:') || g.querySelector('image')?.getAttribute('href')?.startsWith('data:'));
-      msg(uploads ? 'Link gekopieerd met geüploade afbeeldingen.' : 'Link gekopieerd!');
+      msg(uploads ? 'Link copied with uploaded images.' : 'Link copied!');
     } catch {
-      msg('Kopiëren mislukt, kopieer de link uit de adresbalk.');
+      msg('Copy failed. Copy the link from the address bar.');
     }
   });
 
@@ -1588,7 +1588,7 @@ const raidIcons = RAID_MARKERS;
   if (hash) decode(hash[1]).then((data) => {
     restore(data);
     editHistory.clear();
-  }).catch(() => msg('Kon de gedeelde tactic niet laden.'));
+  }).catch(() => msg('Could not load the shared tactic.'));
 
   document.addEventListener('keydown', (e) => {
     if (e.key.toLowerCase() !== 'v' || e.metaKey || e.ctrlKey || e.altKey) return;

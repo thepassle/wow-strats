@@ -213,7 +213,7 @@ class TacticViewer extends HTMLElement {
       if (version !== this.#version) return;
       const error = document.createElement('div');
       error.className = 'error';
-      error.textContent = 'Kon de tactic niet laden.';
+      error.textContent = 'Could not load the tactic.';
       this.#root.replaceChildren(style, error);
       this.#rendered.clear();
       this.#exiting.forEach(({ animation }) => animation.cancel());
@@ -380,7 +380,7 @@ class TacticViewer extends HTMLElement {
     const play = document.createElement('button');
     play.type = 'button';
     play.append(playIcon(this.#playing));
-    play.setAttribute('aria-label', this.#playing ? 'Pauzeren' : 'Afspelen');
+    play.setAttribute('aria-label', this.#playing ? 'Pause' : 'Play');
     play.addEventListener('click', () => {
       if (this.#playing) {
         this.#pause();
@@ -394,12 +394,12 @@ class TacticViewer extends HTMLElement {
     });
     const timeline = document.createElement('div');
     timeline.className = 'timeline';
-    timeline.setAttribute('aria-label', 'Stappen');
+    timeline.setAttribute('aria-label', 'Steps');
     this.#data.steps.forEach((_: unknown, index: number) => {
       const dot = document.createElement('button');
       dot.type = 'button';
       dot.textContent = String(index + 1);
-      dot.setAttribute('aria-label', `Stap ${index + 1}`);
+      dot.setAttribute('aria-label', `Step ${index + 1}`);
       if (index === this.#step) dot.setAttribute('aria-current', 'step');
       dot.addEventListener('click', () => {
         this.#pause();
@@ -433,7 +433,7 @@ class TacticViewer extends HTMLElement {
         const play = this.#root.querySelector<HTMLButtonElement>('.controls > button');
         if (play) {
           play.replaceChildren(playIcon(false));
-          play.setAttribute('aria-label', 'Afspelen');
+          play.setAttribute('aria-label', 'Play');
         }
       } else this.#schedule();
     }, this.#stepDelay());
@@ -600,7 +600,7 @@ class TacticViewer extends HTMLElement {
         const play = this.#root.querySelector<HTMLButtonElement>('.controls > button');
         if (play) {
           play.replaceChildren(playIcon(false));
-          play.setAttribute('aria-label', 'Afspelen');
+          play.setAttribute('aria-label', 'Play');
         }
       }
       const svg = g.ownerSVGElement!;

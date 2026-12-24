@@ -3,40 +3,40 @@ name: Sylvestris
 dungeon: mt-hyjal
 order: 4
 image: ../../../assets/mt-hyjal/sylvestris.png
-imageAlt: Raid opstelling Sylvestris en Stormwraith
+imageAlt: Raid setup for Sylvestris and Stormwraith
 summary:
-  - { role: all, text: "10 yd spread out (Ricochet, lightning dmg, Stormwraith leap)" }
-  - { role: tank, text: "Offtank pakt Stormwraith op als hij landt" }
-  - { role: tank, text: "Charged Shot (4s cast): defensive cooldowns, andere tank taunt erna" }
-  - { role: healer, text: "Ruination: remove binnen 15s (mages/druids)" }
-  - { role: dps, text: "Elune's Grace op een boss (99% reductie): target de andere boss" }
-  - { role: all, text: "Rain of Arrows: gewoon weglopen" }
-  - { role: gtfo, text: "Rain of Arrows: loop uit de gemarkeerde AoE" }
+  - { role: all, text: "Spread 10 yards apart (Ricochet, lightning damage, and Stormwraith leap)" }
+  - { role: tank, text: "Off-tank picks up Stormwraith when he lands" }
+  - { role: tank, text: "Charged Shot (4s cast): use defensive cooldowns; the other tank taunts afterward" }
+  - { role: healer, text: "Ruination: remove within 15s (mages/druids)" }
+  - { role: dps, text: "Elune's Grace on one boss (99% reduction): attack the other boss" }
+  - { role: all, text: "Rain of Arrows: simply move away" }
+  - { role: gtfo, text: "Rain of Arrows: leave the marked AoE" }
 abilities:
   - names: [Ruination]
-    description: "Curse die erg hard hit als hij niet binnen 15 seconden wordt verwijderd. Komt op meerdere spelers tegelijk; mages en druids removen."
+    description: "A curse that hits very hard if not removed within 15 seconds. It can affect several players at once; Mages and Druids remove it."
   - names: [Ricochet]
-    description: "Pijlen van Sylvestris bouncen naar andere spelers. Blijf daarom gespreid."
+    description: "Sylvestris's arrows bounce to other players. Stay spread out."
   - names: [Elune's Grace, Elune’s Grace]
-    description: "99% damage reduction op een van de 2 bosses. Target de andere boss."
+    description: "Grants 99% damage reduction to one of the 2 bosses. Target the other boss."
   - names: [Lightning Aura]
-    description: "Raakt alles binnen 10 yd van de boss."
+    description: "Hits everything within 10 yards of the boss."
   - names: [Rain of Arrows]
-    description: "AoE-schade op de grond. Loop er gewoon uit."
+    description: "Deals AoE damage on the ground. Simply move out of it."
   - names: [Charged Shot]
-    description: "4 seconden cast op de tank met een grote hit. Gebruik defensive cooldowns; de andere tank taunt erna."
+    description: "A 4-second cast on the tank that deals a heavy hit. Use defensive cooldowns; the other tank taunts afterward."
 videos:
   - { label: Strats video, url: "https://youtu.be/le5mWqVDjjs?si=jRdv4t0VVXEwEwSL&t=179" }
-  - { label: Voorbeeld, url: "https://youtu.be/Xh1lietY5h4?si=yi-9JL10qfKR0I0Q&t=1277" }
+  - { label: Example, url: "https://youtu.be/Xh1lietY5h4?si=yi-9JL10qfKR0I0Q&t=1277" }
 ---
 
-- Houd de raid 10 yds spread out, ivm ricochet, lightning dmg, en Stormwraith leapt op spelers
-- Deelt health bar met Stormwraith
-- In het begin vd fight vliegt Stormwraith, op een gegeven moment landt hij, dan moet de offtank hem oppikken
-- **Ruination:** curse, remove binnen 15s, hit erg hard. Komt op meerdere players tegelijk. Mages/druids; remove
-- **Ricochet:** arrows van Sylvestris bouncen naar andere spelers
-- Een van de 2 bosses krijgt **Elune's Grace**; 99% dmg reduction. Target de andere boss
-- Op 60% mount ze Stormwraith, maar ze blijven 2 losse entities
-- **Lightning Aura:** hits alles binnen 10yd vd boss
-- **Rain of Arrows:** AoE dmg. Gewoon weg van lopen
-- **Charged Shot:** 4s cast op tank, grote hit; tank gebruik defensive cooldowns, andere tank taunt (erna)
+- Keep the raid spread 10 yards apart because of Ricochet, lightning damage, and Stormwraith's leaps.
+- Sylvestris shares a health bar with Stormwraith.
+- Stormwraith flies at the start of the fight. When he lands, the off-tank picks him up.
+- **Ruination:** A curse that deals heavy damage if it is not removed within 15 seconds. It can affect several players at once. Mages and druids remove it.
+- **Ricochet:** Sylvestris's arrows bounce to other players.
+- One of the two bosses receives **Elune's Grace**, granting 99% damage reduction. Attack the other boss.
+- At 60%, they mount Stormwraith, but remain two separate entities.
+- **Lightning Aura:** Hits everything within 10 yards of the boss.
+- **Rain of Arrows:** Deals AoE damage. Simply move away.
+- **Charged Shot:** A 4-second cast on the tank that deals a heavy hit. The tank uses defensive cooldowns, and the other tank taunts afterward.

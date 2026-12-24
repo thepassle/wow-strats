@@ -3,46 +3,46 @@ name: Council of Thorns
 dungeon: mt-hyjal
 order: 11
 image: ../../../assets/mt-hyjal/council-of-thorns.png
-imageAlt: Raid opstelling Council of Thorns
+imageAlt: Raid setup for Council of Thorns
 summary:
-  - { role: all, text: "Gedeelde health pool: geen prio welke boss eerst dood moet" }
-  - { role: dps, text: "Mave's Tranquility (heal) constant interrupten: dedicated interrupters" }
-  - { role: all, text: "Hurricane (30s) op random speler: direct uit lopen en moven tussen plek A en B" }
-  - { role: tank, text: "Baelin Ashleaf achter een column bij het begin van de kamer (1 tank + healer)" }
-  - { role: tank, text: "Elder Sendarial & Mave Whisperwind samen tanken, van spot A naar B (hurricane ping-pong)" }
-  - { role: tank, text: "Lady Starsong iets verder weg van de raid, links" }
-  - { role: dps, text: "Barkskin (75% reductie, 30s): switch naar een andere boss" }
-  - { role: tank, text: "Force of Nature: tank pakt de Treants uit de groene cirkel op voor je cleaved/AoE'd wordt" }
-  - { role: healer, text: "Mass Insect Swarm: cure poison" }
-  - { role: gtfo, text: "Hurricane op jou? Loop er direct uit en verplaats naar de andere aangewezen plek" }
+  - { role: all, text: "Shared health pool: no fixed boss priority" }
+  - { role: dps, text: "Interrupt Mave's Tranquility (heal) constantly; assign dedicated interrupters" }
+  - { role: all, text: "Hurricane (30s) on a random player: move out immediately and alternate between positions A and B" }
+  - { role: tank, text: "Tank Baelin Ashleaf behind a column at the start of the room (1 tank + healer)" }
+  - { role: tank, text: "Tank Elder Sendarial and Mave Whisperwind together, moving from spot A to B (Hurricane ping-pong)" }
+  - { role: tank, text: "Keep Lady Starsong farther from the raid on the left" }
+  - { role: dps, text: "Barkskin (75% reduction, 30s): switch to another boss" }
+  - { role: tank, text: "Force of Nature: the tank picks up Treants from the green circle before they cleave or AoE" }
+  - { role: healer, text: "Mass Insect Swarm: cleanse poison" }
+  - { role: gtfo, text: "Targeted by Hurricane? Move out immediately and relocate to the other designated spot" }
 abilities:
   - names: [Mave's Tranquility, Mave’s Tranquility]
-    description: "Een heal die constant geïnterrupt/gekicked moet worden. Zorg voor dedicated interrupters."
+    description: "A heal that must be interrupted constantly. Assign dedicated interrupters."
   - names: [Hurricane]
-    description: "Elder Sendarial cast een hurricane op een random speler, blijft 30 seconden. Direct eruit lopen en moven van plek A naar B zodat de hurricane steeds op A of B ligt."
+    description: "Elder Sendarial casts a Hurricane on a random player for 30 seconds. Move out immediately and alternate between positions A and B."
   - names: [Barkskin]
-    description: "Elke 20s krijgt een willekeurige boss 30 seconden lang 75% damage reduction. DPS switcht naar een andere boss."
+    description: "Every 20 seconds, a random boss gains 75% damage reduction for 30 seconds. DPS switches to another boss."
   - names: [Force of Nature]
-    description: "Treants spawnen uit de groene cirkel op de grond. Tank pakt ze op voordat je gecleaved/AoE'd wordt."
+    description: "Treants spawn from the green circle on the ground. The tank picks them up before they cleave or use AoE attacks."
   - names: [Mass Insect Swarm]
-    description: "Healers moeten de poison curen."
+    description: "Healers must cleanse the poison."
 videos:
   - { label: Strats video, url: "https://youtu.be/asPvDuVer-c?si=syNc_G3TTqs4L4x9&t=6670" }
-  - { label: Voorbeeld, url: "https://youtu.be/asPvDuVer-c?si=yK1MHAMebzKF6Qmw&t=6861" }
+  - { label: Example, url: "https://youtu.be/asPvDuVer-c?si=yK1MHAMebzKF6Qmw&t=6861" }
 ---
 
-- De bosses hebben een gedeelde health pool, dus geen prio welke eerst dood moet
-- **Mave's Tranquility** moet constant geïnterrupt/gekicked worden, zorg dat je dedicated interrupters hebt; het is een heal
-- **Hurricane:** Elder Sendarial cast een hurricane op een random speler, die blijft 30 seconden. Direct uit de hurricane lopen, en moven van plek A naar B om de hurricane steeds op plek A of B te hebben
+- The bosses share a health pool, so there is no fixed boss kill priority.
+- **Mave's Tranquility** is a heal and must be interrupted constantly. Assign dedicated interrupters.
+- **Hurricane:** Elder Sendarial casts Hurricane on a random player for 30 seconds. Leave the Hurricane immediately and alternate between positions A and B.
 
 **Tanks:**
 
-- Baelin Ashleaf achter zo'n column aan het begin van de kamer, om zijn aura te voorkomen, gewoon 1 tank en healer
-- Elder Sendarial & Mave Whisperwind tank je bij elkaar, van spot A naar spot B om de hurricanes te ping-pongen
-- Lady Starsong iets verder weg van de raid, links
+- Tank Baelin Ashleaf behind a column at the start of the room to avoid his aura. Use 1 tank and a healer.
+- Tank Elder Sendarial and Mave Whisperwind together, moving from spot A to spot B to control the Hurricanes.
+- Keep Lady Starsong farther away from the raid on the left.
 
 **Overig:**
 
-- **Barkskin:** elke 20s cast Sendarial Barkskin, een willekeurige boss krijgt 30 seconden lang 75% damage reduction; DPS switch naar een andere boss
-- **Force of Nature:** Sendarial cast en Treants spawnen uit de GROENE CIRKEL OP DE GROND, laat de tank ze oppakken voordat je cleaved/AoE'd wordt!
-- **Mass Insect Swarm:** healers moeten cure poison
+- **Barkskin:** Every 20 seconds, Sendarial applies Barkskin to a random boss, granting 75% damage reduction for 30 seconds. DPS switches to another boss.
+- **Force of Nature:** Sendarial spawns Treants from the green circle on the ground. Let the tank pick them up before they cleave or use AoE attacks.
+- **Mass Insect Swarm:** Healers must cleanse poison.

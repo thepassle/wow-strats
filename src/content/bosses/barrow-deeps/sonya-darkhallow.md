@@ -3,53 +3,53 @@ name: Sonya Darkhallow
 dungeon: barrow-deeps
 order: 8
 image: ../../../assets/barrow-deeps/sonya.png
-imageAlt: Raid opstelling Sonya Darkhallow, tanks met rug naar de muur, ranged en healers erachter
+imageAlt: Raid setup for Sonya Darkhallow, with tanks' backs to the wall and ranged and healers behind them
 summary:
-  - { role: tank, text: "Rug tegen de muur: KICK met knockback" }
-  - { role: tank, text: "Shadow Strike (-95% armor, 15s): TANKSWAP IMMEDIATELY" }
-  - { role: ranged, text: "Blijf spread: Fan of Knives op een random ranged" }
-  - { role: all, text: "Enveloping Shadows: stack op marker, door naar de volgende bij Shadow Barrage, 3x" }
-  - { role: all, text: "Loop niet in de paarse traps" }
-  - { role: raidlead, text: "Zet markers buiten de paarse plekken van Shadow Barrage" }
-  - { role: all, text: "Owl statue laser: ren weg, niet door de raid heen" }
-  - { role: all, text: "25%: swap naar Avatar of Vengeance, CC/stun hem" }
-  - { role: gtfo, text: "Blijf uit de paarse traps en Shadow Barrage-plekken" }
-  - { role: gtfo, text: "Owl statue laser op jou? Ren weg van de raid" }
+  - { role: tank, text: "Keep your back to the wall: KICK with knockback" }
+  - { role: tank, text: "Shadow Strike (-95% armor, 15s): SWAP TANKS IMMEDIATELY" }
+  - { role: ranged, text: "Stay spread: Fan of Knives targets a random ranged player" }
+  - { role: all, text: "Enveloping Shadows: stack at the marker and move to the next after Shadow Barrage, three times" }
+  - { role: all, text: "Do not enter the purple traps" }
+  - { role: raidlead, text: "Place markers outside the purple Shadow Barrage areas" }
+  - { role: all, text: "Owl statue laser: run away without crossing the raid" }
+  - { role: all, text: "25%: switch to the Avatar of Vengeance and CC or stun it" }
+  - { role: gtfo, text: "Stay out of purple traps and Shadow Barrage areas" }
+  - { role: gtfo, text: "Targeted by an Owl statue laser? Run away from the raid" }
 abilities:
   - names: [Kick]
-    description: "Een aanval met knockback; de tank houdt de rug tegen de muur."
+    description: "An attack with knockback; the tank keeps their back to the wall."
   - names: [Shadow Strike]
-    description: "Een debuff van 15 seconden die armor met 95% verlaagt; wissel onmiddellijk van tank."
+    description: "A 15-second debuff that reduces armor by 95%; swap tanks immediately."
   - names: [Fan of Knives]
-    description: "Sonya springt naar een willekeurige ranged speler en doet een aanval; blijf verspreid."
+    description: "Sonya jumps to a random ranged player and attacks; stay spread out."
   - names: [Enveloping Shadows, shadow phase]
-    description: "De schaduwfase met traps en drie Shadow Barrage-aanvallen; stack en beweeg samen tussen de markers."
+    description: "The shadow phase has traps and three Shadow Barrage attacks; stack and move together between markers."
   - names: [Shadow Barrage]
-    description: "Een AoE-cast op een speler die een schadelijke paarse plek achterlaat; beweeg samen naar de volgende marker."
+    description: "An AoE cast on a player that leaves a harmful purple area behind; move together to the next marker."
 videos:
   - { label: Strats, url: "https://youtu.be/7lNLsFroJCU?si=9b6HFQKr9FCR0k8M&t=882" }
-  - { label: Voorbeeld, url: "https://youtu.be/TVnoBjIPPv8?si=xuZG9Zi8ee0IzyAs&t=1489" }
+  - { label: Example, url: "https://youtu.be/TVnoBjIPPv8?si=xuZG9Zi8ee0IzyAs&t=1489" }
 ---
 
-- **Tank:** hou je rug tegen de muur, Sonya doet een **KICK** ability met **knockback**
-- **Tank: Shadow Strike** 15 s debuff, 95% armor decrease -> **TANKSWAP IMMEDIATELY**
-- **Fan of knives:** Als ranged, blijf spread out, eens in de zoveel tijd jumped ze naar een random ranged, en doet ze fan of knives
+- **Tank:** Keep your back to the wall. Sonya casts **Kick**, which knocks back the tank.
+- **Tank: Shadow Strike** applies a 15-second debuff that reduces armor by 95%. **SWAP TANKS IMMEDIATELY**.
+- **Fan of Knives:** Ranged players should stay spread out. Sonya periodically jumps to a random ranged player and casts Fan of Knives.
 
-- **ENVELOPING SHADOWS.** Dit is eigenlijk de main mechanic, en kijk de **voorbeeld** video want dat maakt het gewoon heel duidelijk
-  - 2 Phases: **light phase** (start vd fight) en **shadow phase** (enveloping shadows)
+- **ENVELOPING SHADOWS** is the main mechanic. Watch the **Example** video for a clear demonstration.
+  - Two phases: **Light Phase** (start of the fight) and **Shadow Phase** (Enveloping Shadows).
   - In **shadow phase:**
-    - Komen er **paarse markers** op de grond; **dit zijn traps, LOOP NIET IN DE TRAPS!**
-    - De raid lead zet markers op de grond, zodra **enveloping shadows** gecast wordt, stack de hele raid zo snel mogelijk boven op elkaar op de 1e marker:
-    - **Sonya** teleport naar 1 iemand in de raid, en begint **Shadow Barrage** (een AoE) te casten
-    - Zodra ze dat doet, moved de hele raid, zoveel mogelijk bovenop elkaar, naar de volgende marker, out of range van de AoE die ze cast
-    - ZORG DAT JE BIJ DE VOLGENDE MARKER WEER BOVENOP ELKAAR STAAT, want ze teleport naar 1 random persoon in de raid, als je positioning niet goed is, kan dat de hele raid fucken
-    - **Dit riedeltje doet ze 3 keer** tijdens een **shadow phase**, en dan wordt het weer **light phase** (en gaan de paarse traps op de grond weer weg na een seconde)
-    - Ze doet **shadow phase** of **75%, 50%** en **25%**
-  - **Elke Shadow Barrage laat een paarse plek achter op de vloer die AoE dmg doet,** het is handig als de raidlead tijdens de lightphase, de world markers even verplaatst buiten deze paarse plek, zodat de raid er niet doorheen loopt
+-    - **Purple markers** appear on the ground; **these are traps. Do not enter them!**
+-    - The raid lead places markers. As soon as **Enveloping Shadows** is cast, the whole raid stacks tightly on the first marker.
+-    - **Sonya** teleports to a random player and begins casting **Shadow Barrage**.
+-    - When she does, move the whole raid together to the next marker, outside the AoE area she is casting.
+-    - Stack tightly at each next marker. If your positioning is poor, the teleport can catch the entire raid.
+-    - Sonya repeats this sequence **three times** during a Shadow Phase, then returns to Light Phase. The purple traps disappear after about one second.
+-    - Shadow Phases occur at **75%, 50%, and 25%**.
+-  - **Every Shadow Barrage leaves a purple area on the floor that deals AoE damage.** During Light Phase, move world markers outside these areas so the raid will not walk through them.
 
-- **Owl statues:** De owl statues die je ook heb tijdens het clearen van trash, heb je ook tijdens deze fight in de kamer. Wordt op een random iemand in de raid gecast, ren er gewoon van weg; easy. **Maar zorg dat de laser niet door de rest van de raid gaat.** Duurt ong 3-4 seconden
-- Tussen **20%-25%** zullen er 2 owl statues activaten
+- **Owl statues:** The Owl statues from trash pulls also appear in this encounter. One randomly targets a player. Move away easily, but **do not run the laser through the rest of the raid**. It lasts roughly 3-4 seconds.
+- Between **20%-25%**, two Owl statues activate.
 
-- **25%:** Er spawnt een **Avatar of Vengeance**. Iedereen hard swap van de baas naar de avatar, want Sonya neemt 99% reduced dmg. Avatar KAN geCC’d en gestun’d worden; doe dat zoveel mogelijk.
-- **Tank moet Avatar oppakken**
-  - Deze phase is lastig, omdat de tanks nog steeds moeten **tankswappen**; **Sonya** doet nog steeds **Shadow Strike**
+- **25%:** An **Avatar of Vengeance** spawns. Switch everyone hard from Sonya to the Avatar, because Sonya takes 99% reduced damage. The Avatar can be crowd-controlled and stunned; use it as much as possible.
+- **A tank must pick up the Avatar.**
+  - This phase is difficult because tanks must still **swap tanks**; Sonya continues to use **Shadow Strike**.

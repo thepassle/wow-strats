@@ -3,40 +3,40 @@ name: Khalith the Dreadspinner & Broodweaver Arrax
 dungeon: barrow-deeps
 order: 4
 image: ../../../assets/barrow-deeps/arrax.png
-imageAlt: Raid opstelling Khalith en Arrax, tank in het midden, ranged in een cirkel eromheen
+imageAlt: Raid setup for Khalith and Arrax, with a tank in the center and ranged players around them
 summary:
-  - { role: tank, text: "Main tank op Arrax, midden van de room, blijven staan" }
-  - { role: all, text: "Khalith kan NIET getankt worden: let op FIXATE" }
-  - { role: all, text: "Gefixate? Kite Khalith in een rondje om Arrax" }
-  - { role: dps, text: "Boss HP gelijk houden, anders enrage en wipe" }
-  - { role: dps, text: "Slow Khalith (poisons, hamstring, frost)" }
-  - { role: healer, text: "Ruinous Blight: topped up houden en poison cleansen" }
-  - { role: tank, text: "Dreadful Pierce: defensives/CDs" }
-  - { role: gtfo, text: "Gefixate door Khalith? Kite haar weg en voorkom dat ze je raakt" }
+  - { role: tank, text: "Main-tank Arrax in the center of the room and keep him there" }
+  - { role: all, text: "Khalith cannot be tanked: watch for FIXATE" }
+  - { role: all, text: "Fixated? Kite Khalith around Arrax" }
+  - { role: dps, text: "Keep the bosses' health levels equal, or the remaining boss enrages and wipes the raid" }
+  - { role: dps, text: "Slow Khalith with poisons, hamstring, frost, or similar effects" }
+  - { role: healer, text: "Ruinous Blight: keep the raid topped up and cleanse poison" }
+  - { role: tank, text: "Dreadful Pierce: use defensives and cooldowns" }
+  - { role: gtfo, text: "Fixated by Khalith? Kite her away and prevent her from reaching you" }
 abilities:
   - names: [Fixate, Gefixate]
-    description: "Khalith kiest een speler en achtervolgt die; kite haar rond Arrax en voorkom dat ze je raakt."
+    description: "Khalith chooses a player and pursues them. Kite her around Arrax and prevent her from reaching you."
   - names: [Ruinous Blight]
-    description: "Doet AoE-schade en brengt poison aan op de raid; heal en verwijder de poison."
+    description: "Deals AoE damage and applies poison to the raid; heal and cleanse the poison."
   - names: [Dreadful Pierce]
-    description: "Een zeer zware aanval op de tank; gebruik defensieve cooldowns."
+    description: "A very heavy attack on the tank; use defensive cooldowns."
   - names: [hamstring, hamstrings]
-    description: "Een vertraging die kan helpen Khalith op afstand te houden."
+    description: "A slowing effect that helps keep Khalith at range."
 videos:
   - { label: Strats, url: "https://youtu.be/rjgiGq1GTy8?si=Sl3hWJY4gXLGr2PV&t=547" }
-  - { label: Voorbeeld, url: "https://youtu.be/ewwdGWM1tT8?si=d4JpWvgz6CUNmHgc&t=2454" }
+  - { label: Example, url: "https://youtu.be/ewwdGWM1tT8?si=d4JpWvgz6CUNmHgc&t=2454" }
 ---
 
-- Main tank op **Arrax**, parkeer de bus in het midden van de room, en lekker laten staan
+- The main tank holds **Arrax** in the center of the room and keeps him stationary.
 
-- **Khalith** kan **NIET GETANKED** worden, en cast **FIXATE** op iemand, en rent diegene dan achterna.
-  - Als je ge**fixate** bent: Kite Khalith in een rondje om Arrax heen zonder gehit te worden
-  - **UTILITY:** De raid moet Khalith **SLOWEN**, dus rogue poisons, hamstrings, frost spells, etc. **Het liefst doet 1 iemand dit de hele fight.**
-  - **Hou goed in de gaten of je fixate op je heb of niet!**
-  - Als je gepakt wordt door Khalith, wordt je **gecocooned**, en moet de raid je eruit DPSen
+- **Khalith cannot be tanked.** She casts **Fixate** on a player, then chases them.
+  - If you are **Fixated**, kite Khalith in a circle around Arrax without letting her hit you.
+  - **UTILITY:** The raid should keep Khalith **slowed** with rogue poisons, hamstrings, frost spells, and similar effects. Ideally, one player maintains the slow throughout the fight.
+  - Watch carefully for Fixate.
+  - If Khalith catches you, she cocoons you and the raid must DPS you free.
 
-- **DPS:** Khalith en Arrax moeten **gelijk neergedps’d worden**, hun health moet ong equal naar beneden gaan, dus spreid dps, **EN HOU ZELF IN DE GATEN:** Heeft de ene boss veel meer HP dan de andere? Switch dan!
-  - Als de een doodgaat voor de ander, enraged de ander -> wipe
+- **DPS:** Bring Khalith and Arrax down evenly. Split damage carefully and **watch both health pools**: if one boss is substantially lower, switch.
+  - If one dies before the other, the remaining boss enrages and wipes the raid.
 
-- **Ruinous blight:** AoE dmg & poison op de raid. **HEALERS:** hou de raid topped up, en cure poison/cleanse poison etc.
-- **Dreadful pierce:** voor **TANKS**, doet 90% dmg ofzo. Als je hem dit ziet casten, gebruik je defensives/CDs
+- **Ruinous Blight:** Deals AoE damage and applies poison to the raid. **HEALERS:** Keep the raid topped up and cleanse poison.
+- **Dreadful Pierce:** A very heavy tank hit. When you see the cast, use defensives and cooldowns.

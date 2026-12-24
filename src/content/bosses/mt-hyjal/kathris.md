@@ -3,43 +3,43 @@ name: Kathris
 dungeon: mt-hyjal
 order: 7
 image: ../../../assets/mt-hyjal/kathris.png
-imageAlt: Raid opstelling Kathris met designated spots aan de rand
+imageAlt: Raid setup for Kathris with designated spots around the edge
 summary:
-  - { role: all, text: "Begint op 40% HP" }
-  - { role: tank, text: "Tankswap na elke Shrouding Bolt (volgende hit 100% meer dmg)" }
-  - { role: all, text: "Soul Tether: ren naar de designated spot aan de rand, ghosts snel neerdpsen" }
-  - { role: dps, text: "Shriek: interrupt/kick, anders 6s silence voor iedereen" }
-  - { role: healer, text: "Tortured Mind: curse snel removen, anders mindcontrol" }
-  - { role: all, text: "Soul Rip op 30%, 20%, 10%: verzamel op de designated spot (niet op elkaar), stun en kill de ghosts" }
-  - { role: dps, text: "Melee: afstand nemen bij Aura of Fear" }
-  - { role: gtfo, text: "Soul Tether/Rip: ga naar de aangewezen plek aan de rand en blijf uit de puddles" }
+  - { role: all, text: "Starts at 40% HP" }
+  - { role: tank, text: "Swap tanks after every Shrouding Bolt (the next hit deals 100% more damage)" }
+  - { role: all, text: "Soul Tether: run to the designated edge spot and quickly DPS down the ghosts" }
+  - { role: dps, text: "Shriek: interrupt or kick it, or everyone is silenced for 6 seconds" }
+  - { role: healer, text: "Tortured Mind: remove the curse quickly or the player becomes mind-controlled" }
+  - { role: all, text: "Soul Rip at 30%, 20%, and 10%: gather at the designated spot without stacking, stun and kill the ghosts" }
+  - { role: dps, text: "Melee: move away during Aura of Fear" }
+  - { role: gtfo, text: "Soul Tether/Rip: go to the marked edge spot and stay out of the puddles" }
 abilities:
   - names: [Haunt]
-    description: "5 seconden AoE-schade op de raid. Er is weinig aan te doen."
+    description: "5 seconds of AoE damage on the raid. There is little to do about it."
   - names: [Shrouding Bolt]
-    description: "Laat een debuff achter waardoor de volgende hit 100% meer schade doet. Tankswap na elke bolt."
+    description: "Leaves a debuff that makes the next hit deal 100% more damage. Swap tanks after every bolt."
   - names: [Soul Tether]
-    description: "Paarse strepen om je heen. Ren naar de designated spot aan de rand, daar spawnt een ghost. Bereikt de ghost Kathris, dan krijgt de raid grote schade."
+    description: "Purple lines appear around you. Run to the designated edge spot, where a ghost spawns. If the ghost reaches Kathris, the raid takes heavy damage."
   - names: [Shriek]
-    description: "Interrupt (kick) deze cast. Anders is iedereen 6 seconden silenced."
+    description: "Interrupt this cast. Otherwise everyone is silenced for 6 seconds."
   - names: [Tortured Mind]
-    description: "Curse op 5 spelers. Snel removen, anders wordt de speler gemindcontrolled."
+    description: "Applies a curse to 5 players. Remove it quickly or the player becomes mind-controlled."
   - names: [Soul Rip]
-    description: "Op 30%, 20% en 10% gemarkeerd (5, dan 8, dan 10 spelers). Verzamel op de designated spot; je laat een puddle achter en spawnt een ghost."
+    description: "At 30%, 20%, and 10%, 5, 8, and 10 players are marked. Gather at the designated spot; each player leaves a puddle and spawns a ghost."
   - names: [Aura of Fear]
-    description: "Fear in de buurt van Kathris. Melee neemt even afstand."
+    description: "Fear around Kathris. Melee players move a little farther away."
 videos:
   - { label: Strats video, url: "https://youtu.be/le5mWqVDjjs?si=c5ZdtbYpysgHikCV&t=337" }
-  - { label: Voorbeeld, url: "https://youtu.be/Xh1lietY5h4?si=vLdrTisBVgnRh2DS&t=671" }
+  - { label: Example, url: "https://youtu.be/Xh1lietY5h4?si=vLdrTisBVgnRh2DS&t=671" }
 ---
 
-- Begint op 40% hp
-- **Haunt:** 5s AoE dmg op de raid. Kan je niet zoveel aan doen
-- **Shrouding Bolt:** tank swap na elke shrouding bolt. Laat debuff achter waardoor de volgende hit 100% meer dmg doet
-- **Soul Tether:** je krijgt een soort paarse strepen om je heen, dus je kan makkelijk zien dat je getether'd wordt. Je moet dan zo snel mogelijk naar de edge (designated spot, raid marker) van de room gaan, want je spawnt een ghost. Als die ghosts Kathris bereiken, krijgt de hele raid grote dmg. Is een DPS check, gewoon snel ghosts neerDPSen
-- **Shriek:** als ze Shriek cast, interrupt; kick. Als niet geinterrupt wordt, is iedereen silenced voor 6 seconden
-- **Tortured Mind:** curse op 5 spelers, snel removen, anders wordt die speler gemindcontrolled
-- Op 30%, 20% en 10% gaat ze naar het midden, en marked ze spelers met **Soul Rip**. Eerst 5 spelers, dan 8, dan 10
-- Als je Soul Rip hebt, verzamel op de designated spot (maar niet bovenop elkaar)
-- Je laat een puddle achter, en spawnt een ghost. Stun en kill de ghosts voordat ze Kathris bereiken
-- **Aura of Fear:** melee, even afstand nemen, want ze fear'd
+- Kathris starts at 40% HP.
+- **Haunt:** Deals 5 seconds of AoE damage to the raid. There is little to do about it.
+- **Shrouding Bolt:** Swap tanks after every Shrouding Bolt. It applies a debuff that makes the next hit deal 100% more damage.
+- **Soul Tether:** Purple lines appear around tethered players. Run to the designated edge spot as quickly as possible, where you spawn a ghost. If ghosts reach Kathris, the raid takes heavy damage. Quickly DPS them down.
+- **Shriek:** Interrupt this cast. If it is not interrupted, everyone is silenced for 6 seconds.
+- **Tortured Mind:** Applies a curse to 5 players. Remove it quickly or each player becomes mind-controlled.
+- At 30%, 20%, and 10%, Kathris goes to the center and marks players with **Soul Rip**. It marks 5, then 8, then 10 players.
+- Players affected by Soul Rip gather at the designated spot without stacking.
+- Each player leaves a puddle and spawns a ghost. Stun and kill the ghosts before they reach Kathris.
+- **Aura of Fear:** Melee players move farther away because Kathris fears nearby targets.
