@@ -2,14 +2,18 @@
 name: Chillhowl
 dungeon: barrow-deeps
 order: 1
-image: ../../../assets/barrow-deeps/chillhowl.png
-imageAlt: Raid opstelling Chillhowl, tanks en melee bij de boss, ranged en healers verspreid
 summary:
   - { role: all, text: "Spread out, ren weg van snowball en stalagmite" }
-  - { role: all, text: "Frigid Squall: minimaal 20yd van de boss (Furious Smash)" }
+  - {
+      role: all,
+      text: "Frigid Squall: minimaal 20yd van de boss (Furious Smash)",
+    }
   - { role: tank, text: "Sleep de boss weg van het ijs na Frigid Squall" }
   - { role: tank, text: "Tankswap + defensives bij 10-15 stacks Bitter Cold" }
-  - { role: gtfo, text: "Frigid Squall: ren 20 yd weg voor Furious Smash; ontwijk snowball en stalagmite" }
+  - {
+      role: gtfo,
+      text: "Frigid Squall: ren 20 yd weg voor Furious Smash; ontwijk snowball en stalagmite",
+    }
 abilities:
   - names: [Stalagmite]
     description: "Een aanval op een speler die AoE-schade veroorzaakt."
@@ -24,9 +28,17 @@ abilities:
   - names: [Bitter Cold]
     description: "Blijvende stapelende debuff die ontvangen schade per stack met 2% verhoogt."
 videos:
-  - { label: Strats video, url: "https://youtu.be/rjgiGq1GTy8?si=VU0u88VurHecpP4k&t=76" }
-  - { label: Voorbeeld, url: "https://youtu.be/ewwdGWM1tT8?si=T_5P6AAE0uR9L0Mc" }
+  - {
+      label: Strats video,
+      url: "https://youtu.be/rjgiGq1GTy8?si=VU0u88VurHecpP4k&t=76",
+    }
+  - {
+      label: Voorbeeld,
+      url: "https://youtu.be/ewwdGWM1tT8?si=T_5P6AAE0uR9L0Mc",
+    }
 ---
+
+<tactic-viewer speed=2000 tactic-label="Frigid Squall" tactic="#s=7ZnLbtpAFIZfpTrdTiZzvy3bddRNN1WUhTEDWHEwskkARbx7dewxpapJu4gttQUWDNaM_3Ob843hFV4gSAIvRdxBeIU9BM4Z5QQOEDyjlsAOAmdS4XAFwQpF5ZHALMsfl3X1vJ7jMpwjGGtnePxcFFsIsL8r5t_uivmHpxi3cCTQbOOmgXB__wrFHAIIzoGgqNAcBQ4QhPHUE2ggcCoJPEKAZrUBAttsCQHyos7LCAQy1M33EKQRODE_QODeUUOgxvt5ao4EcgjwcdG-gEBTQUDj8CLP8Q0EFhUEfiTJomSPUh5veoAgmcNRa4_t7NlWj0CgzGaxhACfqqYBAnlVVjXeOC601AxaM6QhUDxlywgBbmdV08TmdpbVdbW7mce4aW7zVVGWq2pX0l2coZdP1QwCT3f_GvfbHwqLoiy_bLK82B4gAKOiN-JzL80FVzyDkzNeis4dzTUVKbyS6iE3ttn68dwNlbl5GzSMJiNQ5NUavairMt7gl-YWl9DmZYmTMhTkZ8oyKQvdB1JYrKvxlVWnLJ1JPivTjn5VXsWsjPW5toz5wsQ3tbtFF9V1H3HTaVuDJTmNtknF60Qfc-OHi_YpljFeqtoL4u2ai9o2aUtNXadt7VTaLmXcy95vrYdr7f21fdKWLGkrxYaU62y9jPNz6cyY2W_qvFt0SVuxFPNT80yZn0Y9tUptT_tMyeGMv5_6A_l70bF5TpM2dT9oIEgqNIFNq8YYj63alTJXylwpc6XMlTJXylwp8zNljFa063qC8eGuNxJljLWYeYw5V8M7YCzKWJZ81oJh55uWMpKnbqtFW_uTckY7k36PUPbCzh-PM7yvNeX8cNzH44xkKerKTUwZJk6dng0TblTOsNTp8VQ3cqf_hTNGdLWmuRjuLf8JZZhLW8DzlA3rqfozQyTWLRoihMPFNQRrKX_TjjmPvr04SDvDFT5PtLTjZ6z7x8jmfJ99xyZ9fjJO9_FVEymr0xNM3-XMYKcZkWtGy54sTgz3uRG5ZpRK2ZaODZ8mRuOa9ro_yVjXb-uJuKa1SFGXWk7F1EQ2ZVpvMeP8gt8jkk1b2z-9daNJyWa5STlX-sLp9R3Z9tD92QNBHL8D"></tactic-viewer>
 
 - Je wil de raid spread out hebben, want:
   - Hij cast **stalagmite** op iemand, AoE dmg
@@ -41,22 +53,4 @@ videos:
   - Deze debuff gaat niet weg, blijft stacken
   - Tussen 10-15 stacks, wil je van tank wisselen, en defensive CDs gebruiken
 
-## Mock tactic
-
-### Frigid Squall: stappen
-
-Bekijk hoe de raid wordt aangetrokken en daarna weer uitloopt. Gebruik de tijdlijn of de afspeelknop om de stappen te bekijken.
-
-<tactic-viewer tactic-label="Chillhowl: Frigid Squall" tactic="#s=7ZhdT9swFIb_SnR2a8Bx7Db1HeJjQwLBWpg0IS6cxGmtmpjFCW1B_e-TY8ooDdKkkV5M7UWkuKmf9yT2k6M-wyPwCMGjkjPgzzAHjhEsmuMMeIgxRjAB3sd4iSAR6XRcmrrI3LW2TIEXtdYblyLIVQUc5hcq-3mhsuBeygqWCGwlHyzw29tnmAIHO3kABJUYA4dUlamWgFwEhn2IiGIEwrFSHyz1yUrgYRgvEaTA4QtLkjTPAUG-fmaA4_0wRqAy4BDCEnlqZaYtmBI47SFIjTalmyfBVMgEENybBHiIQItE6ms5d4UdTZTWEzPT8DJ-tPpZ3nwcXml9-SBSVbnM-4OXGGQzBnXcBXAakSYGIW9iUBFnzXwqNQVwOCiNlnvuxB5Uopju28fxKgRwuBaFm7VBRS0VM9oJim6iSD9uUITE_oEN3qAimeY92Y6aSKFl-Q72rRlc4dgmrk_wC459Oq7XUt1q6fRbqhO9XvLRjSxFMZbZO9ywGVzh-pu4uENc3FLdwONYhD8dN2h5dmF3uBD_4c2r9X0fhgxB5Xf06Gp4cngMCKx6ksBdktwU7hsrCrtnZalciMTorLGB295r-93Two9pLMavtGFdBKaugtyUwWmpxioLRr9qofVrAELbA3zAJbC8QzurrlnVx6AYd27VXjeoFqvS0L8ryIBsw6ospp3hWqxKMfNLh32-CFqsygbd4VqsSmnfLxOyFasyFnWG-1urng7Pvp4dB6PvN4fn59uS61WttcyCysxEmQXVRAaJsXZn1l2_uutXd_3qf9KvXlz-OAkub663JdVRJRYBwYssEDOx8I1rXSpT22B0L-zkX_R65_8YAI6XvwE"></tactic-viewer>
-
-### Small
-
-<tactic-viewer size="small" tactic-label="Chillhowl: spread out" tactic="#s=vdNBb5swFAfwr4L-u7qpcSAQ36Zu0y7VprSXqdrBGAMWDu4MJOmifPfJ0FRpSI8ZByQ_nv17D3h7bMAZwUarLfgeO3BK8DLct-AhpZSgAk8oPRBkQtals32T-9zWSfCmN2aSSlDoDhy7e53_utd5sFaqw4FAd2rdgj_tUYOjrZ5B0IkSHFI7aRSIryCmYw3ziBIIT8mxLjkW5sDDMD0QSHB8irNMFgUIivcrC05nPm3EOltfON2BRwsCaY11fntGI6EyEKxtBh4SGJEp86h2vp27ShtT2a3Ba_zuuK0YLq9qY348C6k7X-psOdEjz72AR3M26Iyd6JFI8-EYLW0Djltnjbrxi_a2E009azfl0QbHo2hqTPuLoysLLEkHgbF0_BjLE2GuZLFQl4VKCaPcmfF9CE6VhNFXJb6iwo5_Q3KhF7FYZB-9LSeaUuVnymoITpX0vyhsOSrxnF5RScJrKrvu_ZSGYUzQjfP38HP19fMXELT6rwL3fmEb_6QVTXvTKqc9nVmTD7Prh_FkOj804pS-Gau-CWzfBYV1wTenS50HD396Ycwby6LL7Ln2-_AP"></tactic-viewer>
-
-### Medium
-
-<tactic-viewer size="medium" tactic="#s=vdNBb5swFAfwr4L-u7qpcSAQ36Zu0y7VprSXqdrBGAMWDu4MJOmifPfJ0FRpSI8ZByQ_nv17D3h7bMAZwUarLfgeO3BK8DLct-AhpZSgAk8oPRBkQtals32T-9zWSfCmN2aSSlDoDhy7e53_utd5sFaqw4FAd2rdgj_tUYOjrZ5B0IkSHFI7aRSIryCmYw3ziBIIT8mxLjkW5sDDMD0QSHB8irNMFgUIivcrC05nPm3EOltfON2BRwsCaY11fntGI6EyEKxtBh4SGJEp86h2vp27ShtT2a3Ba_zuuK0YLq9qY348C6k7X-psOdEjz72AR3M26Iyd6JFI8-EYLW0Djltnjbrxi_a2E009azfl0QbHo2hqTPuLoysLLEkHgbF0_BjLE2GuZLFQl4VKCaPcmfF9CE6VhNFXJb6iwo5_Q3KhF7FYZB-9LSeaUuVnymoITpX0vyhsOSrxnF5RScJrKrvu_ZSGYUzQjfP38HP19fMXELT6rwL3fmEb_6QVTXvTKqc9nVmTD7Prh_FkOj804pS-Gau-CWzfBYV1wTenS50HD396Ycwby6LL7Ln2-_AP"></tactic-viewer>
-
-### Large
-
-<tactic-viewer size="large" tactic-label="Chillhowl: raid positioning" tactic="#s=vdNBb5swFAfwr4L-u7qpcSAQ36Zu0y7VprSXqdrBGAMWDu4MJOmifPfJ0FRpSI8ZByQ_nv17D3h7bMAZwUarLfgeO3BK8DLct-AhpZSgAk8oPRBkQtals32T-9zWSfCmN2aSSlDoDhy7e53_utd5sFaqw4FAd2rdgj_tUYOjrZ5B0IkSHFI7aRSIryCmYw3ziBIIT8mxLjkW5sDDMD0QSHB8irNMFgUIivcrC05nPm3EOltfON2BRwsCaY11fntGI6EyEKxtBh4SGJEp86h2vp27ShtT2a3Ba_zuuK0YLq9qY348C6k7X-psOdEjz72AR3M26Iyd6JFI8-EYLW0Djltnjbrxi_a2E009azfl0QbHo2hqTPuLoysLLEkHgbF0_BjLE2GuZLFQl4VKCaPcmfF9CE6VhNFXJb6iwo5_Q3KhF7FYZB-9LSeaUuVnymoITpX0vyhsOSrxnF5RScJrKrvu_ZSGYUzQjfP38HP19fMXELT6rwL3fmEb_6QVTXvTKqc9nVmTD7Prh_FkOj804pS-Gau-CWzfBYV1wTenS50HD396Ycwby6LL7Ln2-_AP"></tactic-viewer>
+<tactic-viewer tactic-label="Snowball" tactic="#s=7ZhLc9owFIX_CnO6FYretrRst2G66aaTycIYAR4MZmw3wGT47x35kdLGpFkkmSwMC4RGV9-5V1c-A494gJMED5k_wD3iCMc5o5zgBGcZjQgOcJxJFYZruEgoKs8E8yTdrMri124RwsIawVizwobPZVbD4TjLFj9n2WKy9b7GmaCq_b6Cu7t7RLaAg-AcJECF5gFwghPGUktQwXEqCTZwqNZ7ENTJCg5pVqa5B0ESuOkRThoRFqYnOG5jagjKsJ-l5kyQwuHLsnmBoCrggrgwydPwBsGygONn0iniQshWkm3kTAVVz1Xsk3rdawhRM2UiqidSGiomt1rHVE-UYDSazLQWE8UktX_P32rFqZworqnCoFDeCt0VOz-kUrcqp5LRuFOqXlcwHVS2BZMRCzElHJdUvSTjz-Q_SloZStmwUdiSxWHUnF_UyqmLDQjyZO5zOHwtqgoEaZEXZdjYL7XUDI0KaQiybbLycLiZF1Xlq5t5UpbFYbrwfl_dpOssz9fFIacHPw9Jbot5o7HZ_Yc_1n8IyyzPv--TNKtPcGBU9CK-9WguuOIJnpKxUrTpaK5DiZp2lFQPpVEnu81lGiqJF019QvcxgiwtdiGLssj9NHypbkIIrR5WYVESgPyC3HWdFrovpIjCPXx_smrJMjZdzso0o-fktU9yX16ypU-Xxr_IboOu0nVfcdOyIxOu8MewTde8sehrbuxw02597v21rr0Cb2KusqOOLXV3f2UUfRQ77k7cyj5vrYd77e3ZtmNL1rGVYkPkMtmt_OISnRgz_0-ft0HX2Ip1NX8ym-7kP4bePSp19HTPlBw-8bej35PRat_KarXs6haJ_thGox2NdjTa0WhHo_2ERmtUe8ukFcO3bLTZT2Szo72N9jba22hvo7299nekZbTrdWnD2b-rwd23f97CifNv"></tactic-viewer>
