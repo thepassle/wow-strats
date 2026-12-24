@@ -44,3 +44,5 @@ videos:
   - **Always tank Del'lynar in the center of the room.** His chosen wall is random, and if you do not have enough time to reach the opposite side, the raid will wipe.
 
 - **10%:** The boss teleports away at 10%; the encounter ends.
+
+<tactic-viewer tactic-label="Arcane Orb: north and south groups" tactic="#s=7ZZNc5swEIb_imZ7lWNhkB2rt57jdqY9dTI5CLMYjbHESIrtNOP_3llw4o-UdpJJ2h7CgQGJ1fvusnrgHtagUg5rgxtQ97AFJTjctecNqEQIwaECNRFixyHX8-XCu1tb0LNn8xxKE0HBdmaK7zNTsBVihB2HELEJoK6v78EUoKBCXRi7AA5LUBC3ETjpStEpZ5ccIm5pqS8-Z9b5WCkWtV2ylVtjYDlWxhYsVthNMrLUAIdgfiColJw4S_FB2zAI6E0JHHJXF6ASslnXoOBD2R6w43tfuQvhwZRbnppKpeBQ6xwp8lP34NzVztNCWMpUCuDgQWUZB7PSCwQFQ1oRwzDX3rvNoEBswrDAur6z2g-Cs4uNc8XFBnNyv3I5qOTRTbR9XpJUHrxQXY69ZPqyKMvOyyjlYObOkhXvahzQTRhSyEVY0wvwmrQOojY5F80mshUdZUcF8NousDiW1eNx_gfZLqhPePQk29EvhCvUNfpj4RTn5Rh_K9wF9QiH3oyzsXzLjENvxifCr59x7G1yKd-ssZzP96qhajrVR85EvQAFjY4VcNBEFoqYSSFYKgS7ootkIthMiilLLseHkatsmtAIUWZOJnMh563J4NqtHogC7e4DDiX1mbNUutKdNF88Z9FkX5ERwWQPo88H1jBjI_o5NjGwLrMOPVSXF6En9Dpom2Hv4Ju7fUK7Z0ve8Odz-Cs2LphonGWldytGfAsfma4jeqsjtnQOrHSeWdzGk5q84_gdx-84fhGOJ-I_w3H2gGOZSjYj-Mpkehi5IkDLZPq3cfwP-PtqX4Cbm-4HGZTY_QQ"></tactic-viewer>
