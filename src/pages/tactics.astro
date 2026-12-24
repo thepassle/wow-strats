@@ -158,6 +158,10 @@ const raidIcons = RAID_MARKERS;
           </select>
         </label>
       </section>
+      <section id="p-status-row" hidden>
+        <label>Poisoned <input type="checkbox" id="p-poisoned" /></label>
+        <label>Cursed <input type="checkbox" id="p-cursed" /></label>
+      </section>
       <section id="p-stroke-row" hidden>
         <label>Randkleur <input type="color" id="p-stroke" value="#ffffff" /></label>
       </section>
@@ -188,6 +192,7 @@ const raidIcons = RAID_MARKERS;
 
 <script>
   import { setRaidMarker } from '../components/raid-marker';
+  import { setTokenStatus } from '../components/token-status';
   const NS = 'http://www.w3.org/2000/svg';
   const root = document.querySelector<HTMLElement>('.tactics')!;
   const maps: { name: string; src: string }[] = JSON.parse(root.dataset.maps!);
@@ -301,6 +306,7 @@ const raidIcons = RAID_MARKERS;
     else aura.setAttribute('display', 'none');
     if (specs.get(g)?.k === 'tok') {
       setRaidMarker(g, g.dataset.raidMarker, specs.get(g).r, num(g, 'scale', 1), num(g, 'opacity', 1));
+      setTokenStatus(g, g.dataset.poisoned === '1', g.dataset.cursed === '1', specs.get(g).r, num(g, 'scale', 1), num(g, 'opacity', 1));
     }
   };
   const syncPanel = () => {
@@ -333,6 +339,9 @@ const raidIcons = RAID_MARKERS;
     const label = mobLabel(selected);
     $('p-raid-marker-row').hidden = specs.get(selected)?.k !== 'tok';
     $<HTMLSelectElement>('p-raid-marker').value = selected.dataset.raidMarker ?? '';
+    $('p-status-row').hidden = specs.get(selected)?.k !== 'tok';
+    f('p-poisoned').checked = selected.dataset.poisoned === '1';
+    f('p-cursed').checked = selected.dataset.cursed === '1';
     $('p-mob-label-row').hidden = !label;
     if (label) {
       propEls.mobLabel.value = selected.dataset.mobLabel ?? label.textContent ?? '';
@@ -432,6 +441,14 @@ const raidIcons = RAID_MARKERS;
     if (!selected || specs.get(selected)?.k !== 'tok') return;
     selected.dataset.raidMarker = (event.target as HTMLSelectElement).value;
     applyProps(selected);
+  });
+  (['poisoned', 'cursed'] as const).forEach((status) => {
+    const input = f(`p-${status}`);
+    input.addEventListener('change', () => {
+      if (!selected || specs.get(selected)?.k !== 'tok') return;
+      selected.dataset[status] = input.checked ? '1' : '0';
+      applyProps(selected);
+    });
   });
 
   const setSelection = (items: Iterable<SVGGElement>) => {
@@ -1075,6 +1092,8 @@ const raidIcons = RAID_MARKERS;
           if (!spec) continue;
           Object.assign(it, spec, { image: safeImageUrl(portraitOf(g)), raid: g.dataset.raid ? 1 : undefined, mob: g.dataset.mob ? 1 : undefined });
           if (spec.k === 'tok' && iconNames.includes(g.dataset.raidMarker ?? '')) it.marker = g.dataset.raidMarker;
+          if (spec.k === 'tok' && g.dataset.poisoned === '1') it.poisoned = 1;
+          if (spec.k === 'tok' && g.dataset.cursed === '1') it.cursed = 1;
           if (g.dataset.mob === '1') {
             const circle = g.querySelector('circle');
             const label = g.querySelector('text');
@@ -1143,6 +1162,8 @@ const raidIcons = RAID_MARKERS;
         g = addTokenAt(fin(it.x), fin(it.y), String(it.label ?? '').slice(0, 60), color, clamp(it.r, 4, 200, 20), icon, safeImageUrl(it.image));
         if (it.raid) g.dataset.raid = '1';
         if (typeof it.marker === 'string' && iconNames.includes(it.marker)) g.dataset.raidMarker = it.marker;
+        if (it.poisoned === 1) g.dataset.poisoned = '1';
+        if (it.cursed === 1) g.dataset.cursed = '1';
         if (it.mob) {
           g.dataset.mob = '1';
           const label = g.querySelector('text');
@@ -1214,7 +1235,7 @@ const raidIcons = RAID_MARKERS;
           : key === 'pulse' || key === 'pulseReverse' || key === 'aura' ? (it[short] === '1' ? '1' : '0')
           : String(clamp(it[short], key === 'rotate' ? -180 : key === 'auraSize' ? 1.1 : key === 'auraOpacity' ? 0.05 : key === 'pulseSize' ? 1.05 : key === 'pulseSpeed' ? 0.25 : 0, key === 'rotate' ? 180 : key === 'auraSize' ? 4 : key === 'auraOpacity' ? 0.8 : key === 'pulseSize' ? 5 : key === 'pulseSpeed' ? 3 : 5, key === 'rotate' ? 0 : key === 'auraSize' ? 1.8 : key === 'auraOpacity' ? 0.25 : key === 'pulseSize' ? 2.5 : 1));
       }
-      if (custom || g.dataset.raidMarker) applyProps(g);
+      if (custom || g.dataset.raidMarker || g.dataset.poisoned || g.dataset.cursed) applyProps(g);
     }
   };
 

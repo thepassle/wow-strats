@@ -5,6 +5,7 @@
 // Tokens can be dragged around; the pencil button opens the full editor with the current positions.
 // Multi-step tactics include a timeline and play each step for three seconds, with a shorter initial delay.
 import { setRaidMarker } from './raid-marker';
+import { setTokenStatus } from './token-status';
 
 const NS = 'http://www.w3.org/2000/svg';
 const COLOR = /^#[0-9a-f]{6}$/i;
@@ -435,7 +436,11 @@ class TacticViewer extends HTMLElement {
     pulse.style.setProperty('--pulse-duration', `${1.2 / p.pulseSpeed}s`);
     pulse.setAttribute('fill', p.pulseColor);
     body.prepend(aura, pulse);
-    if (it.k === 'tok') setRaidMarker(g, it.marker, clamp(it.r, 4, 200, 20), p.scale, p.opacity);
+    if (it.k === 'tok') {
+      const radius = clamp(it.r, 4, 200, 20);
+      setRaidMarker(g, it.marker, radius, p.scale, p.opacity);
+      setTokenStatus(g, it.poisoned === 1, it.cursed === 1, radius, p.scale, p.opacity);
+    }
 
     if (movable) this.#makeDraggable(g, it);
     return g;
