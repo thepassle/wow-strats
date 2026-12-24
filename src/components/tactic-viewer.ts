@@ -2,6 +2,7 @@
 // The `tactic` attribute holds the same string as the share url (`#s=<tactic>`); a full share url is accepted too.
 // The optional `size` attribute is `small`, `medium`, or `large` (the default).
 // The optional `tactic-label` attribute displays a label above the tactic.
+// The optional `speed` attribute sets the playback interval between steps in milliseconds.
 // Tokens can be dragged around; the pencil button opens the full editor with the current positions.
 // Multi-step tactics include a timeline and play each step for three seconds, with a shorter initial delay.
 import { setRaidMarker } from './raid-marker';
@@ -290,7 +291,7 @@ class TacticViewer extends HTMLElement {
         this.#playing = true;
         if (this.#step === this.#data.steps.length - 1) this.#goTo(0);
         else this.#render(this.#data);
-        this.#schedule(this.#step === 0 ? 1000 : 3000);
+        this.#schedule();
       }
     });
     const timeline = document.createElement('div');
@@ -318,7 +319,14 @@ class TacticViewer extends HTMLElement {
     this.#playing = false;
   }
 
-  #schedule(delay = 3000) {
+  #stepDelay() {
+    const speed = this.getAttribute('speed');
+    const milliseconds = Number(speed);
+    if (speed !== null && Number.isFinite(milliseconds) && milliseconds > 0) return milliseconds;
+    return this.#step === 0 ? 1000 : 3000;
+  }
+
+  #schedule() {
     this.#timer = setTimeout(() => {
       if (!this.isConnected || !this.#playing) return;
       this.#goTo(this.#step + 1);
@@ -330,7 +338,7 @@ class TacticViewer extends HTMLElement {
           play.setAttribute('aria-label', 'Afspelen');
         }
       } else this.#schedule();
-    }, delay);
+    }, this.#stepDelay());
   }
 
   #goTo(index: number) {
