@@ -180,6 +180,9 @@ h2 { margin-top: 2.25rem; font-size: 1.25rem; }
 .t-stage { min-width: 0; position: relative; }
 .t-steps { display: flex; gap: 0.4rem; overflow-x: auto; padding-bottom: 0.5rem; }
 .t-steps button { min-width: 2.25rem; padding: 0.35rem 0.6rem; color: var(--text); background: var(--panel); border: 1px solid var(--border); border-radius: 6px; cursor: pointer; }
+.t-steps button[draggable=true] { cursor: grab; }
+.t-steps button.t-step-dragging { opacity: 0.45; }
+.t-steps button.t-step-drop-target { outline: 2px solid var(--accent); outline-offset: 2px; }
 .t-steps button:not(:disabled):hover { background: #303747; border-color: var(--accent); }
 .t-steps button[aria-current="step"] { color: #12141a; background: var(--accent); border-color: var(--accent); }
 .t-steps button[aria-current="step"]:hover { background: #ffca60; }

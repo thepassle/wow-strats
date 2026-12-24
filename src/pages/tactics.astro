@@ -1245,9 +1245,43 @@ const raidIcons = RAID_MARKERS;
     steps.forEach((_, index) => {
       const button = document.createElement('button');
       button.type = 'button';
+      button.draggable = true;
       button.textContent = String(index + 1);
       button.setAttribute('aria-label', `Stap ${index + 1}`);
+      button.title = 'Sleep om stap te verplaatsen';
       if (index === currentStep) button.setAttribute('aria-current', 'step');
+      button.addEventListener('dragstart', (event) => {
+        if (!event.dataTransfer) return;
+        event.dataTransfer.effectAllowed = 'move';
+        event.dataTransfer.setData('text/plain', String(index));
+        button.classList.add('t-step-dragging');
+      });
+      button.addEventListener('dragend', () => {
+        button.classList.remove('t-step-dragging');
+        container.querySelectorAll('.t-step-drop-target').forEach((step) => step.classList.remove('t-step-drop-target'));
+      });
+      button.addEventListener('dragover', (event) => {
+        event.preventDefault();
+        if (event.dataTransfer) event.dataTransfer.dropEffect = 'move';
+      });
+      button.addEventListener('dragenter', () => button.classList.add('t-step-drop-target'));
+      button.addEventListener('dragleave', () => button.classList.remove('t-step-drop-target'));
+      button.addEventListener('drop', (event) => {
+        event.preventDefault();
+        button.classList.remove('t-step-drop-target');
+        const source = event.dataTransfer?.getData('text/plain') ?? '';
+        if (!/^\d+$/.test(source)) return;
+        const sourceIndex = Number(source);
+        if (sourceIndex >= steps.length || sourceIndex === index) return;
+
+        serialize();
+        const [movedStep] = steps.splice(sourceIndex, 1);
+        steps.splice(index, 0, movedStep);
+        if (currentStep === sourceIndex) currentStep = index;
+        else if (sourceIndex < currentStep && index >= currentStep) currentStep -= 1;
+        else if (sourceIndex > currentStep && index <= currentStep) currentStep += 1;
+        renderSteps();
+      });
       button.addEventListener('click', () => {
         if (index === currentStep) return;
         const data = serialize();
