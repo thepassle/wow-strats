@@ -127,10 +127,11 @@ const raidIcons = RAID_MARKERS;
 
     <aside class="t-panel t-props" id="t-props">
       <h1>Eigenschappen</h1>
-      <section>
-        <label>Grootte <input type="range" id="p-scale" min="0.2" max="5" step="0.1" value="1" /></label>
+      <section id="p-transform-row">
+        <label id="p-scale-label">Grootte <input type="range" id="p-scale" min="0.2" max="5" step="0.1" value="1" /></label>
         <label>Rotatie <input type="range" id="p-rotate" min="-180" max="180" step="1" value="0" /></label>
-        <label>Dekking <input type="range" id="p-opacity" min="0.05" max="1" step="0.05" value="1" /></label>
+        <label id="p-opacity-label">Dekking <input type="range" id="p-opacity" min="0.05" max="1" step="0.05" value="1" /></label>
+        <small id="p-rotate-selection-hint" hidden>Rotatie ten opzichte van de selectie.</small>
       </section>
       <section id="p-pulse-row">
         <label>Pulse <input type="checkbox" id="p-pulse" /></label>
@@ -218,6 +219,7 @@ const raidIcons = RAID_MARKERS;
   import { setRaidMarker } from '../components/raid-marker';
   import { setTokenStatus } from '../components/token-status';
   import { createTacticHistory } from '../components/tactic-history';
+  import { rotateSelectionItem } from '../components/tactic-rotation';
   const NS = 'http://www.w3.org/2000/svg';
   const root = document.querySelector<HTMLElement>('.tactics')!;
   const maps: { name: string; src: string }[] = JSON.parse(root.dataset.maps!);
@@ -275,6 +277,7 @@ const raidIcons = RAID_MARKERS;
   let tool = 'select';
   let selected: SVGGElement | null = null;
   const selectedItems = new Set<SVGGElement>();
+  let selectionRotation: { x: number; y: number; angle: number } | null = null;
   let uid = 0;
   const specs = new WeakMap<Element, any>();
 
@@ -335,9 +338,14 @@ const raidIcons = RAID_MARKERS;
     }
   };
   const syncPanel = () => {
+    const multiple = selectedItems.size > 1;
     propsPanel.querySelectorAll<HTMLElement>(':scope > h1, :scope > section').forEach((element) => {
-      element.hidden = !selected;
+      element.hidden = !selected && !(multiple && (element.tagName === 'H1' || element.id === 'p-transform-row'));
     });
+    $('p-scale-label').hidden = multiple;
+    $('p-opacity-label').hidden = multiple;
+    $('p-rotate-selection-hint').hidden = !multiple;
+    if (multiple) propEls.rotate.value = '0';
     if (!selected) return;
     propEls.scale.value = String(num(selected, 'scale', 1));
     propEls.rotate.value = String(num(selected, 'rotate', 0));
@@ -399,13 +407,41 @@ const raidIcons = RAID_MARKERS;
     }
   };
   syncPanel();
-  const bind = (k: 'scale' | 'rotate' | 'opacity' | 'pulseSize' | 'pulseSpeed') =>
+  const bind = (k: 'scale' | 'opacity' | 'pulseSize' | 'pulseSpeed') =>
     propEls[k].addEventListener('input', () => {
       if (!selected) return;
       selected.dataset[k] = propEls[k].value;
       applyProps(selected);
     });
-  (['scale', 'rotate', 'opacity', 'pulseSize', 'pulseSpeed'] as const).forEach(bind);
+  (['scale', 'opacity', 'pulseSize', 'pulseSpeed'] as const).forEach(bind);
+  propEls.rotate.addEventListener('input', () => {
+    const angle = Number(propEls.rotate.value);
+    if (selected) {
+      selected.dataset.rotate = String(angle);
+      applyProps(selected);
+      return;
+    }
+    if (selectedItems.size < 2) return;
+    if (!selectionRotation) {
+      const bounds = [...selectedItems].map((item) => item.getBoundingClientRect());
+      const left = Math.min(...bounds.map((box) => box.left));
+      const right = Math.max(...bounds.map((box) => box.right));
+      const top = Math.min(...bounds.map((box) => box.top));
+      const bottom = Math.max(...bounds.map((box) => box.bottom));
+      const center = toWorld({ clientX: (left + right) / 2, clientY: (top + bottom) / 2 });
+      selectionRotation = { ...center, angle: 0 };
+    }
+    const delta = angle - selectionRotation.angle;
+    for (const item of selectedItems) {
+      ensureBody(item);
+      const result = rotateSelectionItem(pos(item), { x: num(item, 'cx', 0), y: num(item, 'cy', 0) },
+        selectionRotation, num(item, 'rotate', 0), delta);
+      place(item, result.x, result.y);
+      item.dataset.rotate = String(result.rotation);
+      applyProps(item);
+    }
+    selectionRotation.angle = angle;
+  });
   propEls.pulse.addEventListener('change', () => {
     if (!selected) return;
     selected.dataset.pulse = propEls.pulse.checked ? '1' : '0';
@@ -484,6 +520,7 @@ const raidIcons = RAID_MARKERS;
   });
 
   const setSelection = (items: Iterable<SVGGElement>) => {
+    selectionRotation = null;
     selectedItems.forEach((item) => item.classList.remove('selected'));
     selectedItems.clear();
     for (const item of items) {
@@ -929,6 +966,10 @@ const raidIcons = RAID_MARKERS;
     }
     if (tool === 'select' && target) {
       if (!selectedItems.has(target)) select(target);
+      if (selectedItems.size > 1) {
+        selectionRotation = null;
+        propEls.rotate.value = '0';
+      }
       drag = { kind: 'move', start: p, origin: p, origins: [...selectedItems].map((g) => ({ g, ...pos(g) })) };
       return;
     }
