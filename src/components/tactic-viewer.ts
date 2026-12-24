@@ -136,6 +136,8 @@ class TacticViewer extends HTMLElement {
   #id = ++instances;
   #version = 0;
   #linkVersion = 0;
+  #itemId = 0;
+  #rendered = new Map<SVGGElement, any>();
   #step = 0;
   #timer: ReturnType<typeof setTimeout> | undefined;
   #playing = false;
@@ -193,6 +195,7 @@ class TacticViewer extends HTMLElement {
       this.#step = 0;
       this.#data = data;
       this.#root.replaceChildren(style);
+      this.#rendered.clear();
       this.#updateLabel();
       this.#render(data);
     } catch {
@@ -201,6 +204,7 @@ class TacticViewer extends HTMLElement {
       error.className = 'error';
       error.textContent = 'Kon de tactic niet laden.';
       this.#root.replaceChildren(style, error);
+      this.#rendered.clear();
       this.#updateLabel();
     }
   }
@@ -253,8 +257,6 @@ class TacticViewer extends HTMLElement {
       canvas.className = 'canvas';
       canvas.append(svg, edit);
       this.#root.append(canvas);
-    } else {
-      svg.querySelectorAll(':scope > .item').forEach((item) => item.remove());
     }
     svg.setAttribute('viewBox', `${v.x} ${v.y} ${v.w} ${v.h}`);
     svg.setAttribute('aria-label', (this.getAttribute('tactic-label') ?? '').trim() || 'Tactic');
@@ -263,20 +265,57 @@ class TacticViewer extends HTMLElement {
     const items: any[] = data.steps[this.#step];
     const animationDuration = this.#playing ? Math.min(700, this.#stepDelay()) : 700;
     const previousById = new Map(previous.filter((it) => it && typeof it.id === 'string').map((it) => [it.id, it]));
-    items.forEach((it: any, index: number) => {
+    const remaining = new Map(this.#rendered);
+    const candidates = new Map<any, SVGGElement[]>();
+    for (const [g, it] of remaining) {
+      const key = typeof it.id === 'string' ? it.id : it;
+      const group = candidates.get(key) ?? [];
+      group.push(g);
+      candidates.set(key, group);
+    }
+    const rendered = new Map<SVGGElement, any>();
+    const appearance = ({ x, y, ...rest }: any) => JSON.stringify(rest);
+    items.forEach((it: any) => {
       if (!it || typeof it !== 'object') return;
-      const g = this.#item(svg, it, index);
+      const key = typeof it.id === 'string' ? it.id : it;
+      const group = candidates.get(key);
+      const index = group?.findIndex((g) => appearance(remaining.get(g)) === appearance(it)) ?? -1;
+      const match = index < 0 ? undefined : group!.splice(index, 1)[0];
+      const g = match ?? this.#item(svg, it, ++this.#itemId);
       if (g) {
-        svg.append(g);
+        remaining.delete(g);
+        rendered.set(g, it);
         const from = previousById.get(it.id);
         if (from && (fin(from.x) !== fin(it.x) || fin(from.y) !== fin(it.y)) && !matchMedia('(prefers-reduced-motion: reduce)').matches) {
+          const current = match && g.getAnimations().length ? new DOMMatrix(getComputedStyle(g).transform) : null;
+          g.getAnimations().forEach((animation) => animation.cancel());
+          g.setAttribute('transform', `translate(${fin(it.x)} ${fin(it.y)})`);
           g.animate([
-            { transform: `translate(${fin(from.x)}px, ${fin(from.y)}px)` },
+            { transform: `translate(${current?.e ?? fin(from.x)}px, ${current?.f ?? fin(from.y)}px)` },
             { transform: `translate(${fin(it.x)}px, ${fin(it.y)}px)` },
           ], { duration: animationDuration, easing: 'ease-in-out' });
+        } else if (match && from) {
+          g.getAnimations().forEach((animation) => animation.cancel());
+          g.setAttribute('transform', `translate(${fin(it.x)} ${fin(it.y)})`);
         }
       }
     });
+    remaining.forEach((_, g) => g.remove());
+    let next: Element | null = null;
+    for (const g of [...rendered.keys()].reverse()) {
+      if (g.nextElementSibling !== next) {
+        if ('moveBefore' in svg && typeof svg.moveBefore === 'function') svg.moveBefore(g, next);
+        else {
+          const pulse = g.querySelector('.pulse.pulsing');
+          const time = pulse?.getAnimations()[0]?.currentTime;
+          svg.insertBefore(g, next);
+          const animation = pulse?.getAnimations()[0];
+          if (animation && time != null) animation.currentTime = time;
+        }
+      }
+      next = g;
+    }
+    this.#rendered = rendered;
 
     if (data.steps.length > 1) this.#renderControls();
     if (focusControl === 'step') this.#root.querySelector<HTMLButtonElement>('.timeline [aria-current]')?.focus();
@@ -458,14 +497,17 @@ class TacticViewer extends HTMLElement {
       setTokenStatus(g, it.poisoned === 1, it.cursed === 1, radius, p.scale, p.opacity);
     }
 
-    if (movable) this.#makeDraggable(g, it);
+    if (movable) this.#makeDraggable(g);
     return g;
   }
 
-  #makeDraggable(g: SVGGElement, it: any) {
+  #makeDraggable(g: SVGGElement) {
     g.classList.add('movable');
     g.addEventListener('pointerdown', (e) => {
       if (e.button !== 0) return;
+      const it = this.#rendered.get(g);
+      if (!it) return;
+      g.getAnimations().forEach((animation) => animation.cancel());
       if (this.#playing) {
         this.#pause();
         const play = this.#root.querySelector<HTMLButtonElement>('.controls > button');
