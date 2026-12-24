@@ -9,6 +9,7 @@ summary:
   - { role: all, text: "Passion Nova: ren naar de spot van de raid lead" }
   - { role: all, text: "Charm: DPS de gecharmde speler tot minimaal 50% hp" }
   - { role: all, text: "Gecharmde speler te dicht bij de andere boss = wipe" }
+  - { role: gtfo, text: "Passion Nova: ga met de orb naar de aangewezen plek, weg van de raid" }
 abilities:
   - names: [Passion Nova]
     description: "Een speler krijgt een orb en laat een grote schadelijke roze cirkel op de grond achter."

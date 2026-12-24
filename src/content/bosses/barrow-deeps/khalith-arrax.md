@@ -12,6 +12,7 @@ summary:
   - { role: dps, text: "Slow Khalith (poisons, hamstring, frost)" }
   - { role: healer, text: "Ruinous Blight: topped up houden en poison cleansen" }
   - { role: tank, text: "Dreadful Pierce: defensives/CDs" }
+  - { role: gtfo, text: "Gefixate door Khalith? Kite haar weg en voorkom dat ze je raakt" }
 abilities:
   - names: [Fixate, Gefixate]
     description: "Khalith kiest een speler en achtervolgt die; kite haar rond Arrax en voorkom dat ze je raakt."

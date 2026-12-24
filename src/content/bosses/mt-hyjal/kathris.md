@@ -12,6 +12,7 @@ summary:
   - { role: healer, text: "Tortured Mind: curse snel removen, anders mindcontrol" }
   - { role: all, text: "Soul Rip op 30%, 20%, 10%: verzamel op de designated spot (niet op elkaar), stun en kill de ghosts" }
   - { role: dps, text: "Melee: afstand nemen bij Aura of Fear" }
+  - { role: gtfo, text: "Soul Tether/Rip: ga naar de aangewezen plek aan de rand en blijf uit de puddles" }
 abilities:
   - names: [Haunt]
     description: "5 seconden AoE-schade op de raid. Er is weinig aan te doen."

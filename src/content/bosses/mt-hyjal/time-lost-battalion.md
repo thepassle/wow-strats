@@ -13,6 +13,8 @@ summary:
   - { role: tank, text: "Alle 3 terug: Vaelorian meteen taunten (gaat op healers)" }
   - { role: healer, text: "Avalanche Wave: raid topped-up; Curse of the Mountain removen" }
   - { role: dps, text: "Blijf Vaelorian dpsen tot hij weggaat" }
+  - { role: gtfo, text: "Vaelorian: blijf uit Fel Fires; ontwijk de lijn van Boulder Toss" }
+  - { role: gtfo, text: "Arcane Bloom: ga uit de raid; ontwijk de orbs van Prismatic Aegis" }
 abilities:
   - names: [Fel Fires]
     description: "Vaelorian dropt vuur op de grond. Houd de boss in beweging zodat de raid er niet in staat."

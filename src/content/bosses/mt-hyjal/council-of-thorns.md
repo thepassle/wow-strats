@@ -14,6 +14,7 @@ summary:
   - { role: dps, text: "Barkskin (75% reductie, 30s): switch naar een andere boss" }
   - { role: tank, text: "Force of Nature: tank pakt de Treants uit de groene cirkel op voor je cleaved/AoE'd wordt" }
   - { role: healer, text: "Mass Insect Swarm: cure poison" }
+  - { role: gtfo, text: "Hurricane op jou? Loop er direct uit en verplaats naar de andere aangewezen plek" }
 abilities:
   - names: [Mave's Tranquility, Mave’s Tranquility]
     description: "Een heal die constant geïnterrupt/gekicked moet worden. Zorg voor dedicated interrupters."

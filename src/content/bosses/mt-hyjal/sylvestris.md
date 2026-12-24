@@ -11,6 +11,7 @@ summary:
   - { role: healer, text: "Ruination: remove binnen 15s (mages/druids)" }
   - { role: dps, text: "Elune's Grace op een boss (99% reductie): target de andere boss" }
   - { role: all, text: "Rain of Arrows: gewoon weglopen" }
+  - { role: gtfo, text: "Rain of Arrows: loop uit de gemarkeerde AoE" }
 abilities:
   - names: [Ruination]
     description: "Curse die erg hard hit als hij niet binnen 15 seconden wordt verwijderd. Komt op meerdere spelers tegelijk; mages en druids removen."

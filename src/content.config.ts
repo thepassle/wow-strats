@@ -2,7 +2,7 @@ import { defineCollection, reference } from 'astro:content';
 import { glob } from 'astro/loaders';
 import { z } from 'astro/zod';
 
-const roles = ['all', 'tank', 'healer', 'dps', 'ranged', 'raidlead'] as const;
+const roles = ['all', 'tank', 'healer', 'dps', 'ranged', 'raidlead', 'gtfo'] as const;
 
 const dungeons = defineCollection({
   loader: glob({ pattern: '*.json', base: './src/content/dungeons' }),

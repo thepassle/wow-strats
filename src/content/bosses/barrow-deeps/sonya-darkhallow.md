@@ -13,6 +13,8 @@ summary:
   - { role: raidlead, text: "Zet markers buiten de paarse plekken van Shadow Barrage" }
   - { role: all, text: "Owl statue laser: ren weg, niet door de raid heen" }
   - { role: all, text: "25%: swap naar Avatar of Vengeance, CC/stun hem" }
+  - { role: gtfo, text: "Blijf uit de paarse traps en Shadow Barrage-plekken" }
+  - { role: gtfo, text: "Owl statue laser op jou? Ren weg van de raid" }
 abilities:
   - names: [Kick]
     description: "Een aanval met knockback; de tank houdt de rug tegen de muur."
