@@ -47,7 +47,8 @@ test('token statuses display both SVG icons and prioritize the cursed outline', 
     setTokenStatus(token, true, true, 20, 2, 0.5);
     assert.deepEqual(badge.children.map((icon) => icon.getAttribute('data-status')), ['poisoned', 'cursed']);
     assert.notEqual(badge.children[0].getAttribute('transform'), badge.children[1].getAttribute('transform'));
-    assert.equal(badge.children[1].querySelector('path').getAttribute('fill'), 'none');
+    assert.equal(badge.children[1].querySelector('path').getAttribute('fill'), '#c35cff');
+    assert.ok(badge.children.every((icon) => icon.children.length === 1 && icon.querySelector('path')));
     assert.equal(outline.getAttribute('stroke'), '#c35cff');
     setTokenStatus(token, true, false, 20, 1, 1);
     assert.deepEqual(badge.children.map((icon) => icon.getAttribute('data-status')), ['poisoned']);
