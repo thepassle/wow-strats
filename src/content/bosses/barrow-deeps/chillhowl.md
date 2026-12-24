@@ -3,17 +3,13 @@ name: Chillhowl
 dungeon: barrow-deeps
 order: 1
 summary:
-  - { role: all, text: "Spread out, ren weg van snowball en stalagmite" }
-  - {
-      role: all,
-      text: "Frigid Squall: minimaal 20yd van de boss (Furious Smash)",
-    }
-  - { role: tank, text: "Sleep de boss weg van het ijs na Frigid Squall" }
-  - { role: tank, text: "Tankswap + defensives bij 10-15 stacks Bitter Cold" }
   - {
       role: gtfo,
-      text: "Frigid Squall: ren 20 yd weg voor Furious Smash; ontwijk snowball en stalagmite",
+      text: "Ren weg voor Frigid Squall: minimaal 20yd van de boss, daarna volgt een Furious Smash",
     }
+  - { role: gtfo, text: "Ontwijk Snowball en Stalagmite" }
+  - { role: tank, text: "Sleep de boss weg van het ijs na Frigid Squall" }
+  - { role: tank, text: "Tankswap + defensives bij 10-15 stacks Bitter Cold" }
 abilities:
   - names: [Stalagmite]
     description: "Een aanval op een speler die AoE-schade veroorzaakt."
