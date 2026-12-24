@@ -2,6 +2,7 @@
 // The `tactic` attribute holds the same string as the share url (`#s=<tactic>`); a full share url is accepted too.
 // The optional `size` attribute is `small`, `medium`, or `large` (the default).
 // The optional `tactic-label` attribute displays a label above the tactic.
+// The optional `speed` attribute sets the playback interval between steps in milliseconds.
 // Tokens can be dragged around; the pencil button opens the full editor with the current positions.
 // Multi-step tactics include a timeline and play each step for three seconds, with a shorter initial delay.
 import { setRaidMarker } from './raid-marker';
@@ -135,6 +136,9 @@ class TacticViewer extends HTMLElement {
   #id = ++instances;
   #version = 0;
   #linkVersion = 0;
+  #itemId = 0;
+  #rendered = new Map<SVGGElement, any>();
+  #exiting = new Map<SVGGElement, { item: any; animation: Animation }>();
   #step = 0;
   #timer: ReturnType<typeof setTimeout> | undefined;
   #playing = false;
@@ -192,6 +196,9 @@ class TacticViewer extends HTMLElement {
       this.#step = 0;
       this.#data = data;
       this.#root.replaceChildren(style);
+      this.#rendered.clear();
+      this.#exiting.forEach(({ animation }) => animation.cancel());
+      this.#exiting.clear();
       this.#updateLabel();
       this.#render(data);
     } catch {
@@ -200,6 +207,9 @@ class TacticViewer extends HTMLElement {
       error.className = 'error';
       error.textContent = 'Kon de tactic niet laden.';
       this.#root.replaceChildren(style, error);
+      this.#rendered.clear();
+      this.#exiting.forEach(({ animation }) => animation.cancel());
+      this.#exiting.clear();
       this.#updateLabel();
     }
   }
@@ -209,7 +219,6 @@ class TacticViewer extends HTMLElement {
     const focusControl = focused?.closest('.controls')
       ? focused.closest('.timeline') ? 'step' : 'play'
       : null;
-    this.#root.querySelector('.canvas')?.remove();
     this.#root.querySelector('.controls')?.remove();
     const v = {
       x: fin(data?.view?.x),
@@ -217,57 +226,135 @@ class TacticViewer extends HTMLElement {
       w: clamp(data?.view?.w, 100, 8000, 1000),
       h: clamp(data?.view?.h, 70, 8000, 700),
     };
-    const svg = el('svg', { viewBox: `${v.x} ${v.y} ${v.w} ${v.h}`, role: 'img', 'aria-label': (this.getAttribute('tactic-label') ?? '').trim() || 'Tactic' }) as SVGSVGElement;
+    let svg = this.#root.querySelector<SVGSVGElement>('.canvas svg');
+    let edit = this.#root.querySelector<HTMLAnchorElement>('.canvas .edit');
+    const hadCanvas = !!svg && !!edit;
+    if (!svg || !edit) {
+      svg = el('svg', { role: 'img' }) as SVGSVGElement;
+      const defs = el('defs');
+      for (const [name, [color, opacity]] of Object.entries(GLOW)) {
+        const filter = el('filter', { id: `glow-${name}`, x: '-150%', y: '-150%', width: '400%', height: '400%' });
+        filter.append(el('feDropShadow', { dx: 0, dy: 0, stdDeviation: 14, 'flood-color': color, 'flood-opacity': opacity }));
+        defs.append(filter);
+      }
+      const pattern = el('pattern', { id: 'grid', width: 50, height: 50, patternUnits: 'userSpaceOnUse' });
+      pattern.append(el('path', { d: 'M50 0H0V50', fill: 'none', stroke: '#2c3342', 'stroke-width': 1 }));
+      defs.append(pattern);
+      svg.append(defs, el('rect', { x: -5000, y: -5000, width: 10000, height: 10000, fill: 'url(#grid)' }));
+
+      const bg = data?.background;
+      const bgSrc = safeImageUrl(bg?.src);
+      if (bgSrc) {
+        svg.append(el('image', {
+          href: bgSrc, x: 0, y: 0, opacity: 0.85,
+          width: clamp(bg.w, 100, 8000, 1000),
+          height: clamp(bg.h, 100, 8000, 700),
+          preserveAspectRatio: ['xMidYMid meet', 'xMidYMid slice', 'none'].includes(bg.fit) ? bg.fit : 'xMidYMid meet',
+        }));
+      }
+
+      edit = document.createElement('a');
+      edit.className = 'edit';
+      edit.title = 'Open in editor';
+      edit.setAttribute('aria-label', 'Open in editor');
+      edit.innerHTML = '<svg viewBox="0 0 24 24" aria-hidden="true"><path d="M12 20h9M16.5 3.5a2.12 2.12 0 0 1 3 3L7 19l-4 1 1-4Z" /></svg>';
+      // The svg must be rendered before items can be measured (getBBox, getComputedTextLength).
+      const canvas = document.createElement('div');
+      canvas.className = 'canvas';
+      canvas.append(svg, edit);
+      this.#root.append(canvas);
+    }
+    svg.setAttribute('viewBox', `${v.x} ${v.y} ${v.w} ${v.h}`);
+    svg.setAttribute('aria-label', (this.getAttribute('tactic-label') ?? '').trim() || 'Tactic');
     svg.style.aspectRatio = `${v.w} / ${v.h}`;
-    const defs = el('defs');
-    for (const [name, [color, opacity]] of Object.entries(GLOW)) {
-      const filter = el('filter', { id: `glow-${name}`, x: '-150%', y: '-150%', width: '400%', height: '400%' });
-      filter.append(el('feDropShadow', { dx: 0, dy: 0, stdDeviation: 14, 'flood-color': color, 'flood-opacity': opacity }));
-      defs.append(filter);
-    }
-    const pattern = el('pattern', { id: 'grid', width: 50, height: 50, patternUnits: 'userSpaceOnUse' });
-    pattern.append(el('path', { d: 'M50 0H0V50', fill: 'none', stroke: '#2c3342', 'stroke-width': 1 }));
-    defs.append(pattern);
-    svg.append(defs, el('rect', { x: -5000, y: -5000, width: 10000, height: 10000, fill: 'url(#grid)' }));
-
-    const bg = data?.background;
-    const bgSrc = safeImageUrl(bg?.src);
-    if (bgSrc) {
-      svg.append(el('image', {
-        href: bgSrc, x: 0, y: 0, opacity: 0.85,
-        width: clamp(bg.w, 100, 8000, 1000),
-        height: clamp(bg.h, 100, 8000, 700),
-        preserveAspectRatio: ['xMidYMid meet', 'xMidYMid slice', 'none'].includes(bg.fit) ? bg.fit : 'xMidYMid meet',
-      }));
-    }
-
-    const edit = document.createElement('a');
-    edit.className = 'edit';
-    edit.title = 'Open in editor';
-    edit.setAttribute('aria-label', 'Open in editor');
-    edit.innerHTML = '<svg viewBox="0 0 24 24" aria-hidden="true"><path d="M12 20h9M16.5 3.5a2.12 2.12 0 0 1 3 3L7 19l-4 1 1-4Z" /></svg>';
-    // The svg must be rendered before items can be measured (getBBox, getComputedTextLength).
-    const canvas = document.createElement('div');
-    canvas.className = 'canvas';
-    canvas.append(svg, edit);
-    this.#root.append(canvas);
 
     const items: any[] = data.steps[this.#step];
+    const animationDuration = this.#playing ? Math.min(700, this.#stepDelay()) : 700;
     const previousById = new Map(previous.filter((it) => it && typeof it.id === 'string').map((it) => [it.id, it]));
-    items.forEach((it: any, index: number) => {
+    const remaining = new Map([...this.#rendered, ...[...this.#exiting].map(([g, { item }]) => [g, item] as const)]);
+    const candidates = new Map<any, SVGGElement[]>();
+    for (const [g, it] of remaining) {
+      const key = typeof it.id === 'string' ? it.id : it;
+      const group = candidates.get(key) ?? [];
+      group.push(g);
+      candidates.set(key, group);
+    }
+    const rendered = new Map<SVGGElement, any>();
+    const appearance = ({ x, y, ...rest }: any) => JSON.stringify(rest);
+    items.forEach((it: any) => {
       if (!it || typeof it !== 'object') return;
-      const g = this.#item(svg, it, index);
+      const key = typeof it.id === 'string' ? it.id : it;
+      const group = candidates.get(key);
+      const index = group?.findIndex((g) => appearance(remaining.get(g)) === appearance(it)) ?? -1;
+      const match = index < 0 ? undefined : group!.splice(index, 1)[0];
+      const wasExiting = match ? this.#exiting.get(match) : undefined;
+      const reentryOpacity = wasExiting ? getComputedStyle(match!).opacity : '0';
+      if (wasExiting) {
+        wasExiting.animation.cancel();
+        this.#exiting.delete(match!);
+      }
+      const g = match ?? this.#item(svg, it, ++this.#itemId);
       if (g) {
-        svg.append(g);
+        remaining.delete(g);
+        rendered.set(g, it);
         const from = previousById.get(it.id);
         if (from && (fin(from.x) !== fin(it.x) || fin(from.y) !== fin(it.y)) && !matchMedia('(prefers-reduced-motion: reduce)').matches) {
+          const current = match && g.getAnimations().length ? new DOMMatrix(getComputedStyle(g).transform) : null;
+          g.getAnimations().filter((animation) =>
+            (animation.effect as KeyframeEffect)?.getKeyframes().some((frame) => 'transform' in frame),
+          ).forEach((animation) => animation.cancel());
+          g.setAttribute('transform', `translate(${fin(it.x)} ${fin(it.y)})`);
           g.animate([
-            { transform: `translate(${fin(from.x)}px, ${fin(from.y)}px)` },
+            { transform: `translate(${current?.e ?? fin(from.x)}px, ${current?.f ?? fin(from.y)}px)` },
             { transform: `translate(${fin(it.x)}px, ${fin(it.y)}px)` },
-          ], { duration: 700, easing: 'ease-in-out' });
+          ], { duration: animationDuration, easing: 'ease-in-out' });
+        } else if (match && from) {
+          g.getAnimations().filter((animation) =>
+            (animation.effect as KeyframeEffect)?.getKeyframes().some((frame) => 'transform' in frame),
+          ).forEach((animation) => animation.cancel());
+          g.setAttribute('transform', `translate(${fin(it.x)} ${fin(it.y)})`);
+        }
+        if ((!match || wasExiting) && hadCanvas && !matchMedia('(prefers-reduced-motion: reduce)').matches) {
+          g.animate([{ opacity: reentryOpacity }, { opacity: 1 }], {
+            duration: Math.min(250, this.#playing ? this.#stepDelay() : 250),
+            easing: 'ease-out',
+          });
         }
       }
     });
+    remaining.forEach((item, g) => {
+      if (this.#exiting.has(g)) return;
+      if (matchMedia('(prefers-reduced-motion: reduce)').matches) {
+        g.remove();
+        return;
+      }
+      const animation = g.animate([{ opacity: 1 }, { opacity: 0 }], {
+        duration: Math.min(250, this.#playing ? this.#stepDelay() : 250),
+        easing: 'ease-in',
+      });
+      this.#exiting.set(g, { item, animation });
+      animation.finished.then(() => {
+        if (this.#exiting.get(g)?.animation === animation) {
+          this.#exiting.delete(g);
+          g.remove();
+        }
+      }).catch(() => {});
+    });
+    let next: Element | null = null;
+    for (const g of [...rendered.keys()].reverse()) {
+      if (g.nextElementSibling !== next) {
+        if ('moveBefore' in svg && typeof svg.moveBefore === 'function') svg.moveBefore(g, next);
+        else {
+          const pulse = g.querySelector('.pulse.pulsing');
+          const time = pulse?.getAnimations()[0]?.currentTime;
+          svg.insertBefore(g, next);
+          const animation = pulse?.getAnimations()[0];
+          if (animation && time != null) animation.currentTime = time;
+        }
+      }
+      next = g;
+    }
+    this.#rendered = rendered;
 
     if (data.steps.length > 1) this.#renderControls();
     if (focusControl === 'step') this.#root.querySelector<HTMLButtonElement>('.timeline [aria-current]')?.focus();
@@ -290,7 +377,7 @@ class TacticViewer extends HTMLElement {
         this.#playing = true;
         if (this.#step === this.#data.steps.length - 1) this.#goTo(0);
         else this.#render(this.#data);
-        this.#schedule(this.#step === 0 ? 1000 : 3000);
+        this.#schedule();
       }
     });
     const timeline = document.createElement('div');
@@ -318,7 +405,14 @@ class TacticViewer extends HTMLElement {
     this.#playing = false;
   }
 
-  #schedule(delay = 3000) {
+  #stepDelay() {
+    const speed = this.getAttribute('speed');
+    const milliseconds = Number(speed);
+    if (speed !== null && Number.isFinite(milliseconds) && milliseconds > 0) return milliseconds;
+    return this.#step === 0 ? 1000 : 3000;
+  }
+
+  #schedule() {
     this.#timer = setTimeout(() => {
       if (!this.isConnected || !this.#playing) return;
       this.#goTo(this.#step + 1);
@@ -330,7 +424,7 @@ class TacticViewer extends HTMLElement {
           play.setAttribute('aria-label', 'Afspelen');
         }
       } else this.#schedule();
-    }, delay);
+    }, this.#stepDelay());
   }
 
   #goTo(index: number) {
@@ -442,14 +536,17 @@ class TacticViewer extends HTMLElement {
       setTokenStatus(g, it.poisoned === 1, it.cursed === 1, radius, p.scale, p.opacity);
     }
 
-    if (movable) this.#makeDraggable(g, it);
+    if (movable) this.#makeDraggable(g);
     return g;
   }
 
-  #makeDraggable(g: SVGGElement, it: any) {
+  #makeDraggable(g: SVGGElement) {
     g.classList.add('movable');
     g.addEventListener('pointerdown', (e) => {
       if (e.button !== 0) return;
+      const it = this.#rendered.get(g);
+      if (!it) return;
+      g.getAnimations().forEach((animation) => animation.cancel());
       if (this.#playing) {
         this.#pause();
         const play = this.#root.querySelector<HTMLButtonElement>('.controls > button');
