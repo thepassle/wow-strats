@@ -11,6 +11,8 @@ summary:
   - { role: all, text: "Niet in Boiling Water of in de paarse acid pools staan" }
   - { role: tank, text: "Tankswap na Vicious Bite" }
   - { role: tank, text: "Boss clockwise door de cirkel heen tanken (Rotting Spit)" }
+  - { role: gtfo, text: "Blijf uit Boiling Water en de paarse Rotting Spit-pools" }
+  - { role: gtfo, text: "Reeking Miasma? Houd afstand en was het af in water dat niet kookt" }
 abilities:
   - names: [Boiling Scream]
     description: "Raakt iedereen en geeft 30 seconden bleed."

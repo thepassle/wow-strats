@@ -9,6 +9,7 @@ summary:
   - { role: tank, text: "Na elke Crystal Breaker taunt de andere tank (threat wipe)" }
   - { role: tank, text: "Tank de boss weg van de groeiende crystal" }
   - { role: healer, text: "Geode Pulse: top iedereen off" }
+  - { role: gtfo, text: "Amethyst Expulsion: blijf uit de radius van de groeiende crystal" }
 abilities:
   - names: [Crystal Breaker]
     description: "Een harde knockback die veel schade doet en threat wist. De andere tank moet daarna taunten."

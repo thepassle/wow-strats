@@ -10,6 +10,7 @@ summary:
   - { role: tank, text: "Offtank: pak de Treants op (ong. elke minuut), breng ze naar de boss" }
   - { role: healer, text: "Dispel Entangling Roots, vooral bij Heaven's Wrath + root" }
   - { role: dps, text: "Treants neerdpsen bij de boss; melee let op Thorns Aura" }
+  - { role: gtfo, text: "Heaven's Wrath: ga naar buiten en uit de 10 yd range van andere spelers" }
 abilities:
   - names: [Heaven's Wrath, Heaven’s Wrath]
     description: "Debuff op 3 spelers die na 6 seconden ontploft voor 10 yd AoE-schade. Ren uit de buurt van andere spelers."

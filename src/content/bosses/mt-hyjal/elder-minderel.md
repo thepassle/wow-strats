@@ -14,6 +14,8 @@ summary:
   - { role: healer, text: "Phase 1: heal Ala'ro tot vol, maar start phase 2 pas als er geen Druids/Huntresses meer zijn" }
   - { role: healer, text: "Phase 2: dispel Lucent Beam en cure Bloom; Moonfire gewoon healen" }
   - { role: all, text: "Cyclone gaat in een lijn en komt terug: niet instaan. Frozen: fire damage" }
+  - { role: gtfo, text: "Lunar Beam en Cyclone: blijf uit de aanval en de terugweg van de Cyclone" }
+  - { role: gtfo, text: "Lunar Rage: blijf 12 yd uit de buurt van de Huntress" }
 abilities:
   - names: [Sentinels, Sentinel]
     description: "Losse adds die door een tank opgepakt moeten worden. Verder geen bijzonderheden."

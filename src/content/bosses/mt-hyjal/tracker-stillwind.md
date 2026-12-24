@@ -10,6 +10,8 @@ summary:
   - { role: all, text: "Multishot: cone op een random speler, dichter bij de raid is makkelijker te ontwijken" }
   - { role: all, text: "Freezing Arrow: niet in de ice staan (6s frozen)" }
   - { role: all, text: "Howling Wind: loop tegen de windrichting in, anders van het platform geblazen" }
+  - { role: gtfo, text: "Freezing Arrow: ontwijk de traps en het achterblijvende ijs" }
+  - { role: gtfo, text: "Howling Wind: loop tegen de wind in en blijf weg van de platformrand" }
 abilities:
   - names: [Piercing Armor]
     description: "Reduced drie kwart van je armor. Tankswap."

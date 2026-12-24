@@ -13,6 +13,9 @@ summary:
   - { role: all, text: "Starfall: wegbewegen van de gemarkeerde plekken (met de klok mee)" }
   - { role: all, text: "Lunar Mark / Umbral Mark: naar de buitenkant van de ring, laten dispellen, niet in de pool/Void staan" }
   - { role: all, text: "Lunar Cascade (knockbacks) en Singularity (pull): let op je positie, niet in pools of starfalls terechtkomen" }
+  - { role: gtfo, text: "Starfall: beweeg uit de gemarkeerde plekken; blijf uit pools en Void" }
+  - { role: gtfo, text: "Lunar/Umbral Mark: ga naar buiten en laat dispellen; loop daarna uit de pool/Void" }
+  - { role: gtfo, text: "Singularity: ren van Anara weg" }
 abilities:
   - names: [Starfall]
     description: "Markeert spelers waar ze staan en dropt na de cast een star op die locatie. Beweeg weg, met de klok mee, in dezelfde formatie."

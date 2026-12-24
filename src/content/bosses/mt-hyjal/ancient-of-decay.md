@@ -11,6 +11,8 @@ summary:
   - { role: healer, text: "Mycosis: pas dispellen als de speler op de designated spot staat (priest, pala, shaman, druid kan niet)" }
   - { role: all, text: "Mycosis: ren naar de designated spot van de raid leader, niet in de patch staan" }
   - { role: all, text: "Putrification: raid beweegt clockwise mee met de boss" }
+  - { role: gtfo, text: "Mycosis: ga naar de aangewezen plek en blijf uit de achtergelaten patch" }
+  - { role: gtfo, text: "Putrification: beweeg met de raid mee uit de groeiende paddenstoelen" }
 abilities:
   - names: [Rotting Breath]
     description: "Stackende debuff op de tank: 25% minder healing, duurt 30 seconden. Swap tanks bij 2 stacks."

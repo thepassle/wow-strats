@@ -9,6 +9,7 @@ summary:
   - { role: all, text: "Frigid Squall: minimaal 20yd van de boss (Furious Smash)" }
   - { role: tank, text: "Sleep de boss weg van het ijs na Frigid Squall" }
   - { role: tank, text: "Tankswap + defensives bij 10-15 stacks Bitter Cold" }
+  - { role: gtfo, text: "Frigid Squall: ren 20 yd weg voor Furious Smash; ontwijk snowball en stalagmite" }
 abilities:
   - names: [Stalagmite]
     description: "Een aanval op een speler die AoE-schade veroorzaakt."
