@@ -15,9 +15,11 @@
     "mt-hyjal/elder-minderel": 253861,
     "mt-hyjal/gharalis": 250075,
     "mt-hyjal/kathris": 250077,
+    "mt-hyjal/nythus-the-dreambound": 250078,
     "mt-hyjal/old-gloomlurker": 250070,
     "mt-hyjal/sylvestris": 257638,
     "mt-hyjal/time-lost-battalion": 250081,
+    "mt-hyjal/the-wild-king": 250079,
     "mt-hyjal/tracker-stillwind": 250074
   },
   "encounterNames": {
@@ -30,7 +32,8 @@
     "mt-hyjal/gharalis": ["Gharalis the Abyssal"],
     "mt-hyjal/kathris": ["Kathris the Haunted"],
     "mt-hyjal/anara": ["Anara Chillwind", "Priestess of the Eclipse"],
-    "mt-hyjal/elder-minderel": ["The Restoration of Ala'ro"]
+    "mt-hyjal/elder-minderel": ["The Restoration of Ala'ro"],
+    "mt-hyjal/nythus-the-dreambound": ["Nythus the Dreambound"]
   },
   "bossSpells": {
     "barrow-deeps/chillhowl": {
@@ -152,6 +155,16 @@
       "barkskin": 1289128,
       "force of nature": 1281765,
       "mass insect swarm": 1289133
+    },
+    "mt-hyjal/nythus-the-dreambound": {
+      "breath of decay": 1315237,
+      "crushing brambles": 1271000,
+      "unstable dream": 1270643,
+      "emerald lightning": 1270262
+    },
+    "mt-hyjal/the-wild-king": {
+      "dire laceration": 1269603,
+      "wild form": 1269150
     }
   },
   "iconFiles": {

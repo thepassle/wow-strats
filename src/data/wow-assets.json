@@ -15,8 +15,10 @@
     "mt-hyjal/elder-minderel": "/bosses/mt-hyjal/elder-minderel.webp",
     "mt-hyjal/gharalis": "/bosses/mt-hyjal/gharalis.webp",
     "mt-hyjal/kathris": "/bosses/mt-hyjal/kathris.webp",
+    "mt-hyjal/nythus-the-dreambound": "/bosses/mt-hyjal/nythus-the-dreambound.webp",
     "mt-hyjal/old-gloomlurker": "/bosses/mt-hyjal/old-gloomlurker.webp",
     "mt-hyjal/sylvestris": "/bosses/mt-hyjal/sylvestris.webp",
+    "mt-hyjal/the-wild-king": "/bosses/mt-hyjal/the-wild-king.webp",
     "mt-hyjal/time-lost-battalion": "/bosses/mt-hyjal/time-lost-battalion.webp",
     "mt-hyjal/tracker-stillwind": "/bosses/mt-hyjal/tracker-stillwind.webp"
   },
@@ -133,6 +135,12 @@
       "soul rip": "/icons/spells/spell_shadow_haunting.jpg",
       "aura of fear": "/icons/spells/spell_shadow_possession.jpg"
     },
+    "mt-hyjal/nythus-the-dreambound": {
+      "emerald lightning": "/icons/spells/ability_deathwing_grasping_tendrilsgreen.jpg",
+      "breath of decay": "/icons/spells/spell_deathknight_necroticplague.jpg",
+      "crushing brambles": "/icons/spells/spell_nature_stranglevines.jpg",
+      "unstable dream": "/icons/spells/spell_fire_burnoutgreen.jpg"
+    },
     "mt-hyjal/old-gloomlurker": {
       "mist-forgotten horror": "/icons/spells/ability_vanish.jpg",
       "horror": "/icons/spells/ability_vanish.jpg",
@@ -149,6 +157,10 @@
       "lightning aura": "/icons/spells/spell_nature_lightning.jpg",
       "rain of arrows": "/icons/spells/inv_ammo_arrow_01.jpg",
       "charged shot": "/icons/spells/ability_hunter_zenarchery.jpg"
+    },
+    "mt-hyjal/the-wild-king": {
+      "dire laceration": "/icons/spells/ability_ironmaidens_corruptedblood.jpg",
+      "wild form": "/icons/spells/achievement_dungeon_unboundabomination.jpg"
     },
     "mt-hyjal/time-lost-battalion": {
       "fel fires": "/icons/spells/spell_fire_felimmolation.jpg",
