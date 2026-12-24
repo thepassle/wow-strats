@@ -38,19 +38,24 @@ export function setTokenStatus(
     g.append(badge);
   }
   const size = radius * scale * 0.8;
-  const x = radius * scale * 0.7 - size / 2;
-  const y = -radius * scale * 0.7 - size / 2;
+  const x = radius * scale + size * 0.2;
+  const y = -radius * scale - size * 1.1;
   badge.replaceChildren();
   const statuses = [poisoned && 'poisoned', cursed && 'cursed'].filter((value): value is string => !!value);
   statuses.forEach((name, index) => {
     const icon = document.createElementNS(NS, 'g');
     icon.setAttribute('data-status', name);
-    icon.setAttribute('transform', `translate(${x + index * size * 1.1} ${y}) scale(${size / 24})`);
+    icon.setAttribute('transform', `translate(${x + index * size * 1.25} ${y}) scale(${size / 24})`);
     const symbol = document.createElementNS(NS, 'path');
     symbol.setAttribute('d', name === 'cursed'
-      ? 'M11.5 7C9.5 5.3 6.7 5 4 6v11c2.7-1 5.5-.7 7.5 1.1z M12.5 7C14.5 5.3 17.3 5 20 6v11c-2.7-1-5.5-.7-7.5 1.1z'
+      ? 'M11 7C9 5.3 6.7 5 4 6v11c2.7-1 5-.7 7 1.1z M13 7C15 5.3 17.3 5 20 6v11c-2.7-1-5-.7-7 1.1z'
       : 'M12 4C10 7 7 10 7 13a5 5 0 0 0 10 0c0-3-3-6-5-9z');
     symbol.setAttribute('fill', name === 'cursed' ? '#c35cff' : '#53e052');
+    if (name === 'cursed') {
+      symbol.setAttribute('stroke', '#c35cff');
+      symbol.setAttribute('stroke-width', '0.8');
+      symbol.setAttribute('stroke-linejoin', 'round');
+    }
     icon.append(symbol);
     badge.append(icon);
   });

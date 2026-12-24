@@ -39,15 +39,22 @@ test('token statuses display both SVG icons and prioritize the cursed outline', 
     const badge = token.querySelector('.status-badge');
     const outline = body.querySelector('.status-outline');
     assert.deepEqual(badge.children.map((icon) => icon.getAttribute('data-status')), ['poisoned']);
-    assert.equal(badge.children[0].getAttribute('transform'), 'translate(12 -44) scale(1.3333333333333333)');
+    const position = (icon) => {
+      const [, x, y, scale] = icon.getAttribute('transform').match(/^translate\(([^ ]+) ([^)]+)\) scale\(([^)]+)\)$/);
+      return { x: Number(x), y: Number(y), size: Number(scale) * 24 };
+    };
+    const poison = position(badge.children[0]);
+    assert.ok(poison.x > 40 && poison.y + poison.size < -40);
     assert.equal(badge.children[0].querySelector('path').getAttribute('fill'), '#53e052');
     assert.equal(badge.getAttribute('opacity'), '0.5');
     assert.equal(outline.getAttribute('stroke'), '#53e052');
 
     setTokenStatus(token, true, true, 20, 2, 0.5);
     assert.deepEqual(badge.children.map((icon) => icon.getAttribute('data-status')), ['poisoned', 'cursed']);
-    assert.notEqual(badge.children[0].getAttribute('transform'), badge.children[1].getAttribute('transform'));
+    const curse = position(badge.children[1]);
+    assert.ok(curse.x > poison.x + poison.size);
     assert.equal(badge.children[1].querySelector('path').getAttribute('fill'), '#c35cff');
+    assert.equal(badge.children[1].querySelector('path').getAttribute('stroke'), '#c35cff');
     assert.ok(badge.children.every((icon) => icon.children.length === 1 && icon.querySelector('path')));
     assert.equal(outline.getAttribute('stroke'), '#c35cff');
     setTokenStatus(token, true, false, 20, 1, 1);
