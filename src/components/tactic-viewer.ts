@@ -288,7 +288,7 @@ class TacticViewer extends HTMLElement {
       candidates.set(key, group);
     }
     const rendered = new Map<SVGGElement, any>();
-    const appearance = ({ x, y, ...rest }: any) => JSON.stringify(rest);
+    const appearance = ({ x, y, s, ...rest }: any) => JSON.stringify(rest);
     items.forEach((it: any) => {
       if (!it || typeof it !== 'object') return;
       const key = typeof it.id === 'string' ? it.id : it;
@@ -306,6 +306,10 @@ class TacticViewer extends HTMLElement {
         remaining.delete(g);
         rendered.set(g, it);
         const from = previousById.get(it.id);
+        if (from && clamp(from.s, 0, 5, 1) !== clamp(it.s, 0, 5, 1)) {
+          if (!match) this.#animateScale(g, { ...it, s: from.s }, animationDuration, false);
+          this.#animateScale(g, it, animationDuration);
+        }
         if (from && (fin(from.x) !== fin(it.x) || fin(from.y) !== fin(it.y)) && !matchMedia('(prefers-reduced-motion: reduce)').matches) {
           const current = match && g.getAnimations().length ? new DOMMatrix(getComputedStyle(g).transform) : null;
           g.getAnimations().filter((animation) =>
@@ -439,6 +443,42 @@ class TacticViewer extends HTMLElement {
     const previous = this.#data.steps[this.#step];
     this.#step = index;
     this.#render(this.#data, previous);
+  }
+
+  #animateScale(g: SVGGElement, it: any, duration: number, animate = true) {
+    const body = g.querySelector<SVGGElement>(':scope > .body')!;
+    const content = body.querySelector<SVGGElement>(':scope > .content')!;
+    const marker = g.querySelector<SVGImageElement>(':scope > .raid-marker');
+    const icons = Array.from(g.querySelectorAll<SVGGElement>(':scope > .status-badge > g'));
+    const reducedMotion = !animate || matchMedia('(prefers-reduced-motion: reduce)').matches;
+    const bodyTransform = getComputedStyle(body).transform;
+    const markerY = marker ? fin(marker.getAttribute('y')) + new DOMMatrix(getComputedStyle(marker).transform).f : 0;
+    const iconTransforms = icons.map((icon) => getComputedStyle(icon).transform);
+    body.getAnimations().forEach((animation) => animation.cancel());
+    marker?.getAnimations().forEach((animation) => animation.cancel());
+    const scale = clamp(it.s, 0, 5, 1);
+    const b = content.getBBox();
+    const cx = b.x + b.width / 2;
+    const cy = b.y + b.height / 2;
+    body.setAttribute('transform', `translate(${cx} ${cy}) rotate(${clamp(it.ro, -180, 180, 0)}) scale(${scale}) translate(${-cx} ${-cy})`);
+    if (it.k === 'tok') {
+      const radius = clamp(it.r, 4, 200, 20);
+      const opacity = clamp(it.o, 0, 5, 1);
+      setRaidMarker(g, it.marker, radius, scale, opacity);
+      setTokenStatus(g, it.poisoned === 1, it.cursed === 1, radius, scale, opacity);
+    }
+    if (reducedMotion) return;
+    const options = { duration, easing: 'ease-in-out' };
+    body.animate([{ transform: bodyTransform }, { transform: getComputedStyle(body).transform }], options);
+    if (marker) {
+      marker.animate([
+        { transform: `translateY(${markerY - fin(marker.getAttribute('y'))}px)` },
+        { transform: 'translateY(0px)' },
+      ], options);
+    }
+    g.querySelectorAll<SVGGElement>(':scope > .status-badge > g').forEach((icon, index) => {
+      icon.animate([{ transform: iconTransforms[index] }, { transform: getComputedStyle(icon).transform }], options);
+    });
   }
 
   #item(svg: SVGSVGElement, it: any, index: number) {
