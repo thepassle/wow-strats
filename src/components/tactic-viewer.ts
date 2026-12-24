@@ -488,7 +488,7 @@ class TacticViewer extends HTMLElement {
     } else if (it.k === 'shp' && SHAPE_ATTRS[it.tag]) {
       movable = false;
       const stroke = COLOR.test(it.c) ? it.c : '#ffffff';
-      const attrs: Record<string, string | number> = { stroke, 'stroke-width': 4 };
+      const attrs: Record<string, string | number> = { stroke, 'stroke-width': 4, 'stroke-opacity': clamp(it.so, 0, 1, 1) };
       if (it.tag === 'path') {
         Object.assign(attrs, {
           fill: it.st === 'cone' ? (COLOR.test(it.f) ? it.f : stroke) : 'none',
