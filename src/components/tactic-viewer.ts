@@ -138,6 +138,7 @@ class TacticViewer extends HTMLElement {
   #linkVersion = 0;
   #itemId = 0;
   #rendered = new Map<SVGGElement, any>();
+  #exiting = new Map<SVGGElement, { item: any; animation: Animation }>();
   #step = 0;
   #timer: ReturnType<typeof setTimeout> | undefined;
   #playing = false;
@@ -196,6 +197,8 @@ class TacticViewer extends HTMLElement {
       this.#data = data;
       this.#root.replaceChildren(style);
       this.#rendered.clear();
+      this.#exiting.forEach(({ animation }) => animation.cancel());
+      this.#exiting.clear();
       this.#updateLabel();
       this.#render(data);
     } catch {
@@ -205,6 +208,8 @@ class TacticViewer extends HTMLElement {
       error.textContent = 'Kon de tactic niet laden.';
       this.#root.replaceChildren(style, error);
       this.#rendered.clear();
+      this.#exiting.forEach(({ animation }) => animation.cancel());
+      this.#exiting.clear();
       this.#updateLabel();
     }
   }
@@ -223,6 +228,7 @@ class TacticViewer extends HTMLElement {
     };
     let svg = this.#root.querySelector<SVGSVGElement>('.canvas svg');
     let edit = this.#root.querySelector<HTMLAnchorElement>('.canvas .edit');
+    const hadCanvas = !!svg && !!edit;
     if (!svg || !edit) {
       svg = el('svg', { role: 'img' }) as SVGSVGElement;
       const defs = el('defs');
@@ -265,7 +271,7 @@ class TacticViewer extends HTMLElement {
     const items: any[] = data.steps[this.#step];
     const animationDuration = this.#playing ? Math.min(700, this.#stepDelay()) : 700;
     const previousById = new Map(previous.filter((it) => it && typeof it.id === 'string').map((it) => [it.id, it]));
-    const remaining = new Map(this.#rendered);
+    const remaining = new Map([...this.#rendered, ...[...this.#exiting].map(([g, { item }]) => [g, item] as const)]);
     const candidates = new Map<any, SVGGElement[]>();
     for (const [g, it] of remaining) {
       const key = typeof it.id === 'string' ? it.id : it;
@@ -281,6 +287,12 @@ class TacticViewer extends HTMLElement {
       const group = candidates.get(key);
       const index = group?.findIndex((g) => appearance(remaining.get(g)) === appearance(it)) ?? -1;
       const match = index < 0 ? undefined : group!.splice(index, 1)[0];
+      const wasExiting = match ? this.#exiting.get(match) : undefined;
+      const reentryOpacity = wasExiting ? getComputedStyle(match!).opacity : '0';
+      if (wasExiting) {
+        wasExiting.animation.cancel();
+        this.#exiting.delete(match!);
+      }
       const g = match ?? this.#item(svg, it, ++this.#itemId);
       if (g) {
         remaining.delete(g);
@@ -288,19 +300,46 @@ class TacticViewer extends HTMLElement {
         const from = previousById.get(it.id);
         if (from && (fin(from.x) !== fin(it.x) || fin(from.y) !== fin(it.y)) && !matchMedia('(prefers-reduced-motion: reduce)').matches) {
           const current = match && g.getAnimations().length ? new DOMMatrix(getComputedStyle(g).transform) : null;
-          g.getAnimations().forEach((animation) => animation.cancel());
+          g.getAnimations().filter((animation) =>
+            (animation.effect as KeyframeEffect)?.getKeyframes().some((frame) => 'transform' in frame),
+          ).forEach((animation) => animation.cancel());
           g.setAttribute('transform', `translate(${fin(it.x)} ${fin(it.y)})`);
           g.animate([
             { transform: `translate(${current?.e ?? fin(from.x)}px, ${current?.f ?? fin(from.y)}px)` },
             { transform: `translate(${fin(it.x)}px, ${fin(it.y)}px)` },
           ], { duration: animationDuration, easing: 'ease-in-out' });
         } else if (match && from) {
-          g.getAnimations().forEach((animation) => animation.cancel());
+          g.getAnimations().filter((animation) =>
+            (animation.effect as KeyframeEffect)?.getKeyframes().some((frame) => 'transform' in frame),
+          ).forEach((animation) => animation.cancel());
           g.setAttribute('transform', `translate(${fin(it.x)} ${fin(it.y)})`);
+        }
+        if ((!match || wasExiting) && hadCanvas && !matchMedia('(prefers-reduced-motion: reduce)').matches) {
+          g.animate([{ opacity: reentryOpacity }, { opacity: 1 }], {
+            duration: Math.min(250, this.#playing ? this.#stepDelay() : 250),
+            easing: 'ease-out',
+          });
         }
       }
     });
-    remaining.forEach((_, g) => g.remove());
+    remaining.forEach((item, g) => {
+      if (this.#exiting.has(g)) return;
+      if (matchMedia('(prefers-reduced-motion: reduce)').matches) {
+        g.remove();
+        return;
+      }
+      const animation = g.animate([{ opacity: 1 }, { opacity: 0 }], {
+        duration: Math.min(250, this.#playing ? this.#stepDelay() : 250),
+        easing: 'ease-in',
+      });
+      this.#exiting.set(g, { item, animation });
+      animation.finished.then(() => {
+        if (this.#exiting.get(g)?.animation === animation) {
+          this.#exiting.delete(g);
+          g.remove();
+        }
+      }).catch(() => {});
+    });
     let next: Element | null = null;
     for (const g of [...rendered.keys()].reverse()) {
       if (g.nextElementSibling !== next) {
