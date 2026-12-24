@@ -167,6 +167,7 @@ const raidIcons = RAID_MARKERS;
       </section>
       <section id="p-stroke-row" hidden>
         <label>Randkleur <input type="color" id="p-stroke" value="#ffffff" /></label>
+        <label>Transparante rand <input type="checkbox" id="p-stroke-transparent" /></label>
       </section>
       <section id="p-image-row" hidden>
         <label>Afbeelding <input type="file" id="p-image" accept="image/*" /></label>
@@ -258,7 +259,7 @@ const raidIcons = RAID_MARKERS;
   const specs = new WeakMap<Element, any>();
 
   const f = (id: string) => $<HTMLInputElement>(id);
-  const propEls = { scale: f('p-scale'), rotate: f('p-rotate'), opacity: f('p-opacity'), pulse: f('p-pulse'), pulseReverse: f('p-pulse-reverse'), pulseSize: f('p-pulse-size'), pulseSpeed: f('p-pulse-speed'), pulseColor: f('p-pulse-color'), aura: f('p-aura'), auraSize: f('p-aura-size'), auraColor: f('p-aura-color'), auraOpacity: f('p-aura-opacity'), fill: f('p-fill'), fillOpacity: f('p-fill-opacity'), coneWidth: f('p-cone-width'), stroke: f('p-stroke'), image: f('p-image'), bossSelect: $<HTMLSelectElement>('p-boss-select'), mobLabel: f('p-mob-label'), mobLabelColor: f('p-mob-label-color'), text: f('p-text'), textSize: f('p-text-size'), textFont: $<HTMLSelectElement>('p-text-font'), textBold: f('p-text-bold'), textColor: f('p-text-color') };
+  const propEls = { scale: f('p-scale'), rotate: f('p-rotate'), opacity: f('p-opacity'), pulse: f('p-pulse'), pulseReverse: f('p-pulse-reverse'), pulseSize: f('p-pulse-size'), pulseSpeed: f('p-pulse-speed'), pulseColor: f('p-pulse-color'), aura: f('p-aura'), auraSize: f('p-aura-size'), auraColor: f('p-aura-color'), auraOpacity: f('p-aura-opacity'), fill: f('p-fill'), fillOpacity: f('p-fill-opacity'), coneWidth: f('p-cone-width'), stroke: f('p-stroke'), strokeTransparent: f('p-stroke-transparent'), image: f('p-image'), bossSelect: $<HTMLSelectElement>('p-boss-select'), mobLabel: f('p-mob-label'), mobLabelColor: f('p-mob-label-color'), text: f('p-text'), textSize: f('p-text-size'), textFont: $<HTMLSelectElement>('p-text-font'), textBold: f('p-text-bold'), textColor: f('p-text-color') };
   const propsPanel = $('t-props');
   const isBossToken = (g: SVGGElement) => g.dataset.mob === '1' && specs.get(g)?.label === 'Boss';
   const syncBossPicker = (image?: string) => {
@@ -367,7 +368,10 @@ const raidIcons = RAID_MARKERS;
       propEls.textColor.value = text.getAttribute('fill') ?? '#ffffff';
     }
     propEls.image.value = '';
-    if (shape) propEls.stroke.value = shape.getAttribute('stroke') ?? '#ffffff';
+    if (shape) {
+      propEls.stroke.value = shape.getAttribute('stroke') ?? '#ffffff';
+      propEls.strokeTransparent.checked = Number(shape.getAttribute('stroke-opacity') ?? 1) === 0;
+    }
     const target = mob ?? shape;
     if (target && fillable) {
       propEls.fill.value = target.getAttribute('fill')!;
@@ -441,6 +445,10 @@ const raidIcons = RAID_MARKERS;
     mobLabel(selected)?.setAttribute('fill', propEls.mobLabelColor.value);
   });
   propEls.stroke.addEventListener('input', () => selected && toolShape(selected)?.setAttribute('stroke', propEls.stroke.value));
+  propEls.strokeTransparent.addEventListener('change', () => {
+    if (!selected) return;
+    toolShape(selected)?.setAttribute('stroke-opacity', propEls.strokeTransparent.checked ? '0' : '1');
+  });
   $<HTMLSelectElement>('p-raid-marker').addEventListener('change', (event) => {
     if (!selected || specs.get(selected)?.k !== 'tok') return;
     selected.dataset.raidMarker = (event.target as HTMLSelectElement).value;
@@ -921,7 +929,7 @@ const raidIcons = RAID_MARKERS;
       return;
     }
     const g = newItem(0, 0, shapes);
-    const common = { stroke: colorEl.value, 'stroke-width': 4, fill: colorEl.value, 'fill-opacity': 1 };
+    const common = { stroke: colorEl.value, 'stroke-width': 4, 'stroke-opacity': 1, fill: colorEl.value, 'fill-opacity': 1 };
     let shape: SVGElement;
     if (tool === 'pencil') {
       shape = el('path', { ...common, fill: 'none', d: `M${p.x} ${p.y}`, 'stroke-linecap': 'round', 'stroke-linejoin': 'round' });
@@ -1077,7 +1085,7 @@ const raidIcons = RAID_MARKERS;
             const v = shape.getAttribute(k) ?? '';
             a[k] = k === 'd' ? v.replace(/-?\d+\.\d+/g, (n) => String(r1(+n))) : r1(+v);
           }
-          Object.assign(it, { k: 'shp', tag, a, c: shape.getAttribute('stroke'), st: g.dataset.shapeType });
+          Object.assign(it, { k: 'shp', tag, a, c: shape.getAttribute('stroke'), so: Number(shape.getAttribute('stroke-opacity') ?? 1), st: g.dataset.shapeType });
           Object.assign(it, { f: shape.getAttribute('fill'), fo: Number(shape.getAttribute('fill-opacity') ?? 1) });
           if (g.dataset.shapeType === 'cone') {
             Object.assign(it, {
@@ -1211,7 +1219,7 @@ const raidIcons = RAID_MARKERS;
         g = addTextAt(fin(it.x), fin(it.y), String(it.text ?? '').slice(0, 200), color, clamp(it.size, 8, 144, 32), FONTS.includes(it.font) ? it.font : 'sans-serif', !!it.bold);
       } else if (it.k === 'shp' && SHAPE_ATTRS[it.tag]) {
         const stroke = COLOR.test(it.c) ? it.c : '#ffffff';
-        const attrs: Record<string, string | number> = { stroke, 'stroke-width': 4 };
+        const attrs: Record<string, string | number> = { stroke, 'stroke-width': 4, 'stroke-opacity': clamp(it.so, 0, 1, 1) };
         if (it.tag === 'path') {
           Object.assign(attrs, {
             fill: it.st === 'cone' ? (COLOR.test(it.f) ? it.f : stroke) : 'none',
